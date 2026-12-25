@@ -1,4 +1,6 @@
-<p align="center"><img src="docs/banner.jpg" alt="ওস্তাদ, টান দেন! A local bus picking up passengers under the metro line in Dhaka at sunset" width="100%"></p>
+<p align="center"><a href="https://sadirhossain0.github.io/ostad-tan-den/"><img src="docs/banner.jpg" alt="ওস্তাদ, টান দেন! A local bus picking up passengers under the metro line in Dhaka at sunset" width="100%"></a></p>
+
+<p align="center"><a href="https://sadirhossain0.github.io/ostad-tan-den/"><img src="docs/play.png" alt="Play now" height="64"></a></p>
 
 <h1 align="center">ওস্তাদ, টান দেন!</h1>
 
@@ -31,7 +33,7 @@ Pick up passengers anywhere, drop them anywhere, squeeze past rickshaws, pay off
 - **Damage and garage:** dents, repairs, paint colours, horns, decorations and slogans for the back
 - **Phone controls:** buttons, an on-screen wheel, or tilting the phone
 
-## Run it
+## Run it on your own computer
 
 There is nothing to install or build. You need Python 3 (or any static file server) and an internet connection, because Three.js and the fonts load from a CDN.
 
