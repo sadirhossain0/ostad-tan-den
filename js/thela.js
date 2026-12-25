@@ -44,3 +44,18 @@ export function tarp(p,w,l,y,c,z0=0){const bam=0xa8935a;for(const s of A)for(con
   const N=10,M=8,V=[],I=[];for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const u=i/N*2-1,v=j/M*2-1,sag=.10*(1-u*u)*(1-v*v)+.02*Math.sin(u*9+v*5);V.push(u*w*.56,y+(u<0?u*.16:u*.02)-sag+.015,z0+v*l*.56)}for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;I.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}
   for(const f of[0,1]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V.map((x,i)=>i%3==1?x-f*.006:x),3));g.setIndex(f?I.map((_,i)=>I[i-i%3+[0,2,1][i%3]]):I);g.computeVertexNormals();p.push({g,c:f?c:c,k:SOFT,m:mtx(0,0,0),ao:0})}
   p.push(box(.42,.008,.36,w*.12,y+.0-.045,z0+l*.14,0xc9b24a,{...S,ry:.2,rz:.03}),bar([-w*.50,y-.10,z0-l*.5],[-w*.50,y-.10,z0+l*.5],.013,bam,S))}
+
+// The real thela gari: a long ladder of bamboo on one axle and two lorry-thin tyres, no springs, no brakes, one man in the shafts
+// and another behind. laden: jute sacks roped down; empty ones are left tipped with the tail on the ground.
+export function thelaGari(o={}){const p=[],r=rng(o.seed||12),BM=[0xb39a66,0x9c8452,0xc0aa78,0x8a7446],y=.80;
+  for(const s of A){p.push(...spoke(s*.60,0,.36));p.push({g:new THREE.TorusGeometry(.325,.042,7,FINE?26:14),c:0x171512,k:SOFT,w:[s*.60,.36,0,1],m:mtx(s*.60,.36,0,0,Math.PI/2,0)})}
+  p.push(bar([-.70,.36,0],[.70,.36,0],.028,IRON,S),A.map(s=>[box(.09,.34,.16,s*.40,.58,0,0x5a4430,S),box(.10,.10,.9,s*.40,.74,0,0x5a4430,S),ring(.05,.014,s*.44,.36,0,0x2a211b,{ry:Math.PI/2})]));
+  // two whole bamboos run right through and become the shafts
+  const nodes=(a,b,R,c)=>{p.push(bar(a,b,R,c,{...S,n:FINE?8:5}));if(FINE){const n=Math.round(Math.hypot(b[0]-a[0],b[2]-a[2])/.42);for(let i=1;i<n;i++){const t=i/n;p.push(ring(R*1.04,.006,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,0x7a6638,{m:8,n:3}))}}};
+  for(const s of A)nodes([s*.47,y,-1.85],[s*.40,y+.10,2.75],.036,0xa88f58);nodes([-.46,y+.10,2.62],[.46,y+.10,2.62],.024,0xb39a66);
+  for(const x of[-.28,-.10,.10,.28])nodes([x,y,-1.78],[x,y+.02,1.70],.026,BM[(x*50+20|0)%4]);
+  // split-bamboo slats, tied every one, some gone
+  for(let z=-1.8;z<1.72;z+=.105){if(r()<.07)continue;const c=BM[r()*4|0];p.push(box(1.06+r()*.10,.016,.052+r()*.018,(r()-.5)*.05,y+.048,z,c,{...S,ry:(r()-.5)*.05,rz:(r()-.5)*.012}));if(FINE)for(const s of A)p.push(box(.05,.024,.022,s*.45,y+.050,z,0x6a5a34,{...S,ry:.7}))}
+  p.push(path([[.30,.70,-.5],[.34,.52,-.6],[.22,.50,-.8],[.18,.72,-.9]],.010,0xb7a070,{...S,n:4}),box(.30,.05,.20,-.20,.70,-.7,0x8a2a2a,S));bags(p,-.42,.80,1.75);
+  if(o.laden){for(let i=0;i<15;i++){const k=i/6|0,n=i%6,z=-1.45+(n>>1)*.95+k*.25;if(k>1&&n>2)continue;p.push(ball(.42,(n%2?.27:-.27)*(1-k*.12),y+.22+k*.32,z,[0xa8946a,0xb7a77e,0x97835a,0xc9c3ae][(i*3)%4],.66,.44,1.08,{...S,n:12,q:8,ry:(r()-.5)*.2}),box(.09,.12,.05,(n%2?.27:-.27),y+.24+k*.32,z+.44,0x8f7c52,{...S,rz:.5}))}for(const z of[-1.2,-.3,.6])p.push(path([[-.54,y,z],[-.56,y+.30,z],[-.42,y+.80,z],[0,y+1.0,z],[.42,y+.80,z],[.56,y+.30,z],[.54,y,z]],.010,0xc9b07a,{...S,n:4}))}
+  return p.flat(9)}

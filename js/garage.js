@@ -6,7 +6,7 @@ export const SLOGANS=['জন্ম থেকে জ্বলছি','মায�
 export const HORNS=[['own','আসলটা'],['hydro','হাইড্রোলিক'],['song','গানের হর্ন'],['duck','হাঁসের ডাক']];
 export const DECOS=[['none','কিছু না'],['garland','ফুলের মালা'],['lights','মরিচ বাতি'],['flags','পতাকা']];
 export const UPG={engine:['ইঞ্জিন','বেশি টান',[600,1200,2200]],brake:['ব্রেক','তাড়াতাড়ি থামে',[500,1000,1800]],body:['বডি','কম ভাঙে, পুটিং নাই',[700,1300,2400]]};
-export const START={chander:1,bus:0,leguna:5,cng:1,rickshaw:0,auto:2,bike:0,car:7,truck:3,micro:5,pickup:5,van:1};
+export const START={coach:0,chander:1,bus:0,leguna:5,cng:1,rickshaw:0,auto:2,bike:0,car:7,truck:3,micro:5,pickup:5,van:1};
 let store,data,kind='bus',changed=()=>{},horn=()=>{};
 export const look=k=>data.look[k]??={c:START[k]??0,s:0,h:0,d:k=='rickshaw'||k=='bus'||k=='truck'?1:0};export const ups=k=>data.up[k]??={engine:0,brake:0,body:0};export const wallet=()=>data.wallet;export const earn=n=>{data.wallet=Math.max(0,Math.round(data.wallet+n));save()};
 const save=()=>{store.set('garage',data);$('wal').textContent='৳'+bnNum(data.wallet)};

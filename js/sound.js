@@ -18,7 +18,7 @@ const mouth={};let duck=0;
 export function voice(t,c='p',o={}){if(!A||hushed||!PK.say?.i[t])return false;const go=n=>{const now=A.currentTime;if((mouth[c]||0)>now)return;const d=play(t,{g:.85,...o},'say');if(d){mouth[c]=now+d;if((o.g??.85)>.4)duck=now+d}else if(n)setTimeout(()=>go(n-1),70)};go(6);return true}
 // ---- engines
 const ENG={bus:['e_bus',.80,1.25,[0,3.2,6.6,10.6,15,21]],truck:['e_truck',.78,1.15,[0,2.8,5.6,9.2,13.5,19]],double:['e_bus',.72,1.1,[0,3,6,10,15,21]],leguna:['e_leguna',.85,1.7,[0,3.5,7.5,12,18]],chander:['e_chander',.72,1.35,[0,2.6,5.4,9,14]],car:['e_car',.92,2.2,[0,4.5,9,14,20,28]],micro:['e_micro',.85,1.6,[0,4.2,8.5,13.5,20]],pickup:['e_pickup',.85,1.7,[0,3.6,7.6,12.5,19]],cng:['e_cng',.95,2.1,[0,3.2,6.6,10.4,16]],bike:['e_bike',.80,2.6,[0,4.2,8.6,13.5,19,26]]};
-export const LIKE={wagon:'car',jeep:'micro',amb:'micro',covered:'truck',double:'double'};
+export const LIKE={coach:'bus',wagon:'car',jeep:'micro',amb:'micro',covered:'truck',mini:'truck',double:'double'};
 let own=null,gear=0,rev=0,tick_=0,shiftT=0;
 const rpm=(E,v)=>{let g=0;while(g<E[3].length-2&&v>E[3][g+1])g++;const a=E[3][g],b=E[3][g+1];return[g,g?.38+.62*(v-a)/(b-a):(v-a)/(b-a)*.95]};
 export function engine(v,th,dt=.016){if(!A)return;const k=eng.kind,t=A.currentTime,E=ENG[k];v=Math.abs(v);

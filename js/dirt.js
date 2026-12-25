@@ -6,7 +6,7 @@ import {build,box,cyl,ball,bar,FINE,SOFT} from './parts.js';
 import {fixed,solids,stalls} from './props.js';
 const S={k:SOFT},A=[1,-1],pk=(r,a)=>a[r()*a.length|0];
 // a crumpled thing: a ball with its skin pushed about and hard folds
-const crum=(q,x,y,z,c,o={})=>{const g=new THREE.IcosahedronGeometry(1,FINE&&q>.09?2:1),P=g.attributes.position,k=o.k??.42,sd=(x*91+z*57)%7;for(let i=0;i<P.count;i++){const a=P.getX(i),b=P.getY(i),d=P.getZ(i),f=1+k*(Math.sin(a*5.1+sd)*Math.sin(b*4.3+sd*2)+.6*Math.sin(d*9.7+a*7+sd*3))*.6;P.setXYZ(i,a*f,b*f,d*f)}g.computeVertexNormals();return{g,c,k:SOFT,m:mtx(x,y,z,o.rx||0,o.ry||0,0,q*(o.sx||1),q*(o.sy||.6),q*(o.sz||1))}};
+const crum=(q,x,y,z,c,o={})=>{const g=new THREE.IcosahedronGeometry(1,FINE&&q>.15?3:FINE&&q>.09?2:1),P=g.attributes.position,k=o.k??.42,sd=(x*91+z*57)%7;for(let i=0;i<P.count;i++){const a=P.getX(i),b=P.getY(i),d=P.getZ(i),f=1+k*(Math.sin(a*5.1+sd)*Math.sin(b*4.3+sd*2)+.6*Math.sin(d*9.7+a*7+sd*3))*.6;P.setXYZ(i,a*f,b*f,d*f)}g.computeVertexNormals();return{g,c,k:SOFT,m:mtx(x,y,z,o.rx||0,o.ry||0,0,q*(o.sx||1),q*(o.sy||.6),q*(o.sz||1))}};
 const DUST=[0x8a7c68,0x9a8c76,0x75695a,0xa3957e],BRK=[0x7d5444,0x87604e,0x6e4a3c,0x85705f],PLA=[0xaaa698,0x5a6a80,0x7a4440,0x34332f,0x56695a,0x97835a,0xa89f8c,0xb5b0a2,0x8f8876,0x3f3d38];
 function bits(kind,seed){const r=rng(seed),p=[],sc=(R=.5)=>{const a=r()*6.3,d=Math.sqrt(r())*R;return[Math.cos(a)*d,Math.sin(a)*d]};
   if(kind==0)for(let i=0;i<(FINE?13:7);i++){const[x,z]=sc(.75),c=pk(r,PLA);r()<.45?p.push(box(.07+r()*.09,.006,.05+r()*.08,x,.012+r()*.012,z,c,{...S,ry:r()*6,rx:(r()-.5)*.5,rz:(r()-.5)*.5})):p.push(crum(.04+r()*.05,x,.022,z,c,{sy:.42,sx:1.35,ry:r()*6,k:.7}))}

@@ -4,10 +4,10 @@ import {rng} from './util.js';
 const pick=(r,a)=>a[r()*a.length|0];
 import {FINE,box,bar,ball,cyl,wheel,shell,prof,SOFT,CHROME,GLASS} from './parts.js';
 export const BL=4.8,BW=1.21,PXB=160,TW=1536;const S={k:SOFT},C={k:CHROME},A=[1,-1];
-export const DOOR=[3.2,4.2],AXLE=[2.5,-2.75],TOP=k=>k=='double'?4.55:3.08,RH=k=>k=='double'?752:512;
+export const DOOR=[3.2,4.2],AXLE=[2.5,-2.75],TOP=k=>k=='double'?4.55:k=='coach'?3.32:3.08,RH=k=>k=='double'?752:k=='coach'?560:512;
 const CREAM='#e4dcc2';
 // lofted body: rounded roof edges, round corners in plan, windscreen leaning back
-export function busBody(k){const T=TOP(k),ns=FINE?9:5,nr=FINE?7:4,sec=[[.975,.40],[1,.62],[1,1.0],[1,1.62],[.992,2.1],[.982,2.45]].concat(k=='double'?[[.98,3.0],[.975,3.6],[.97,3.95]]:[]),y0=sec.at(-1)[1],x0=sec.at(-1)[0],ring=[];for(const q of sec)ring.push(q);for(let i=1;i<=nr;i++){const a=i/nr*Math.PI/2;ring.push([x0-.30+Math.cos(a)*.30,y0+Math.sin(a)*(T-y0-.07)])}for(const x of[.45,.2,0])ring.push([x,T-.07+.07*(1-(x/.7)**2)]);
+export function busBody(k){const T=TOP(k),ns=FINE?9:5,nr=FINE?7:4,sec=[[.975,.40],[1,.62],[1,1.0],[1,1.62],[.992,2.1],[.982,2.45]].concat(k=='double'?[[.98,3.0],[.975,3.6],[.97,3.95]]:k=='coach'?[[.98,2.86]]:[]),y0=sec.at(-1)[1],x0=sec.at(-1)[0],ring=[];for(const q of sec)ring.push(q);for(let i=1;i<=nr;i++){const a=i/nr*Math.PI/2;ring.push([x0-.30+Math.cos(a)*.30,y0+Math.sin(a)*(T-y0-.07)])}for(const x of[.45,.2,0])ring.push([x,T-.07+.07*(1-(x/.7)**2)]);
   const st=[],R=.27;for(let i=0;i<=ns;i++){const a=i/ns*Math.PI/2;st.push([BL-R+Math.cos(a)*0+Math.sin(Math.PI/2-a)*R,R*(1-Math.sin(a))])}const nl=FINE?36:12;for(let i=1;i<nl;i++)st.push([BL-R-(2*BL-2*R)*i/nl,0]);for(let i=ns;i>=0;i--)st.push([-st[i][0],st[i][1]]);
   const P=[],I=[],c=ring.length,row=c*2-1,lean=(y,z)=>z>0?-.13*Math.max(0,y-1.5)**1.25*Math.min(1,Math.max(0,(z-3.6)/1.2)):Math.max(0,y-1.6)*.05*Math.min(1,Math.max(0,(-z-3.8)/1));for(const[z,ins]of st){const pt=(x,y,s)=>{const top=Math.max(0,(y-(T-.35))/.35),X=Math.max(0,x*BW-ins*(x>.25?1:x/.25));P.push(s*X,y-ins*.35*top,z+lean(y,z))};for(const[x,y]of ring)pt(x,y,1);for(let j=c-2;j>=0;j--)pt(ring[j][0],ring[j][1],-1)}
   for(let i=0;i<st.length-1;i++)for(let j=0;j<row-1;j++){const a=i*row+j,b=a+1,d=a+row,e=d+1;I.push(a,d,b,b,d,e)}
@@ -15,7 +15,7 @@ export function busBody(k){const T=TOP(k),ns=FINE?9:5,nr=FINE?7:4,sec=[[.975,.40
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2));
   // make sure every face looks outwards
   const v=[0,0,0].map(()=>new THREE.Vector3()),n=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<I.length;i+=3){v.forEach((q,j)=>q.fromArray(P,I[i+j]*3));m.copy(v[0]).add(v[1]).add(v[2]).divideScalar(3);n.copy(v[1]).sub(v[0]).cross(v[2].sub(v[0]));m.set(m.x,(m.y-T*.45)*.6,Math.abs(m.z)>BL-.35?m.z*.6:0);if(n.dot(m)<0)[I[i+1],I[i+2]]=[I[i+2],I[i+1]]}
-  g.setIndex(I);g.computeVertexNormals();return{g,c:0xffffff,t:1,k:9}}
+  if(k=='coach')g.scale(1,1,1.14);g.setIndex(I);g.computeVertexNormals();return{g,c:0xffffff,t:1,k:9}}
 // one sheet per bus: left side, right side, front and back; then the same again saying what each bit is made of
 export function busTex(k,phone,o){const H=RH(k),q=phone?.5:1,cv=document.createElement('canvas');cv.width=TW*q;cv.height=H*6*q;const g=cv.getContext('2d'),r=rng(k=='double'?5:9),dbl=k=='double';g.scale(q,q);const G='#f00',L='#0f0',TR='#00f',FIX='#0ff',HOLE='#fff',base='#ffffff';g.fillStyle='#000';g.fillRect(0,H*3,TW,H*3);
   let oy,ox,mx=1;const X=x=>ox+x*mx*PXB,Y=y=>oy-y*PXB;
@@ -80,11 +80,11 @@ export function busTex(k,phone,o){const H=RH(k),q=phone?.5:1,cv=document.createE
   ox=700;const sm=g.createLinearGradient(0,Y(1.5),0,Y(.5));sm.addColorStop(0,'rgba(40,34,28,0)');sm.addColorStop(1,'rgba(40,34,28,.72)');g.fillStyle=sm;g.fillRect(470,Y(1.5),460,PXB);
   const t=new THREE.CanvasTexture(cv);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.anisotropy=phone?2:8;return t}
 export const busGLSL=k=>{const H=RH(k);return`
-if(mk==9){bool sd=abs(vN_.x)>.52,up=vN_.y>.66;vec2 q=sd?vec2(${TW/2}.+vO.z*${PXB}.,(vO.x>0.?${H-4}.:${2*H-4}.)-vO.y*${PXB}.):vec2((vN_.z>0.?230.:700.)+vO.x*${PXB}.,${3*H-4}.-vO.y*${PXB}.);
- vec2 sz=vec2(${TW}.,${H*6}.);vec3 cc=texture2D(uSkin,q/sz).rgb,mm=texture2D(uSkin,(q+vec2(0.,${3*H}.))/sz).rgb;cc=cc*cc*(cc*.3+.7);if(up){cc=vec3(.60,.57,.48);mm=vec3(0.,1.,1.);}
+if(mk==9){bool sd=abs(vN_.x)>.52,up=vN_.y>.66;vec2 q=sd?vec2(${TW/2}.+vO.z*${k=='coach'?(PXB/1.14).toFixed(3):PXB+'.'},(vO.x>0.?${H-4}.:${2*H-4}.)-vO.y*${PXB}.):vec2((vN_.z>0.?230.:700.)+vO.x*${PXB}.,${3*H-4}.-vO.y*${PXB}.);
+ vec2 sz=vec2(${TW}.,${H*6}.);vec3 cc=texture2D(uSkin,q/sz).rgb,mm=texture2D(uSkin,(q+vec2(0.,${3*H}.))/sz).rgb;cc=cc*cc*(cc*.3+.7);if(up){${k=='coach'?'cc=vec3(.92);mm=vec3(0.);':'cc=vec3(.60,.57,.48);mm=vec3(0.,1.,1.);'}}
  if(min(mm.r,min(mm.g,mm.b))>.5&&!up)discard;
  #ifdef DOUBLE_SIDED
- if(!gl_FrontFacing){cc=vO.y>2.52?vec3(.36,.33,.26):vO.y>1.55?vec3(.30,.27,.20):vec3(.10,.17,.14);cc*=.86+.14*step(.03,abs(fract(vO.z*.85)-.5));mm=vec3(0.,0.,1.);diffuseColor.rgb=cc;mk=6;}else
+ if(!gl_FrontFacing){cc=${k=='coach'?'vec3(.085,.08,.075);if(false)cc=':''}vO.y>2.52?vec3(.36,.33,.26):vO.y>1.55?vec3(.30,.27,.20):vec3(.10,.17,.14);cc*=.86+.14*step(.03,abs(fract(vO.z*.85)-.5));mm=vec3(0.,0.,1.);diffuseColor.rgb=cc;mk=6;}else
  #endif
  {float trim=max(mm.r,max(mm.g,mm.b));diffuseColor.rgb=mix(diffuseColor.rgb*cc,cc,smoothstep(.25,.75,trim));bool fx=mm.g>.5&&mm.b>.5;mk=fx?0:mm.r>.5?1:mm.g>.5?(cc.r>.22&&cc.g<.10?5:cc.r>cc.b*2.5?7:4):mm.b>.5?(cc.r>.3?2:3):0;if(mk==4&&vO.z<0.)mk=1;}}`};
 // everything bolted on: bumpers, mirrors, roof rack, wheels, ladder, mudflaps
