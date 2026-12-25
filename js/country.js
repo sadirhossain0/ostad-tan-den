@@ -5,7 +5,9 @@ import {street,at,toRoad,KERB,FRONT} from './street.js';
 import {Bag,T,roadMesh,plantTrees,plantPalms} from './city.js';
 import * as P from './paint.js';
 import {decorate} from './deshi.js';
-import {clearProps,solids,makeLamps,makeStalls} from './props.js';
+import {dirt} from './dirt.js';
+import {furnish,poles} from './furn.js';
+import {clearProps,solids,makeLamps,makeStalls,post} from './props.js';
 import {buildPlaces,cleared,places} from './landmarks.js';
 import {worn} from './city.js';
 import {tufts} from './ground.js';
@@ -36,9 +38,9 @@ export function buildCountry(scene){
   for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1])for(let s=c-len/2;s<c+len/2;s+=3.7){if(r()<.13||lane(s,sd,4))continue;const x=sd*(FRONT-1.6),o=at(s+1.8,x+sd*2),p=(a,y,z)=>{const e=at(s+a,x+sd*z);return[e.x,y,e.z]},N=[-o.dz*sd,0,o.dx*sd],k=r()*16|0,uv=[(k%8)/8+.002,k<8?.504:.004,(k%8+1)/8-.002,k<8?.996:.496],a0=sd>0?0:3.6,a1=sd>0?3.6:0;
     bag.box('tin',s,o,-1.2,3,3.9,3.6,pick([[.9,.9,.95],[.7,.9,.8],[1,.8,.65]]),[0,0,1.4,1.4],'lrfb');bag.q('shop',s,p(a0,0,-.03),p(a1,0,-.03),p(a1,2.7,-.03),p(a0,2.7,-.03),N,uv,.75,1);const g=r()*64|0;bag.q('sign',s,p(a0,2.65,-.35),p(a1,2.65,-.35),p(a1,3.6,-.25),p(a0,3.6,-.25),N,[(g%4)/4+.002,1-((g/4|0)+1)/16+.001,(g%4+1)/4-.002,1-(g/4|0)/16-.001]);
     for(const nn of[1,-1]){bag.q('tin',s,p(-.1,2.5,-1.9),p(3.7,2.5,-1.9),p(3.7,2.85,0),p(-.1,2.85,0),[0,nn,0],[0,0,1.4,.8],nn>0?1:.45,nn>0?1:.45,pick([[1,.65,.5],[.85,.88,.92]]));bag.q('tin',s,p(-.1,3.05,-.1),p(3.7,3.05,-.1),p(3.7,3.6,4.1),p(-.1,3.6,4.1),[0,nn,0],[0,0,1.4,1.4],nn>0?.9:.4,nn>0?.9:.4)}
-    bag.box('plain',s,at(s+.2,x-sd*1.8),0,2.5,.08,.08,[.35,.25,.15]);if(r()<.4)bag.box('plain',s,at(s+1.8,x-sd*1.3),.3,.42,.35,1.6,[.4,.27,.16],undefined,'tlrfb')}
+    bag.box('plain',s,at(s+.2,x-sd*1.8),0,2.5,.08,.08,[.35,.25,.15]);{const h=(s*3|0)%7;if(h<3&&![1,4,7,10].includes(k))post(s+1.8,x-sd*.45,{y:.02,yaw:-sd*1.57+(h-1)*.25})}if(r()<.4&&(post(s+1.3,x-sd*1.3,{y:.42,pose:1,yaw:-sd*1.57}),(s|0)%2&&post(s+2.2,x-sd*1.3,{y:.42,pose:1,yaw:-sd*1.4}),1))bag.box('plain',s,at(s+1.8,x-sd*1.3),.3,.42,.35,1.6,[.4,.27,.16],undefined,'tlrfb')}
   // sellers in front of the shops and a few alone on the shoulder
-  {const q=rng(77),st=[];for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1])for(let s=c-len/2+4;s<c+len/2;s+=11+q()*16)if(!lane(s,sd,6))st.push([s,sd*(7.0+q()*.5),[0,4,4,5,1,7,6,2,4,8,0,3][q()*12|0]]);for(let s=330;s<L-260;s+=190+q()*170){const sd=q()<.5?1:-1;if(!lane(s,sd,7)&&![120,1210,2480,L-90].some(c=>Math.abs(c-s)<120)&&!places().some(p=>p.sd==sd&&Math.abs(p.s-s)<p.half+6))st.push([s,sd*7.1,[6,4,0,7][q()*4|0]])}makeStalls(scene,st)}
+  {const q=rng(77),st=[];for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1])for(let s=c-len/2+4;s<c+len/2;s+=11+q()*16)if(!lane(s,sd,6))st.push([s,sd*(7.0+q()*.5),[0,4,4,5,1,7,6,2,4,8,0,3][q()*12|0]]);for(let s=330;s<L-260;s+=190+q()*170){const sd=q()<.5?1:-1;if(!lane(s,sd,7)&&![120,1210,2480,L-90].some(c=>Math.abs(c-s)<120)&&!places().some(p=>p.sd==sd&&Math.abs(p.s-s)<p.half+6))st.push([s,sd*7.1,[6,4,0,7][q()*4|0]])}makeStalls(scene,st);furnish(scene,{lane,bazaar:s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<105)});dirt(scene,{lane,bazaar:s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<105)})}
   // big shade trees, both sides, as on every old highway
   const bz=s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<100);for(let s=-120;s<L+200;s+=8+r()*9)for(const sd of[1,-1]){if(r()<(bz(s)?.75:.12)||lane(s,sd,5)||places().some(p=>p.sd==sd&&Math.abs(p.s-s)<16))continue;const x=sd*(8.4+r()*2.6),o=at(s,x);if(!pond(o.x,o.z)&&r()<.16)trees.push([s,x,1.05+r()*.75])}
   for(let i=0;i<1500;i++){const s=r()*(L+300)-150,x=(r()<.5?1:-1)*(60+r()*r()*420),o=at(s,x);if(!pond(o.x,o.z)&&!cleared(s,x,3)&&Math.sin(o.x/47)+Math.cos(o.z/61)>.5)trees.push([s,x,.8+r()*1.1])}
@@ -49,9 +51,8 @@ export function buildCountry(scene){
   {const q=rng(5),near=[],reed=[];for(let s=-140;s<L+180;s+=.62)for(const sd of[1,-1]){if(lane(s,sd,4)||bz(s)&&q()<.93||q()<.25)continue;const x=6.9+q()*q()*2.6;near.push([s,sd*x,x>8.3?-.5:-.03,q()*6.3,[.7+q()*.7,.45+q()*.75,.7+q()*.7]])}
   for(let s=-140;s<L+180;s+=1.1)for(const sd of[1,-1]){if(lane(s,sd,4))continue;const x=8.8+q()*4.6;near.push([s,sd*x,x<9.6?-.45:-.95,q()*6.3,[1+q()*.8,.8+q()*.9,1+q()*.8]]);if(!bz(s)&&Math.sin(s*.05+sd)>.35&&q()<.5)reed.push([s,sd*(9.2+q()*3),-.95,q()*6.3,.7+q()*.5])}tufts(scene,near,'grass',85);tufts(scene,reed,'reed',150)}
   // poles, two wires, kilometre posts, brick kilns
-  const W=[];let prev=null;for(let s=-80;s<L+120;s+=42){const o=at(s,-9.4);bag.box('plain',s,o,-1,8.6,.26,.26,[.55,.54,.5]);bag.box('plain',s,o,8,8.14,1.7,.12,[.35,.32,.28],undefined,'tlrfbu');const c=[-.8,0,.8].map(x=>{const e=at(s,-9.4+x);return[e.x,8.2,e.z]});if(prev)c.forEach((b,i)=>{const a=prev[i];let p=a;for(let k=1;k<=8;k++){const t=k/8,q=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-3.2*t*(1-t),lerp(a[2],b[2],t)];W.push(...p,...q);p=q}});prev=c}
+  const W=[];let prev=null;for(let s=-80;s<L+120;s+=42){const o=at(s,-9.4);poles.push([s,-9.4,0]);const c=[-.88,0,.88].map(x=>{const e=at(s,-9.4+x);return[e.x,9.93,e.z]});if(prev)c.forEach((b,i)=>{const a=prev[i];let p=a;for(let k=1;k<=8;k++){const t=k/8,q=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-3.2*t*(1-t),lerp(a[2],b[2],t)];W.push(...p,...q);p=q}});prev=c}
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(W,3));const ln=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x1a1713}));ln.frustumCulled=false;scene.add(ln);
-  for(let s=60;s<L;s+=200){const o=at(s,6.4);bag.box('plain',s,o,0,.62,.36,.2,[.9,.89,.82]);bag.box('plain',s,o,.62,.9,.36,.2,[.85,.62,.08])}
   for(const[s,x]of[[380,230],[700,-310],[1650,270],[1980,-240],[2900,300],[3150,-280]]){const o=at(s,x),m=new THREE.Mesh(new THREE.CylinderGeometry(1.1,2.3,34,14),new THREE.MeshLambertMaterial({map:mats.brick.map,color:0xd8a088}));m.position.set(o.x,16,o.z);scene.add(m);bag.box('brick',s,o,-1.2,2.6,26,52,[1,.8,.7],[0,0,14,1])}
   // straw stacks
   for(let i=0;i<70;i++){const s=r()*L,x=(r()<.5?1:-1)*(17+r()*60),o=at(s,x);if(pond(o.x,o.z)||cleared(s,x))continue;const m=new THREE.Mesh(stack,straw),k=.8+r()*.7;m.scale.set(k,k*(.8+r()*.5),k);m.position.set(o.x,-1.2,o.z);m.castShadow=m.receiveShadow=true;scene.add(m)}

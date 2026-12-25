@@ -1,5 +1,7 @@
 // The things that make it a road here and nowhere else.
 import * as THREE from 'three';
+import {fixed} from './props.js';
+import {heap} from './dirt.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,canvasTex} from './util.js';
 import {street,at,KERB,FRONT,INN,CITY,TRACK,GAPS,lift,area} from './street.js';
@@ -27,8 +29,7 @@ export function decorate(scene,lane){
   // things painted on boards and leaned against walls
   const plate=new THREE.PlaneGeometry(1,1).translate(0,.5,0);[['এখানে প্রস্রাব করা নিষেধ\n','#e9e4d4','#a3161b'],['পার্কিং নিষেধ','#a3161b','#fff'],['টু-লেট • ব্যাচেলর নিষেধ','#fff','#111'],['গাড়ি আস্তে চালান • সামনে স্কুল','#e6b81f','#111']].forEach(([t,b,f],k)=>{const l=[];for(let s=70+k*29;s<L;s+=130+r()*90){const sd=r()<.5?1:-1;if(!TRACK&&!lane(s,sd,6))l.push([s,sd*(CITY?KERB+.9:KERB+2.3),.12,Math.PI*(sd>0?1.12:.88),[1.7,.62,1]])}inst(plate,lam(P.board(t.trim(),512,192,b,f,74)),l)});
   // the dig that never ends: spoil heap, pipes, bamboo, apology
-  digs=[];for(let s=CITY?380:520;s<L-100;s+=CITY?610:1100)if(!TRACK)digs.push(s+r()*80);const heap=new THREE.ConeGeometry(1.5,1.1,11,3);{const p=heap.attributes.position,q=rng(6);for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*(1+Math.sin(i*7)*.16),p.getY(i)*(1+Math.sin(i*3)*.1),p.getZ(i)*(1+Math.cos(i*5)*.18));heap.computeVertexNormals()}
-  const X=KERB+(CITY?1.5:1.7);inst(heap,lam(null,{color:0x7d6248}),digs.flatMap(s=>[[s,X,.5,0,1.1],[s+2.6,X+.3,.4,2,.9],[s+4.6,X,.32,4,.7]]));inst(new THREE.CylinderGeometry(.42,.42,2.4,14,1,true).rotateX(Math.PI/2),lam(null,{color:0x8f8c85}),digs.flatMap(s=>[[s-3,X+.5,.45,0],[s-3,X-.45,.45,0],[s-3.1,X,1.2,0]]));
+  digs=[];for(let s=CITY?380:520;s<L-100;s+=CITY?610:1100)if(!TRACK)digs.push(s+r()*80);const X=KERB+(CITY?1.5:1.7),hm=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});if(digs.length){fixed(scene,heap(1),hm,digs.flatMap(s=>[[s,X,.1,0,[1.25,1.35,1.25]],[s+2.9,X+.4,.1,Math.PI,[.95,.9,1.1]]]),null,190);fixed(scene,heap(3),hm,digs.map(s=>[s-3.2,X,.1,0,[1.3,1.3,1.5]]),null,190);fixed(scene,heap(5),hm,digs.map(s=>[s+5.2,X+.2,.1,0,1]),null,150);fixed(scene,heap(2),hm,digs.map(s=>[s-6.8,X+.5,.1,.2,1]),null,150)}
   const pole=new THREE.CylinderGeometry(.04,.045,1,6).translate(0,.5,0),bam=lam(null,{color:0xb99a55});inst(pole,bam,digs.flatMap(s=>[-5,-2.4,.2,2.8,5.4].map(k=>[s+k,KERB-.1,0,0,[1,1.25,1]])));inst(new THREE.CylinderGeometry(.035,.035,10.6,6).rotateX(Math.PI/2),bam,digs.flatMap(s=>[[s+.2,KERB-.1,1.05,0],[s+.2,KERB-.1,.62,0]]));
   inst(plate,lam(P.board('উন্নয়ন কাজ চলছে, দুঃখিত (২০১৭)',768,256,'#e8b71c','#1a1a1a',96)),digs.map(s=>[s-5.4,KERB+.7,.5,Math.PI,[2.3,.75,1]]));
   // bamboo gates carrying nothing in particular; sleeping dogs
