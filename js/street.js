@@ -3,11 +3,11 @@ import {clamp,lerp} from './util.js';
 import {HILL} from './hill.js';
 export let KERB=11.4,FRONT=16,INN=1.5,CITY=true,HILLY=false,TRACK=false;   // carriageway edge, building line, median edge
 export const AREAS={
-  farmgate:{file:'data/farmgate.json',from:'ফার্মগেট',to:'শাহবাগ',KERB:11.4,FRONT:16,INN:1.5,CITY:true,cars:104,walk:125,cross:26,posts:[430,1040,1820],crash:[270,780,1420,1980],gap:[22,32]},
-  manikganj:{file:'data/manikganj.json',from:'মানিকগঞ্জ',to:'আরিচা রোড',KERB:5.4,FRONT:11,INN:.25,CITY:false,cars:50,walk:46,cross:5,posts:[900,2300],crash:[1500,2750],gap:[45,70]},
-  sajek:{file:'data/sajek.json',from:'বাঘাইহাট',to:'সাজেক',KERB:4.8,FRONT:8.6,INN:.25,CITY:false,HILLY:true,cars:19,walk:24,cross:3,posts:[980],crash:[],gap:[70,110],home:1500,bridge:[448,13],towns:[[60,60],[1290,70],[2500,75],[3250,75]],stops:[[40,'বাঘাইহাট'],[448,'স্টিল ব্রিজ'],[1500,'বিহার'],[2700,'মেঘ চাতাল'],[3260,'সাজেক']]},
+  farmgate:{file:'data/farmgate.json',from:'ফার্মগেট',to:'শাহবাগ',KERB:11.4,FRONT:16,INN:1.5,CITY:true,cars:138,walk:125,cross:26,posts:[430,1040,1820],crash:[270,780,1420,1980],gap:[22,32]},
+  manikganj:{file:'data/manikganj.json',from:'মানিকগঞ্জ',to:'আরিচা রোড',KERB:5.4,FRONT:11,INN:.25,CITY:false,cars:72,walk:52,cross:5,posts:[900,2300],crash:[1500,2750],gap:[45,70]},
+  sajek:{file:'data/sajek.json',from:'বাঘাইহাট',to:'সাজেক',KERB:4.8,FRONT:8.6,INN:.25,CITY:false,HILLY:true,cars:27,walk:28,cross:3,posts:[980],crash:[],gap:[70,110],home:1500,bridge:[448,13],towns:[[60,60],[1290,70],[2500,75],[3250,75]],stops:[[40,'বাঘাইহাট'],[448,'স্টিল ব্রিজ'],[1500,'বিহার'],[2700,'মেঘ চাতাল'],[3260,'সাজেক']]},
   // the earth track behind Boga Lake: ruts, a plank bridge one jeep wide, a stream you drive through
-  boga:{file:'data/boga.json',from:'বগা লেক',to:'দার্জিলিং পাড়া',KERB:3.4,FRONT:8.2,INN:.2,CITY:false,HILLY:true,TRACK:true,cars:10,walk:15,cross:2,posts:[1080],crash:[],gap:[80,120],home:455,bridge:[590,15],ford:[2416,7],lake:[405,55,35],imgs:['cliff_d','cliff_n','laterite_d','laterite_n','plank_d'],
+  boga:{file:'data/boga.json',from:'বগা লেক',to:'দার্জিলিং পাড়া',KERB:3.4,FRONT:8.2,INN:.2,CITY:false,HILLY:true,TRACK:true,cars:13,walk:17,cross:2,posts:[1080],crash:[],gap:[80,120],home:455,bridge:[590,15],ford:[2416,7],lake:[405,55,35],imgs:['cliff_d','cliff_n','laterite_d','laterite_n','plank_d'],
     towns:[[60,50],[370,55],[1760,50],[3225,75]],stops:[[40,'রুমার রাস্তা'],[400,'বগা লেক'],[590,'কাঠের ব্রিজ'],[1500,'খাড়া পাহাড়'],[2416,'ঝিরি পার'],[3230,'দার্জিলিং পাড়া']]}};
 // half the width there is to drive on; the plank bridge pinches it
 export const pinch=s=>TRACK&&Math.abs(s-area.bridge[0])<area.bridge[1]+1?2.45:KERB;

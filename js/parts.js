@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mtx,rng} from './util.js';
 export let FINE=true;export const setFine=v=>{FINE=v};       // phones get lighter meshes
-export const ENV={night:{value:0},wet:{value:0},t:{value:0}};
+export const ENV={night:{value:0},fog:{value:0},wet:{value:0},t:{value:0}};
 const col=new THREE.Color();
 // k = material of a part: 0 paint, 1 glass, 2 chrome, 3 rubber and cloth, 4 headlamp, 5 tail lamp, 6 skin, 7 indicator
 export const PAINT=0,GLASS=1,CHROME=2,SOFT=3,HEAD=4,TAIL=5,SKIN=6,BLINK=7;

@@ -4,7 +4,7 @@ import {mtx,rng,clamp,lerp,smooth,noise,canvasTex} from './util.js';
 import {street,at,toRoad,KERB,setLift,TRACK,area} from './street.js';
 import {Bag,T,worn,roadMesh} from './city.js';
 import {build,box,cyl,ball,bar,shell,SOFT,CHROME,FINE,GLASS} from './parts.js';
-import {clearProps,solids,plantTrees,fixed,wind} from './props.js';
+import {clearProps,solids,plantTrees,fixed,wind,makeStalls} from './props.js';
 import {buildPlaces,places} from './landmarks.js';
 import {decorate} from './deshi.js';
 import {river,cliffs,crossing,stageGates,still,rocks} from './trail.js';
@@ -104,6 +104,7 @@ diffuseColor.rgb=mix(mix(gr,vec3(.045,.075,.018),smoothstep(18.,60.,vD)*.7),so,k
     for(const n of A){bag.q('tin',s,p(-.1,2.35,-1.0),p(3.7,2.35,-1.0),p(3.7,2.75,0),p(-.1,2.75,0),[0,n,0],[0,0,1.4,.5],n>0?1:.45,n>0?1:.45,[.85,.88,.92]);bag.q('tin',s,p(-.1,2.95,-.1),p(3.7,2.95,-.1),p(3.7,3.5,4.1),p(-.1,3.5,4.1),[0,n,0],[0,0,1.4,1.4],n>0?.9:.4,n>0?.9:.4,pick([[1,.62,.45],[.9,.9,.92],[.6,.8,.7]]))}}
   // ---- roadside stalls: pineapples, bananas and green coconuts on bamboo benches
   {const st=k=>{const p=[box(1.0,.06,2.2,0,.78,0,0xa8874e,S),box(1.5,.07,2.7,.1,2.15,0,k?0x9a7f4c:0x3f6fa8,{...S,rz:-.12})];for(const x of[-.45,.45])for(const z of[-1,1])p.push(bar([x,-1,z],[x,2.2,z],.035,0x8a6d3f));for(let i=0;i<26;i++){const x=-.36+(i%4)*.23,z=-.95+(i>>2)*.3,y=.92+(i%3)*.03;if(k||i<14)p.push(ball(.095,x,y,z,[0xc98a22,0xb06a1c,0x9a8a2a][i%3],1,1.45,1,{n:7,q:5}),{g:new THREE.ConeGeometry(.075,.2,5),c:0x4a7a34,k:SOFT,m:mtx(x,y+.2,z)});else p.push(ball(.12,x,y-.02,z,0x5f9a3a,1,1.1,1,{n:7,q:5}))}for(let i=0;i<14;i++)p.push(ball(.05,.3+(i%2)*.09,1.72-(i>>1)*.07,.7+(i%3)*.05,0xe0bf2a,.8,1.9,.8,{n:6,q:4}));return build(p)},l=[[],[]];for(let s=170;s<L-60;s+=120+r()*110){const sd=tilt(s,1)<tilt(s,-1)?1:-1;if(blocked(s,sd*7)||inTown(s))continue;const u=l[r()*2|0];u.push([s,sd*7.0,0,sd>0?0:Math.PI]);u.push([s+2.8,sd*7.05,0,sd>0?0:Math.PI])}l.forEach((q,i)=>q.length&&fixed(scene,st(i),vm(),q))}
+  {const q=rng(78),st=[];for(const[c,w]of hamlet)for(const sd of A)for(let s=c-w*.6;s<c+w*.6;s+=TRACK?26+q()*20:15+q()*16){if(blocked(s,sd*7)||blocked(s,sd*5))continue;st.push([s,sd*(TRACK?5.9:6.0),[0,7,1,5,4,6][q()*6|0]])}makeStalls(scene,st)}
   // the gate at the top
   {const s=L-46,p=[];for(const k of A)p.push(box(.7,6,.7,k*6.4,2.9,0,0xb58a4a,S),{g:new THREE.ConeGeometry(.7,1.2,4,1).rotateY(.785),c:0x9a2a20,m:mtx(k*6.4,6.5,0)});p.push(box(13.6,1.7,.4,0,5.2,0,0x7a4a26,S));const o=at(s,0),m=new THREE.Mesh(build(p),vm());m.position.set(o.x,0,o.z);m.rotation.y=o.yaw;m.castShadow=true;scene.add(m);for(const k of A){const q=new THREE.Mesh(new THREE.PlaneGeometry(11.6,1.3),new THREE.MeshLambertMaterial({map:P.board(TRACK?'দার্জিলিং পাড়া • কেওক্রাডং ট্রেইল':'মেঘের রাজ্যে স্বাগতম • সাজেক',1024,116,'#0b5a3a','#ffe06a',92)}));const e=at(s-k*.23,0);q.position.set(e.x,5.2,e.z);q.rotation.y=o.yaw+(k>0?Math.PI:0);scene.add(q)}}
   const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);decorate(scene,(s,sd)=>blocked(s,sd*7)||inTown(s));return{lane:()=>false,mats,marks}}

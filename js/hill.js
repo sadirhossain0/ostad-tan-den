@@ -13,6 +13,15 @@ float hillY(vec2 p){if(uHill[0].x<.5)return 0.;float y=-uHill[0].y;for(int i=1;i
 `;
 const C=THREE.ShaderChunk,swap=(k,a,b)=>{if(!C[k].includes(a))console.error('hill: '+k);C[k]=C[k].replace(a,b)};
 C.clipping_planes_pars_vertex+='\n'+HILLGLSL;
+// fog that lies: thick in banks near the ground, thinner through the tree tops, a little haze over far fields on clear days
+C.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogP;\n#endif';C.fog_vertex='#ifdef USE_FOG\nvFogP=mvPosition.xyz;\n#endif';
+C.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying vec3 vFogP;uniform float fogNear,fogFar;\n#endif';
+C.fog_fragment=`#ifdef USE_FOG
+{vec3 fr=vec3(dot(viewMatrix[0].xyz,vFogP),dot(viewMatrix[1].xyz,vFogP),dot(viewMatrix[2].xyz,vFogP)),fw=fr+cameraPosition;float fd=length(vFogP),fh=max(fw.y,0.),ff;vec3 fc=fogColor;
+if(fogFar<140.){float bk=.5+.5*sin(fw.x*.021+1.7*sin(fw.z*.017))*cos(fw.z*.019-fw.x*.006),wisp=.5+.5*sin(fw.x*.09+fh*.35+2.*sin(fw.z*.07));float k=mix(1.,exp(-fh*.05),.5)*mix(.66,1.36,mix(bk,wisp,.28)*exp(-fh*.10));ff=1.-exp(-pow(max(fd-2.,0.)/fogFar*2.15*k,1.35));fc*=mix(.90,1.05,smoothstep(0.,24.,fh));}
+else{ff=smoothstep(fogNear,fogFar,fd);float lo=(1.-exp(-max(fd-40.,0.)/260.))*exp(-fh*.09);ff=max(ff,min(1.,ff+lo*.26*(1.-ff)));}
+gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);}
+#endif`;
 swap('project_vertex','mvPosition = modelViewMatrix * mvPosition;','vec2 hp_=(modelMatrix*mvPosition).xz;mvPosition=modelViewMatrix*mvPosition;mvPosition.xyz+=viewMatrix[1].xyz*hillY(hp_);');
 swap('worldpos_vertex','worldPosition = modelMatrix * worldPosition;','worldPosition = modelMatrix * worldPosition;worldPosition.y+=hillY(worldPosition.xz);');
 for(const k of['basic','lambert','phong','standard','physical','depth','distanceRGBA','points','dashed','normal','matcap','toon'])if(THREE.ShaderLib[k])THREE.ShaderLib[k].uniforms.uHill={value:HILL.v};
