@@ -1,0 +1,27 @@
+// The road frame. Everything in the game lives at (s, x): s metres from Farmgate, x metres left of the median.
+import {clamp,lerp} from './util.js';
+import {HILL} from './hill.js';
+export let KERB=11.4,FRONT=16,INN=1.5,CITY=true,HILLY=false,TRACK=false;   // carriageway edge, building line, median edge
+export const AREAS={
+  farmgate:{file:'data/farmgate.json',from:'ফার্মগেট',to:'শাহবাগ',KERB:11.4,FRONT:16,INN:1.5,CITY:true,cars:138,walk:125,cross:26,posts:[430,1040,1820],crash:[270,780,1420,1980],gap:[22,32]},
+  manikganj:{file:'data/manikganj.json',from:'মানিকগঞ্জ',to:'আরিচা রোড',KERB:5.4,FRONT:11,INN:.25,CITY:false,cars:72,walk:52,cross:5,posts:[900,2300],crash:[1500,2750],gap:[45,70]},
+  sajek:{file:'data/sajek.json',from:'বাঘাইহাট',to:'সাজেক',KERB:4.8,FRONT:8.6,INN:.25,CITY:false,HILLY:true,cars:27,walk:28,cross:3,posts:[980],crash:[],gap:[70,110],home:1500,bridge:[448,13],towns:[[60,60],[1290,70],[2500,75],[3250,75]],stops:[[40,'বাঘাইহাট'],[448,'স্টিল ব্রিজ'],[1500,'বিহার'],[2700,'মেঘ চাতাল'],[3260,'সাজেক']]},
+  // the earth track behind Boga Lake: ruts, a plank bridge one jeep wide, a stream you drive through
+  boga:{file:'data/boga.json',from:'বগা লেক',to:'দার্জিলিং পাড়া',KERB:3.4,FRONT:8.2,INN:.2,CITY:false,HILLY:true,TRACK:true,cars:13,walk:17,cross:2,posts:[1080],crash:[],gap:[80,120],home:455,bridge:[590,15],ford:[2416,7],lake:[405,55,35],imgs:['cliff_d','cliff_n','laterite_d','laterite_n','plank_d'],
+    towns:[[60,50],[370,55],[1760,50],[3225,75]],stops:[[40,'রুমার রাস্তা'],[400,'বগা লেক'],[590,'কাঠের ব্রিজ'],[1500,'খাড়া পাহাড়'],[2416,'ঝিরি পার'],[3230,'দার্জিলিং পাড়া']]}};
+// half the width there is to drive on; the plank bridge pinches it
+export const pinch=s=>TRACK&&Math.abs(s-area.bridge[0])<area.bridge[1]+1?2.45:KERB;
+export const inFord=s=>TRACK&&Math.abs(s-area.ford[0])<area.ford[1];
+// how high things beside the road stand: nothing on the plains, the hillside in the hills
+export let lift=()=>0;export const setLift=f=>{lift=f};
+export let area=AREAS.farmgate;
+export const street={};
+export async function loadStreet(k){const a=area=AREAS[k];({KERB,FRONT,INN,CITY}=a);HILLY=!!a.HILLY;TRACK=!!a.TRACK;lift=()=>0;const d=await(await fetch(a.file)).json();Object.assign(street,d,{n:d.road.length,length:(d.road.length-1)*d.step});HILL.set(d.waves)}
+export function at(s,x,o={}){
+  const R=street.road,f=s/street.step,i=clamp(Math.floor(f),0,street.n-2),t=f-i,a=R[i],b=R[i+1],p=R[Math.max(i-1,0)],q=R[Math.min(i+2,street.n-1)];
+  let dx=lerp(b[0]-p[0],q[0]-a[0],clamp(t,0,1)),dz=lerp(b[1]-p[1],q[1]-a[1],clamp(t,0,1));const l=Math.hypot(dx,dz);dx/=l;dz/=l;
+  o.x=a[0]+(b[0]-a[0])*t+dz*x;o.z=a[1]+(b[1]-a[1])*t-dx*x;o.dx=dx;o.dz=dz;o.yaw=Math.atan2(dx,dz);return o;
+}
+export function toRoad(x,z){let b=1e18,k=0;const R=street.road;for(let i=0;i<street.n;i++){const d=(R[i][0]-x)**2+(R[i][1]-z)**2;if(d<b){b=d;k=i}}const o=at(k*street.step,0);return{s:k*street.step+(x-o.x)*o.dx+(z-o.z)*o.dz,x:(x-o.x)*o.dz-(z-o.z)*o.dx}}
+export const GAPS=[560,1262,1700];        // breaks in the median
+export const gapAt=s=>!CITY||GAPS.some(g=>Math.abs(g-s)<11);
