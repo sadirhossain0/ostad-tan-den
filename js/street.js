@@ -16,6 +16,8 @@ export const inFord=s=>TRACK&&Math.abs(s-area.ford[0])<area.ford[1];
 export let lift=()=>0;export const setLift=f=>{lift=f};
 export let area=AREAS.farmgate;
 export const street={};
+// how high the ground is beside the road: a footpath in the city, a falling bank in the village, the real slope in the hills
+export const ground=(s,x)=>{const d=Math.abs(x);return CITY?d>KERB?.22:0:HILLY?lift(s,x):-Math.max(0,d-8.06)*.183};
 export async function loadStreet(k){const a=area=AREAS[k];({KERB,FRONT,INN,CITY}=a);HILLY=!!a.HILLY;TRACK=!!a.TRACK;lift=()=>0;const d=await(await fetch(a.file)).json();Object.assign(street,d,{n:d.road.length,length:(d.road.length-1)*d.step});HILL.set(d.waves)}
 export function at(s,x,o={}){
   const R=street.road,f=s/street.step,i=clamp(Math.floor(f),0,street.n-2),t=f-i,a=R[i],b=R[i+1],p=R[Math.max(i-1,0)],q=R[Math.min(i+2,street.n-1)];
