@@ -34,4 +34,4 @@ export function dirt(scene,{lane,bazaar}){const r=rng(414),L=street.length,m=new
   B.forEach((g,i)=>li[i].length&&fixed(scene,g,m,li[i],null,i<8?48:80,false));
   const H=[0,1,2,3,4,5].map(heap),hp=H.map(()=>[]),busy=s=>stalls.some(t=>Math.abs(t.s-s)<3.6);for(const sd of A)for(let s=46;s<L-30;s+=CITY?17+r()*26:40+r()*70){if(!CITY&&!bazaar(s)&&r()<.65||lane&&lane(s,sd,8))continue;let q=s;for(let k=0;k<6&&stalls.some(t=>t.x*sd>0&&Math.abs(t.s-q)<3.4);k++)q+=1.8;if(stalls.some(t=>t.x*sd>0&&Math.abs(t.s-q)<3.0))continue;
     const k=pk(r,HILLY?[0,1,2]:CITY?[0,0,1,2,3,4,5,0]:[0,1,2,3,1,2]),x=sd*(CITY?KERB+(k==4?2.6:1.35+r()*.5):HILLY?6.1:7.3);hp[k].push([q,x,CITY?.215:.0,r()<.5?0:Math.PI,.85+r()*.35]);solids.push({s:q,x,r:.55})}
-  H.forEach((g,i)=>hp[i].length&&fixed(scene,g,m,hp[i],null,170,true))}
+  H.forEach((g,i)=>hp[i].length&&fixed(scene,g,m,hp[i],null,FINE?85:60,true))}

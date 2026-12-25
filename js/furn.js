@@ -21,7 +21,7 @@ const nest=(p,r,y0,y1,n,out=.22)=>{for(let i=0;i<n;i++){const a=r()*6.3,R=.12+r(
   for(let i=0;i<n/5;i++){const a=r()*6.3,y=y0+(y1-y0)*r();p.push(r()<.55?box(.11,.36,.08,Math.cos(a)*(out+.03),y,Math.sin(a)*(out+.03),0x24231f,{...S,ry:-a,rz:(r()-.5)*.4,ao:0}):box(.17,.22,.07,Math.cos(a)*(out+.05),y,Math.sin(a)*(out+.05),pk(r,[0xb9b7ae,0x9a988f,0x3a4650]),{...S,ry:-a,ao:0}))}
   for(let i=0;i<n/3;i++){const a=r()*6.3,L=.5+r()*2.1,b=a+(r()-.5)*2;p.push(path([[Math.cos(a)*.17,y0+.5,Math.sin(a)*.17],[Math.cos(b)*.31,y0+.1-L*.4,Math.sin(b)*.31],[Math.cos(b)*(.20+r()*.2),y0-L,Math.sin(b)*(.2+r()*.2)]],.007,WIRE,{...S,n:3,ao:0}))}};
 const insul=(p,x,y,z)=>p.push(cyl(.045,.055,.05,x,y+.04,z,0x4a2418,{...S,n:8,ao:0}),cyl(.065,.05,.05,x,y+.10,z,0x5a2c1c,{...S,n:8,ao:0}),cyl(.035,.04,.05,x,y+.15,z,0x4a2418,{...S,n:8,ao:0}));
-const knot=k=>{const p=[];nest(p,rng(k*13+5),[2.9,3.6,4.1][k],6.0,FINE?[56,30,16][k]:[18,11,6][k]);return build(p)};
+const knot=k=>{const p=[];nest(p,rng(k*13+5),[2.9,3.6,4.1][k],6.0,FINE?[40,24,14][k]:[18,11,6][k]);return build(p)};
 function pole(k,country){const r=rng(k*13+5),p=[],h=POLE.h,H=k==1;
   if(!H)p.push(cyl(.17,.09,h,0,h/2,0,0x9a968b,{n:FINE?14:8,...S}));else{for(const s of A)p.push({g:taper(.075,.29,.05,.19,h),c:0x958f82,k:SOFT,m:mtx(s*.105,0,0)});p.push({g:taper(.18,.08,.12,.06,h),c:0x827c70,k:SOFT,m:mtx(0,0,0)});for(let y=.9;y<h-1;y+=1.35)p.push(box(.17,.12,.26,0,y,0,0x8d8779,S))}
   // cross-arm of channel iron, stays, pins; D-irons with shackles down the road side
