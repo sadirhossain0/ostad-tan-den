@@ -35,7 +35,7 @@ vec3 bend(float b,vec3 p,float w){p=bend0(b,p,w);if(gL>.01&&!(b>.5&&b<2.5||b>4.5
 vec3 skin(vec3 p,float w){return bend(aB.x,p,w)*aW.x+bend(aB.y,p,w)*aW.y+bend(aB.z,p,w)*max(0.,1.-aW.x-aW.y);}
 void limbs(){float an=iA.x,am=iA.y*uSt,pose=iA.w,arm=min(iA.z,1.);float sit=step(.5,pose)*step(pose,1.5)+step(3.5,pose),tel=step(1.5,pose)*step(pose,2.5),arms_=step(2.5,pose),ride=arms_*step(pose,3.5),umb=iX.w;gS=sit>.5||ride>.5;gL=ride*.24;for(int i=0;i<11;i++){g1[i]=0.;g2[i]=0.;}
  for(int s=0;s<2;s++){float w=an+(s==1?3.14159:0.),sg=s==0?1.:-1.;
-  float a=-sin(w)*am*.5,b=am*(.10+.95*max(0.,cos(w)))+.03;a=mix(a,-1.47,sit);b=mix(b,1.42,sit);a=mix(a,-1.12-.32*sin(w)*step(.01,am),ride);b=mix(b,1.55+.38*sin(w)*step(.01,am),ride);g1[1+s]=g1[5+s]=a;g2[5+s]=b;
+  float a=-sin(w)*am*.5,b=am*(.10+.95*max(0.,cos(w)))+.03;a=mix(a,-1.47,sit);b=mix(b,1.42-.98*step(4.5,pose),sit);a=mix(a,-1.12-.32*sin(w)*step(.01,am),ride);b=mix(b,1.55+.38*sin(w)*step(.01,am),ride);g1[1+s]=g1[5+s]=a;g2[5+s]=b;
   a=sin(w)*am*.46;b=-.10-am*.38;a=mix(a,-.55-.08*sg*sin(iX.x*40.),sit);b=mix(b,-.75,sit);a=mix(a,-.98,arms_);b=mix(b,-.32,arms_);
   if(s==1){a=mix(a,-.55,tel);b=mix(b,-2.1,tel);a=mix(a,-.35,umb);b=mix(b,-1.6,umb);a=mix(a,-2.72+sin(an*1.7+iX.x*9.)*.1,arm);b=mix(b,-.35+sin(an*3.1+uT*7.+iX.x*9.)*.38,arm);}else if(iA.z>1.5){a=-2.5+sin(uT*6.+iX.x*9.)*.3;b=-.5;}
   g1[3+s]=g1[7+s]=a;g2[7+s]=b;}

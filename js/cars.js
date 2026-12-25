@@ -59,6 +59,8 @@ export const CARGLSL=`
 if(mk==9){bool sd=abs(vN_.x)>.50;vec2 q=sd?vec2(${W/2}.+vO.z*${PX}.,${H-4}.-vO.y*${PX}.):vec2((vN_.z>0.?215.:645.)+vO.x*${PX}.,${2*H-4}.-vO.y*${PX}.);
  vec2 sz=vec2(${W}.,${H*4}.);vec3 cc=texture2D(uSkin,q/sz).rgb,mm=texture2D(uSkin,(q+vec2(0.,${2*H}.))/sz).rgb;cc=cc*cc*(cc*.3+.7);if(min(mm.r,min(mm.g,mm.b))>.5&&abs(vO.x)>.4)discard;
  float trim=max(mm.r,max(mm.g,mm.b));diffuseColor.rgb=mix(diffuseColor.rgb*cc,cc,smoothstep(.25,.75,trim));mk=mm.r>.5?1:mm.g>.5?(cc.r>.22&&cc.g<.10?5:cc.r>cc.b*2.5?7:4):mm.b>.5?(cc.r>.3?2:3):0;if(mk==4&&vO.z<0.)mk=1;}`;
+// what closes the player's own car from below: floor pan, sump and the dark behind each wheel
+export function carPan(){const S=SH.car,[wf,wr]=S.wh,D=0x0b0b0b,K={k:SOFT};return[box(S.w*1.72,.05,3.9,0,S.bot+.06,0,D,K),box(S.w*1.45,.42,.86,0,S.bot+.27,wf,D,K),box(S.w*1.45,.26,.86,0,S.bot+.19,wr,D,K),box(.5,.10,.8,.1,S.bot,wf-.1,0x1c1c1c,K)]}
 export function carParts(k,x=[]){const S=SH[k],[wf,wr,r]=S.wh,wx=S.w-.115,A=[1,-1],b=S.belt,mz={car:.78,wagon:.78,micro:1.42,jeep:.80}[k];return[body(k),box(S.w*1.72,.34,3.9,0,S.bot+.17,0,0x0a0a0a,{k:SOFT}),A.map(s=>[wheel(s*wx,wf,r,k=='jeep'?.25:.2,k=='wagon'?0x3a3a38:0xb8b8b3,{steer:1}),wheel(s*wx,wr,r,k=='jeep'?.25:.2,k=='wagon'?0x3a3a38:0xb8b8b3),
     ball(1,s*(S.w+.09),b+.075,mz,k=='wagon'?0x1a1a1a:0xffffff,.095,.062,.055,{t:k=='wagon'?0:1,n:12,q:8}),bar([s*(S.w-.06),b+.03,mz+.02],[s*(S.w+.04),b+.06,mz],.016,0x111111,{k:SOFT}),box(.15,.09,.012,s*(S.w+.09),b+.075,mz-.055,0x9fb2ba,{k:GLASS})]),
   bar([.35,S.top.reduce((a,p)=>Math.max(a,p[1]),0)-.03,k=='car'?-1.0:-1.8],[.35,S.top.reduce((a,p)=>Math.max(a,p[1]),0)+.16,k=='car'?-1.25:-2.05],.005,0x111111,{k:SOFT}),x]}
