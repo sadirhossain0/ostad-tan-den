@@ -15,21 +15,24 @@ export function earth(m,kind){m.customProgramCacheKey=()=>'earth'+kind;m.onBefor
 float far=smoothstep(30.,160.,vViewPosition.z);c*=mix(.42+1.16*d.r,1.,far*.7)*(.55+.9*d2.r)*(.78+.44*n2.g);c=mix(c,vec3(.17,.125,.075)*(.5+d.g),smoothstep(.60,.72,n2.b*.6+n.r*.4)*.6);diffuseColor.rgb=c;}`,
   soil:`#include <color_fragment>
 {vec3 d=texture2D(uG,vW.xz*.55).rgb,n=texture2D(uN,vW.xz*.19).rgb,n2=texture2D(uN,vW.xz*.047).rgb;vec3 c=mix(vec3(.115,.088,.060),vec3(.225,.185,.135),n.g)*(.35+1.3*d.g);c=mix(c,vec3(.070,.095,.026)*(.4+1.25*d.r),smoothstep(.50,.64,n2.g*.6+n.b*.4));c=mix(c,vec3(.30,.28,.24)*(.4+d.b),smoothstep(.62,.68,n2.b*.5+n.r*.5));diffuseColor.rgb=c*(vColor.g*2.2+.3);}`,
+  // city footpath: grey and brick-red pavers, the yellow ribbed strip for the blind, whole patches gone or patched in cement
   path:`#include <color_fragment>
-{vec2 q=vW.xz;float ex=vMapUv.x/1.2;vec3 d=texture2D(uG,q*.8).rgb,n=texture2D(uN,q*.11).rgb,n1=texture2D(uN,q*.43).rgb,n2=texture2D(uN,q*.027).rgb;vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.33));
-c=mix(vec3(L)*vec3(1.05,.98,.88),c,.42)*(.62+.55*d.b);                                   // paint and colour long gone
-vec2 cp=floor(vMapUv*vec2(9.,9.)),cf=fract(vMapUv*vec2(9.,9.));float h=fract(sin(dot(cp+floor(q*.05),vec2(27.1,61.7)))*4375.5);c*=.80+.36*h; // every slab a different age
-float gone=smoothstep(.565,.60,n.g*.55+n1.b*.25+n2.r*.25);c=mix(c,vec3(.155,.125,.092)*(.4+1.25*d.g),gone);c*=1.-.45*smoothstep(.0,.35,gone)*(1.-smoothstep(.5,1.,gone));   // slabs missing, earth showing
-float edge=min(cf.x,cf.y);c*=1.-.5*(1.-smoothstep(.02,.07,edge))*(1.-gone);
+{vec2 q=vW.xz;float ex=vMapUv.x/1.2;vec3 d=texture2D(uG,q*.8).rgb,n=texture2D(uN,q*.11).rgb,n1=texture2D(uN,q*.43).rgb,n2=texture2D(uN,q*.027).rgb;
+vec2 m=vec2(ex*5.6,vMapUv.y*4.),cp=floor(m/.4),cf=fract(m/.4);float h=fract(sin(dot(cp,vec2(27.1,61.7)))*4375.5),h1=fract(sin(dot(floor(cp/vec2(2.,3.)),vec2(12.9,78.2)))*4371.3);
+float rd=step(.5,fract((cp.x+cp.y*2.)*.2))*step(.25,h1);vec3 c=mix(vec3(.39,.375,.35),vec3(.36,.165,.130),rd);c*=(.74+.42*h)*(.55+.72*d.b);
+float edge=min(min(cf.x,1.-cf.x),min(cf.y,1.-cf.y));c*=1.-.62*(1.-smoothstep(.015,.055,edge));
+float tx=m.x-1.55,ty=step(abs(tx),.2);if(ty>.5){float rb=abs(fract(tx/.1)-.5)*2.,bk=fract(m.y/.4);vec3 yl=mix(vec3(.50,.34,.045),vec3(.66,.47,.075),h)*(.60+.62*d.b);yl*=.62+.5*smoothstep(.15,.55,rb);yl*=1.-.5*(1.-smoothstep(.02,.06,min(bk,1.-bk)));c=mix(c,yl,step(.10,h)*(.80+.2*n.g));}
+c=mix(c,vec3(.25,.24,.22)*(.5+.9*d.b),smoothstep(.60,.63,n2.g*.5+n.r*.5));                 // relaid in plain cement
+float gone=smoothstep(.62,.65,n.g*.55+n1.b*.25+n2.r*.25);c=mix(c,vec3(.155,.125,.092)*(.4+1.25*d.g),gone);c*=1.-.45*smoothstep(.0,.35,gone)*(1.-smoothstep(.5,1.,gone));   // slabs missing, earth showing
 float wx=q.x*.31+(n1.r-.5)*1.5,wy=q.y*.23+(n1.g-.5)*1.4;float ck=max(1.-smoothstep(.0,.012,abs(fract(wx)-.5)),1.-smoothstep(.0,.012,abs(fract(wy)-.5)));c*=1.-.6*ck*smoothstep(.44,.55,n2.b);
-float dust=clamp(smoothstep(.34,.0,ex+(n1.b-.5)*.3)*.85+smoothstep(.72,1.05,ex+(n1.r-.5)*.3)*.75+smoothstep(.42,.68,n.r)*.62,0.,.92);c=mix(c,mix(vec3(.21,.175,.13),vec3(.33,.285,.22),n1.g)*(.42+1.05*d.g),dust);
+float dust=clamp(smoothstep(.20,.0,ex+(n1.b-.5)*.3)*.7+smoothstep(.72,1.05,ex+(n1.r-.5)*.3)*.75+smoothstep(.48,.74,n.r)*.6+.10,0.,.88);c=mix(c,mix(vec3(.21,.175,.13),vec3(.33,.285,.22),n1.g)*(.42+1.05*d.g),dust);
 c*=1.-.50*smoothstep(.54,.68,n.b*.6+n1.r*.4);                                            // black grease and old water
 vec2 sc=floor(q*1.3),sf=fract(q*1.3)-.5;float sh=fract(sin(dot(sc,vec2(12.7,78.2)))*4371.3);float sp=step(.86,sh)*(1.-smoothstep(.02+.07*fract(sh*37.),.05+.11*fract(sh*37.),length(sf+vec2(fract(sh*91.)-.5,fract(sh*53.)-.5)*.5)+(n1.b-.5)*.35));c=mix(c,fract(sh*17.)>.45?vec3(.13,.04,.028):vec3(.05,.045,.04),sp*.62);  // paan spit and tea
 diffuseColor.rgb=c;}`,
   kerb:`#include <color_fragment>
 {float up=step(.5,abs(vN_.y));vec2 q=up>.5?vW.xz:vec2(vW.x+vW.z,vW.y*1.6);vec3 d=texture2D(uG,q*.8).rgb,n=texture2D(uN,q*.9).rgb,n2=texture2D(uN,q*vec2(.13,.13)).rgb;vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.33));
-c=mix(c,vec3(.36,.33,.27),.26);c*=.62+.76*d.b;float w=n.b*.45+n.g*.25+n2.g*.55;float low=1.-smoothstep(.0,.26,vW.y);
-float ch=smoothstep(.60,.63,w+.12*up+.10*low);c=mix(c,vec3(.235,.215,.185)*(.45+1.1*d.b),ch);c=mix(c,vec3(.135,.105,.072)*(.5+d.g),clamp(low*(.45+.6*n.g)*(1.-up)+up*.35*n2.b+smoothstep(.55,.75,n2.r)*.35,0.,.85));diffuseColor.rgb=c;}`}[kind])};return m}
+c=mix(c,vec3(.36,.33,.27),.14);c*=.62+.76*d.b;float w=n.b*.45+n.g*.25+n2.g*.55;float low=1.-smoothstep(.0,.26,vW.y);
+float ch=smoothstep(.685,.71,w+.12*up+.10*low);c=mix(c,vec3(.235,.215,.185)*(.45+1.1*d.b),ch);c=mix(c,vec3(.135,.105,.072)*(.5+d.g),clamp(low*(.45+.6*n.g)*(1.-up)+up*.35*n2.b+smoothstep(.55,.75,n2.r)*.35,0.,.85));diffuseColor.rgb=c;}`}[kind])};return m}
 // clumps of real grass; list of [s,x,y,yaw,scale]
 export function tufts(scene,list,kind='grass',far=80){if(!FINE)list=list.filter((_,i)=>i%2==0);if(!list.length)return;const a=leafAtlas(),m=wind(new THREE.MeshLambertMaterial({map:a,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:true,color:GREEN}),'.012',.1);fixed(scene,species()[kind],m,list,0,far,false)}
 export const GREEN=0xd2caa8;
