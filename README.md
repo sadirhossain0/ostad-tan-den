@@ -84,7 +84,7 @@ To pick someone up, slow down beside a person with a raised hand.
 - **Textures:** [Poly Haven](https://polyhaven.com) (CC0)
 - **People:** [MakeHuman](http://www.makehumancommunity.org) (CC0)
 - **Sounds:** Joseph SARDIN, [BigSoundBank](https://bigsoundbank.com) (CC0). Real street recordings from [Freesound](https://freesound.org): Dhaka traffic by Balaram_Mahalder, market sellers by csaszi, coughing and retching by Piement_infernal and arnaump (all CC0); "[fish hawker in Kolkata](https://freesound.org/s/548482/)" and "[Kolkata hawker call](https://freesound.org/s/608765/)" by rain+ ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened and filtered)
-- **Voices:** computer-generated with Piper, using Bangla voices trained on [OpenSLR 37](https://www.openslr.org/37/) (CC BY-SA 4.0)
+- **Voices:** computer-generated with [svara-tts](https://huggingface.co/kenpath/svara-tts-v1) (Apache 2.0); some lines with Piper, using Bangla voices trained on [OpenSLR 37](https://www.openslr.org/37/) (CC BY-SA 4.0)
 - **3D engine:** [Three.js](https://threejs.org) (MIT)
 
 All shops, bus companies and people in the game are fictional.
