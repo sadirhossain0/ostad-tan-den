@@ -24,22 +24,22 @@ function figure(k,lv){const o=IDX[NAMES[k]],[off,n,ni]=o.lod[lv],D=new DataView(
   if(ex.index)for(let i=0;i<ex.index.count;i++)I[ni+i]=n+ex.index.getX(i);else for(let i=0;i<en;i++)I[ni+i]=n+i;
   const g=new THREE.BufferGeometry();for(const[a,v,z]of[['position',P,3],['normal',Q,3],['uv',U,2],['aB',B,4],['aW',W,2],['aC',C,3]])g.setAttribute(a,new THREE.BufferAttribute(v,z));g.setIndex(new THREE.BufferAttribute(I,1));return g}
 const PRE=`attribute vec4 aB,iA,iX;attribute vec2 aW;attribute vec3 aC,iTop,iBot;attribute float iL;uniform float uT,uSt;uniform vec2 uHip,uKn,uSh,uEl,uNe;varying vec3 vO;varying vec2 vI;
-float g1[11],g2[11];float gL;bool gS;
+float g1[11],g2[11];float gL,gY;bool gS;
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 vec3 bend0(float b,vec3 p,float w){vec3 h;float a=0.,a2=0.;int i=int(b+.5);a=g1[i];
  if(i==0)return p;
  if(i<9){bool leg=i<3||i==5||i==6;h=leg?vec3(0.,uHip):vec3(0.,uSh);if(i>4){vec3 k=leg?vec3(0.,uKn):vec3(0.,uEl);p=rx(g2[i])*(p-k*w)+k*w;}return rx(a)*(p-h*w)+h*w;}
  if(i==10){float c=cos(a),s=sin(a);h=vec3(0.,uNe)*w;p-=h;p=rx(g2[10])*p;return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+h;}
  return p;}
-vec3 bend(float b,vec3 p,float w){p=bend0(b,p,w);if(gL>.01&&!(b>.5&&b<2.5||b>4.5&&b<6.5||b>8.5&&b<9.5)){vec3 h=vec3(0.,uHip)*w;p=rx(gL)*(p-h)+h;}return p;}
+vec3 bend(float b,vec3 p,float w){p=bend0(b,p,w);if(gL>.01&&!(b>.5&&b<2.5||b>4.5&&b<6.5||b>8.5&&b<9.5)){vec3 h=vec3(0.,uHip)*w;p=rx(gL)*(p-h)+h;if(gY!=0.){float c=cos(gY),s=sin(gY);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}}return p;}
 vec3 skin(vec3 p,float w){return bend(aB.x,p,w)*aW.x+bend(aB.y,p,w)*aW.y+bend(aB.z,p,w)*max(0.,1.-aW.x-aW.y);}
-void limbs(){float an=iA.x,am=iA.y*uSt,pose=iA.w,arm=min(iA.z,1.);float sit=step(.5,pose)*step(pose,1.5)+step(3.5,pose),tel=step(1.5,pose)*step(pose,2.5),arms_=step(2.5,pose),ride=arms_*step(pose,3.5),umb=iX.w;gS=sit>.5||ride>.5;gL=ride*.24;for(int i=0;i<11;i++){g1[i]=0.;g2[i]=0.;}
+void limbs(){float an=iA.x,am=iA.y*uSt,pose=iA.w,hang=step(9.,iA.z),over=max(iA.z-10.,0.)*hang,arm=min(iA.z,1.)*(1.-hang);float sit=step(.5,pose)*step(pose,1.5)+step(3.5,pose),tel=step(1.5,pose)*step(pose,2.5),arms_=step(2.5,pose),ride=arms_*step(pose,3.5),umb=iX.w;gS=sit>.5||ride>.5;gL=ride*.24+over;gY=iL*hang;for(int i=0;i<11;i++){g1[i]=0.;g2[i]=0.;}
  for(int s=0;s<2;s++){float w=an+(s==1?3.14159:0.),sg=s==0?1.:-1.;
   float a=-sin(w)*am*.5,b=am*(.10+.95*max(0.,cos(w)))+.03;a=mix(a,-1.47,sit);b=mix(b,1.42-.98*step(4.5,pose),sit);a=mix(a,-1.12-.32*sin(w)*step(.01,am),ride);b=mix(b,1.55+.38*sin(w)*step(.01,am),ride);g1[1+s]=g1[5+s]=a;g2[5+s]=b;
   a=sin(w)*am*.46;b=-.10-am*.38;a=mix(a,-.55-.08*sg*sin(iX.x*40.),sit);b=mix(b,-.75,sit);a=mix(a,-.98,arms_);b=mix(b,-.32,arms_);
-  if(s==1){a=mix(a,-.55,tel);b=mix(b,-2.1,tel);a=mix(a,-.35,umb);b=mix(b,-1.6,umb);a=mix(a,-2.72+sin(an*1.7+iX.x*9.)*.1,arm);b=mix(b,-.35+sin(an*3.1+uT*7.+iX.x*9.)*.38,arm);}else if(iA.z>1.5){a=-2.5+sin(uT*6.+iX.x*9.)*.3;b=-.5;}
-  g1[3+s]=g1[7+s]=a;g2[7+s]=b;}
- g1[10]=iL;g2[10]=.05*sin(uT*.9+iX.x*50.)+(tel>.5?.12:0.);}
+  if(s==1){a=mix(a,-.55,tel);b=mix(b,-2.1,tel);a=mix(a,-.35,umb);b=mix(b,-1.6,umb);a=mix(a,-2.72+sin(an*1.7+iX.x*9.)*.1,arm);b=mix(b,-.35+sin(an*3.1+uT*7.+iX.x*9.)*.38,arm);}else if(iA.z>1.5&&hang<.5){a=-2.5+sin(uT*6.+iX.x*9.)*.3;b=-.5;}
+  a=mix(a,-.30-over*.80,hang);b=mix(b,-.50,hang);g1[3+s]=g1[7+s]=a;g2[7+s]=b;}
+ g1[10]=iL*(1.-hang);g2[10]=.55*min(1.,over)+.05*sin(uT*.9+iX.x*50.)+(tel>.5?.12:0.);}
 `,BEND=`vO=position;vI=vec2(iX.x,aB.w);limbs();vec3 P_=transformed;
 if(aB.x>8.5&&aB.x<9.5||aB.y>8.5&&aB.y<9.5){float w=aB.x>8.5?aW.x:aW.y,t=uHip.x+.05-P_.y;vec3 q=P_;if(gS){float f=min(max(t,0.),.46);q=vec3(P_.x*1.04,uHip.x+.05-max(t-.46,0.)+(t<.46?P_.z*.8:0.)-.02,(t<.46?0.:P_.z*.7+.02)+f);}else{float sd=clamp(P_.x*9.,-1.,1.);q.z+=sin(iA.x)*-sd*iA.y*uSt*-.40*smoothstep(0.,.85,t)*sign(-1.)*-1.;q.x*=1.+.06*sin(iA.x*2.)*iA.y*max(t,0.);q.x+=.012*sin(uT*2.3+iX.x*31.+P_.y*5.)*max(t,0.);}P_=mix(P_,q,w);}
 else P_=skin(P_,1.);
