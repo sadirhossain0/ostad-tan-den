@@ -18,7 +18,7 @@ C.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogP;\n#endif';C.fog_vertex='#i
 C.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying vec3 vFogP;uniform float fogNear,fogFar;\n#endif';
 C.fog_fragment=`#ifdef USE_FOG
 {vec3 fr=vec3(dot(viewMatrix[0].xyz,vFogP),dot(viewMatrix[1].xyz,vFogP),dot(viewMatrix[2].xyz,vFogP)),fw=fr+cameraPosition;float fd=length(vFogP),fh=max(fw.y,0.),ff;vec3 fc=fogColor;
-if(fogFar<140.){float bk=.5+.5*sin(fw.x*.021+1.7*sin(fw.z*.017))*cos(fw.z*.019-fw.x*.006),wisp=.5+.5*sin(fw.x*.09+fh*.35+2.*sin(fw.z*.07));float k=mix(1.,exp(-fh*.05),.5)*mix(.66,1.36,mix(bk,wisp,.28)*exp(-fh*.10));ff=1.-exp(-pow(max(fd-2.,0.)/fogFar*2.15*k,1.35));fc*=mix(.90,1.05,smoothstep(0.,24.,fh));}
+if(fogFar<140.){float T=fogNear,bk=.5+.5*sin(fw.x*.021+T*.05+1.7*sin(fw.z*.017-T*.03))*cos(fw.z*.019-fw.x*.006+T*.04),wisp=.5+.5*sin(fw.x*.09+T*.21+fh*.35+2.*sin(fw.z*.07-T*.13));float k=mix(1.,exp(-fh*.05),.5)*mix(.66,1.36,mix(bk,wisp,.28)*exp(-fh*.10));ff=1.-exp(-pow(max(fd-3.,0.)/fogFar*2.75*k,1.30));float up=fr.y/max(fd,.01),gl=max(dot(fr/max(fd,.01),normalize(vec3(.60,.70,-.38))),0.);fc*=mix(vec3(.86,.89,.92),vec3(1.05,1.045,1.03),smoothstep(-.05,.42,up));fc+=vec3(.10,.085,.055)*pow(gl,5.);}
 else{ff=smoothstep(fogNear,fogFar,fd);float lo=(1.-exp(-max(fd-40.,0.)/260.))*exp(-fh*.09);ff=max(ff,min(1.,ff+lo*.26*(1.-ff)));}
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);}
 #endif`;
