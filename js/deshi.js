@@ -6,6 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,canvasTex} from './util.js';
 import {street,at,KERB,FRONT,INN,CITY,TRACK,GAPS,lift,area} from './street.js';
 import * as P from './paint.js';
+import {dog} from './dog.js';
 export let holes=[],bumps=[],digs=[];
 export function decorate(scene,lane){
   const r=rng(404),L=street.length,lam=(map,o={})=>new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,...o}),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3();
@@ -33,8 +34,7 @@ export function decorate(scene,lane){
   const pole=new THREE.CylinderGeometry(.04,.045,1,6).translate(0,.5,0),bam=lam(null,{color:0xb99a55});inst(pole,bam,digs.flatMap(s=>[-5,-2.4,.2,2.8,5.4].map(k=>[s+k,KERB-.1,0,0,[1,1.25,1]])));inst(new THREE.CylinderGeometry(.035,.035,10.6,6).rotateX(Math.PI/2),bam,digs.flatMap(s=>[[s+.2,KERB-.1,1.05,0],[s+.2,KERB-.1,.62,0]]));
   inst(plate,lam(P.board('উন্নয়ন কাজ চলছে, দুঃখিত (২০১৭)',768,256,'#e8b71c','#1a1a1a',96)),digs.map(s=>[s-5.4,KERB+.7,.5,Math.PI,[2.3,.75,1]]));
   // bamboo gates carrying nothing in particular; sleeping dogs
-  const parts=[new THREE.SphereGeometry(.17,9,7).scale(1.05,.75,2).translate(0,.13,-.02),new THREE.SphereGeometry(.15,8,6).scale(1.1,.85,1).translate(.03,.13,-.22),new THREE.SphereGeometry(.095,8,6).scale(1,.9,1.15).translate(.1,.12,.4),new THREE.SphereGeometry(.05,7,5).scale(.9,.8,1.7).translate(.15,.09,.51),new THREE.ConeGeometry(.035,.09,4).translate(.05,.22,.37),new THREE.ConeGeometry(.035,.09,4).translate(.16,.21,.36)];for(const[x,z,a]of[[.2,.22,.5],[.24,.12,.2],[.22,-.2,.9],[.26,-.32,1.2]])parts.push(new THREE.CapsuleGeometry(.026,.24,3,5).rotateZ(Math.PI/2).rotateY(a).translate(x,.04,z));for(let k=0;k<5;k++)parts.push(new THREE.SphereGeometry(.03-.003*k,5,4).translate(-.04+k*.055,.06,-.38-Math.sin(k*.7)*.09));
-  const dogG=mergeGeometries(parts.map(p=>p.toNonIndexed())),dl=[];for(let s=45;s<L;s+=38+r()*50){const sd=r()<.6?1:-1;if(!lane(s,sd,3))dl.push([s,sd*(KERB+(CITY?.6:.4)+r()*.8),CITY?.2:0,r()*6.3])}const dm=lam(null,{color:0xa8794a});const dogs=inst(dogG,dm,dl);dl.forEach((_,i)=>dogs.setColorAt(i,new THREE.Color([0xffffff,0x6a5a50,0xe8d8c0,0xb0a8a0][i%4])));
+  const dogG=dog(),dl=[];for(let s=45;s<L;s+=38+r()*50){const sd=r()<.6?1:-1;if(!lane(s,sd,3))dl.push([s,sd*(KERB+(CITY?.6:.4)+r()*.8),CITY?.2:0,r()*6.3])}const dm=lam(null,{vertexColors:true});const dogs=inst(dogG,dm,dl);dl.forEach((_,i)=>dogs.setColorAt(i,new THREE.Color().setRGB(...[[1,1,1],[.42,.36,.36],[1.15,1.30,1.5],[.85,.72,.62]][i%4])));
 }
 
 // three piers in five carry a mural by the art college; every pier has the yellow and black crash band
