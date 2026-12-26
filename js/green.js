@@ -2,7 +2,7 @@
 // standing in water, cut aman, vegetables in beds; big old trees over the road with creepers and tall grass under them.
 import * as THREE from 'three';
 import {rng,lerp,canvasTex} from './util.js';
-import {street,at} from './street.js';
+import {street,at,toRoad} from './street.js';
 import {FINE,ENV,build,box} from './parts.js';
 import {fixed,wind,solids} from './props.js';
 import {species,leafAtlas} from './flora.js';
@@ -16,6 +16,9 @@ export function plots(){
     for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){const o=(j*W+i)*4,b=i<x+wide||j<y+1;d[o]=(b?0:c)*32;d[o+1]=r;d[o+2]=b?255:0;d[o+3]=c*32}};
   const cut=(x,y,w,h)=>{if(w>58||h>38||(w>26&&h>16&&q()<.45)){if(w*.62>h){const k=Math.round(w*(.34+q()*.32));cut(x,y,k,h);cut(x+k,y,w-k,h)}else{const k=Math.round(h*(.34+q()*.32));cut(x,y,w,k);cut(x,y+k,w,h-k)}}else put(x,y,w,h)};
   for(let x=0;x<W;x+=128){cut(x,0,128,H/2-13);cut(x,H/2+13,128,H/2-13)}
+  // homesteads stand on raised dry ground: swept earth round the walls, rough grass beyond it, never paddy
+  for(const b of street.buildings){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<b.p.length;i+=2){const t=toRoad(b.p[i],b.p[i+1]);x0=Math.min(x0,t.s);x1=Math.max(x1,t.s);y0=Math.min(y0,t.x);y1=Math.max(y1,t.x)}if(x1-x0>90||y1-y0>90)continue;
+    for(let j=Math.floor(y0+H/2-8);j<=y1+H/2+8;j++)for(let i=Math.floor(x0-S0-8);i<=x1-S0+8;i++){if(i<0||i>=W||j<0||j>=H)continue;const X=i+S0,Y=j-H/2,e=Math.hypot(Math.max(0,x0-X,X-x1),Math.max(0,y0-Y,Y-y1))+q()*1.2;if(e>8)continue;const o=(j*W+i)*4;if(e<3.6)d[o+2]=255;else if(d[o+3])d[o+2]=0;d[o]=d[o+3]=0}}
   map=d;const t=l=>{const e=new THREE.DataTexture(d,W,H,THREE.RGBAFormat);e.wrapT=THREE.RepeatWrapping;e.magFilter=e.minFilter=l?THREE.LinearFilter:THREE.NearestFilter;e.needsUpdate=true;return e};return[t(0),t(1)]}
 export const crop=(s,x)=>{const i=Math.floor(s-S0),j=Math.floor(x+H/2);if(i<0||i>=W||j<0||j>=H)return[0,0];const o=(j*W+i)*4;return[map[o]/32,map[o+1]/255]};
 export function plotLand(m){const[a,b]=plots();m.customProgramCacheKey=()=>'plots';m.onBeforeCompile=s=>{s.uniforms.uP={value:a};s.uniforms.uQ={value:b};s.uniforms.uG={value:G.value};s.uniforms.uN={value:noiseTex()};s.uniforms.uT=ENV.t;
@@ -28,7 +31,7 @@ vec3 d=texture2D(uG,vW.xz*.42).rgb,d2=texture2D(uG,vW.zx*.083+.3).rgb,n=texture2
 float far=smoothstep(25.,150.,vViewPosition.z),w=rn>.5?vR.x:vR.y,sp=mix(d.r,.5,far*.7);w+=(n2.r-.5)*.35;vec3 V_=normalize(vViewPosition);float up=clamp(dot(viewMatrix[1].xyz,V_),0.,1.),sky=pow(1.-up,3.);
 vec3 soil=mix(vec3(.105,.080,.052),vec3(.185,.148,.100),n.g)*(.45+1.1*d.g),grass=mix(vec3(.070,.105,.026),vec3(.150,.155,.052),n.r*.6+n2.g*.4)*(.35+1.3*sp),c=grass;
 if(id>.5&&id<1.5){float y=smoothstep(.30,.62,n3.g*.45+n2.b*.25+n.g*.3+far*.22-(rn-.5)*.12);c=mix(vec3(.085,.135,.028)*(.4+1.2*sp),mix(vec3(.56,.41,.022),vec3(.68,.52,.045),n2.r)*(.62+.6*sp),y);}
-else if(id<2.5&&id>1.5){float r=rows(w,2.2)*rows(w*.0+(rn>.5?vR.y:vR.x)*1.,1.7);float g=mix(smoothstep(.18,.6,r),.55+.2*n.g,far)*(.55+.6*rn);vec3 wa=mix(vec3(.070,.062,.045),fogColor*.82,.10+.75*sky)*(.86+.28*n2.g);c=mix(wa,mix(vec3(.135,.225,.035),vec3(.20,.30,.050),n.r)*(.55+.8*sp),clamp(g*(.55+.35*far),0.,.92));}
+else if(id<2.5&&id>1.5){float r=rows(w,2.2)*rows(w*.0+(rn>.5?vR.y:vR.x)*1.,1.7);float g=mix(smoothstep(.18,.6,r),.55+.2*n.g,far)*(.55+.6*rn);vec3 wa=mix(vec3(.070,.062,.045),fogColor*.42,.10+.62*sky)*(.86+.28*n2.g);c=mix(wa,mix(vec3(.135,.225,.035),vec3(.20,.30,.050),n.r)*(.55+.8*sp),clamp(g*(.55+.35*far),0.,.92));}
 else if(id<3.5&&id>2.5){float r=rows(w,2.6);c=mix(soil*1.15,mix(vec3(.30,.225,.110),vec3(.38,.30,.165),n2.g)*(.45+1.*sp),clamp(r*.55+n3.r*.35,0.,1.));c=mix(c,grass,smoothstep(.55,.72,n.b*.5+n2.r*.5)*.55);}
 else if(id<4.5&&id>3.5){float r=rows(w,1.6);c=soil*(.62+.55*r)*(.55+.95*n3.b);}
 else if(id<5.5&&id>4.5){float r=rows(w,.62),k=smoothstep(.36,.62,r);vec3 lf=mix(vec3(.060,.125,.026),vec3(.135,.205,.050),n3.g)*(.45+1.1*sp);c=mix(soil*.95,lf,k*smoothstep(.22,.5,n3.r*.6+n2.g*.4+rn*.2));}
