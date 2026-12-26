@@ -5,8 +5,8 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 // phones draw straight to the screen, so the grade lives inside the tone curve and both get the same look
 THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping( vec3 color ) {
  vec3 c=ACESFilmicToneMapping(color);float l=dot(c,vec3(.2126,.7152,.0722));
- c=mix(vec3(l),c,.84);                                          // dust takes the colour down
- c=mix(c,c*c*(3.-2.*c),.20);                                    // and a little more bite
+ c=mix(vec3(l),c,.98);                                          // dust takes the colour down a touch
+ c=mix(c,c*c*(3.-2.*c),.32);                                    // and a little more bite
  c*=mix(vec3(.965,.99,1.05),vec3(1.03,1.0,.955),smoothstep(.05,.75,l)); // cool shade, warm light
  return clamp(c,0.,1.); }`);
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',mat=(fs,un)=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending}),v=x=>({value:x});
