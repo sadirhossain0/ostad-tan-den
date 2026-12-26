@@ -1,7 +1,7 @@
 // Dhaka-Aricha Highway at Manikganj: paddy to the horizon, ponds, tin houses, a bazaar.
 import * as THREE from 'three';
 import {rng,lerp,canvasTex} from './util.js';
-import {street,at,toRoad,KERB,FRONT} from './street.js';
+import {street,at,toRoad,KERB,FRONT,ground as groundAt} from './street.js';
 import {Bag,T,roadMesh,plantTrees,plantPalms} from './city.js';
 import * as P from './paint.js';
 import {decorate} from './deshi.js';
@@ -9,11 +9,11 @@ import {dirt} from './dirt.js';
 import {furnish,poles} from './furn.js';
 import {yard} from './bari.js';
 import {dokan} from './dokan.js';
-import {fixed,clearProps,solids,makeLamps,makeStalls,post} from './props.js';
+import {fixed,clearProps,solids,makeLamps,makeStalls,post,stalls} from './props.js';
 import {buildPlaces,cleared,places} from './landmarks.js';
 import {worn} from './city.js';
 import {tufts} from './ground.js';
-import {plotLand,crops,avenue,plant} from './green.js';
+import {maal} from './deyal.js';import {plotLand,crops,avenue,plant} from './green.js';import {para,trunks} from './para.js';import {maath} from './maath.js';
 export function buildCountry(scene){
   const r=rng(71),pick=a=>a[r()*a.length|0],bag=new Bag(),L=street.length,lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
   clearProps();const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),wall:lam(T('plastered_wall_04_d',1)),brick:lam(T('brick_wall_006_d',1)),wire:new THREE.MeshBasicMaterial({color:0x14120f})};
@@ -24,7 +24,7 @@ export function buildCountry(scene){
   const land=new THREE.Mesh(g,plotLand(new THREE.MeshLambertMaterial()));land.receiveShadow=true;land.frustumCulled=false;scene.add(land);
   // grassy shoulder
   for(let s=-160;s<L+200;s+=8)for(const sd of[1,-1]){const a=at(s,sd*5.6),b=at(s,sd*8.3),c=at(s+8,sd*8.3),d=at(s+8,sd*5.6);bag.q('mud',s,[a.x,.0,a.z],[b.x,-.02,b.z],[c.x,-.02,c.z],[d.x,.0,d.z],[0,1,0],[0,s/5,.6,s/5+1.6],1,1,[1.25,1.3,.9])}
-  mats.mud=lam(T('brown_mud_leaves_01_d',1));
+  mats.mud=lam(T('brown_mud_leaves_01_d',1));mats.earth=lam(T('concrete_layers_d',1));
   const water=new THREE.MeshStandardMaterial({color:0x3d4a35,roughness:.08,metalness:.15}),wet=[];
   for(const p of street.ponds){const q=[];for(let i=0;i<p.p.length;i+=2)q.push(new THREE.Vector2(p.p[i],p.p[i+1]));const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(q.map(v=>new THREE.Vector2(v.x,-v.y)))).rotateX(-Math.PI/2),water);m.position.y=-1.02;m.receiveShadow=true;scene.add(m);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const v of q){x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.y);z1=Math.max(z1,v.y)}wet.push([x0,x1,z0,z1])}
   const pond=(x,z)=>wet.some(w=>x>w[0]-1&&x<w[1]+1&&z>w[2]-1&&z<w[3]+1),trees=[],lane=(s,sd,w=5)=>street.junctions.some(j=>j[1]==sd&&Math.abs(j[0]-s)<w);
@@ -53,12 +53,16 @@ export function buildCountry(scene){
   {const m=worn(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));yards.forEach((l,i)=>l.length&&fixed(scene,yard(i),m,l,null,180))}
   const inYard=(s,x,d)=>yards.some(l=>l.some(t=>Math.hypot(t[0]-s,t[7]-x)<d));
   // roadside bazaars: a row of tin shops tight to the shoulder
-  for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1]){const row=[];for(let s=c-len/2;s<c+len/2;s+=3.7){if(r()<.13||lane(s,sd,4))continue;const x=sd*(FRONT-1.6),o=at(s+1.8,x+sd*2),p=(a,y,z)=>{const e=at(s+a,x+sd*z);return[e.x,y,e.z]},N=[-o.dz*sd,0,o.dx*sd],k=r()*16|0,uv=[(k%8)/8+.002,k<8?.504:.004,(k%8+1)/8-.002,k<8?.996:.496],a0=sd>0?0:3.6,a1=sd>0?3.6:0;
+  const GD=[],gd=rng(909),wob=(s,k)=>Math.sin(s*.31+k)*.28+Math.sin(s*.83+k*2.1)*.17;
+  for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1]){const row=[];
+    // earth trodden bare in front of the shops
+    for(let s=c-len/2-6;s<c+len/2+6;s+=2){const e=(q,z)=>{const o=at(q,sd*z);return[o.x,.006,o.z]},n=6.1+wob(s,sd),n2=6.1+wob(s+2,sd);bag.q('earth',s,e(s,n),e(s,FRONT-1.2),e(s+2,FRONT-1.2),e(s+2,n2),[0,1,0],[n/5,s/5,(FRONT-1.2)/5,s/5+.4],1,1,[1.72,1.46,1.10])}
+for(let s=c-len/2;s<c+len/2;s+=3.7){if(r()<.13||lane(s,sd,4))continue;const x=sd*(FRONT-1.6),o=at(s+1.8,x+sd*2),p=(a,y,z)=>{const e=at(s+a,x+sd*z);return[e.x,y,e.z]},N=[-o.dz*sd,0,o.dx*sd],k0=r()*16|0,k=k0%3==1&&k0<13&&row.length&&row.at(-1).k%3==1?k0+1:k0,uv=[(k%8)/8+.002,k<8?.504:.004,(k%8+1)/8-.002,k<8?.996:.496],a0=sd>0?0:3.6,a1=sd>0?3.6:0;
     row.push({s,x,k,m:'tin'});bag.q('shop',s,p(a0,0,-.03),p(a1,0,-.03),p(a1,2.7,-.03),p(a0,2.7,-.03),N,uv,.75,1);const g=r()*64|0;bag.q('sign',s,p(a0,2.65,-.35),p(a1,2.65,-.35),p(a1,3.6,-.25),p(a0,3.6,-.25),N,[(g%4)/4+.002,1-((g/4|0)+1)/16+.001,(g%4+1)/4-.002,1-(g/4|0)/16-.001]);
-    {const h=(s*3|0)%7;if(h<3&&![1,4,7,10].includes(k))post(s+1.8,x-sd*.45,{y:.02,yaw:-sd*1.57+(h-1)*.25})}if(r()<.4&&(post(s+1.3,x-sd*1.3,{y:.42,pose:1,yaw:-sd*1.57}),(s|0)%2&&post(s+2.2,x-sd*1.3,{y:.42,pose:1,yaw:-sd*1.4}),1))bag.box('plain',s,at(s+1.8,x-sd*1.3),.3,.42,.35,1.6,[.4,.27,.16],undefined,'tlrfb')}
+    {const h=(s*3|0)%7;if(![1,4,7,10,13].includes(k)&&gd()<.55)GD.push([s+(h<3?.95:1.9),x-sd*(h<3?.42:.5),.01]);if(h<3&&![1,4,7,10,13].includes(k))post(s+2.75,x-sd*.45,{y:.02,yaw:-sd*1.57+(h-1)*.25})}if(r()<.4&&(post(s+1.3,x-sd*1.3,{y:.42,pose:1,yaw:-sd*1.57}),(s|0)%2&&post(s+2.2,x-sd*1.3,{y:.42,pose:1,yaw:-sd*1.4}),1))bag.box('plain',s,at(s+1.8,x-sd*1.3),.3,.42,.35,1.6,[.4,.27,.16],undefined,'tlrfb')}
     row.forEach((q,i)=>dokan(bag,{...q,sd,seed:q.s|0,open:[!row[i-1]||q.s-row[i-1].s>4,!row[i+1]||row[i+1].s-q.s>4],gy:()=>-.05}))}
   // sellers in front of the shops and a few alone on the shoulder
-  {const q=rng(77),st=[];for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1])for(let s=c-len/2+4;s<c+len/2;s+=11+q()*16)if(!lane(s,sd,6))st.push([s,sd*(7.0+q()*.5),[0,4,4,5,1,7,6,2,4,8,0,3][q()*12|0]]);for(let s=330;s<L-260;s+=190+q()*170){const sd=q()<.5?1:-1;if(!lane(s,sd,7)&&![120,1210,2480,L-90].some(c=>Math.abs(c-s)<120)&&!places().some(p=>p.sd==sd&&Math.abs(p.s-s)<p.half+6))st.push([s,sd*7.1,[6,4,0,7][q()*4|0]])}makeStalls(scene,st);furnish(scene,{lane,bazaar:s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<105)});dirt(scene,{lane,bazaar:s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<105)})}
+  {const q=rng(77),st=[];for(const[c,len]of[[120,150],[1210,190],[2480,170],[L-90,150]])for(const sd of[1,-1])for(let s=c-len/2+4;s<c+len/2;s+=11+q()*16)if(!lane(s,sd,6))st.push([s,sd*(7.0+q()*.5),[0,4,4,5,1,7,6,2,4,8,0,3][q()*12|0]]);for(let s=330;s<L-260;s+=190+q()*170){const sd=q()<.5?1:-1;if(!lane(s,sd,7)&&![120,1210,2480,L-90].some(c=>Math.abs(c-s)<120)&&!places().some(p=>p.sd==sd&&Math.abs(p.s-s)<p.half+6))st.push([s,sd*7.1,[6,4,0,7][q()*4|0]])}makeStalls(scene,st);maal(scene,GD.filter(g=>!st.some(t=>t[1]*g[1]>0&&Math.abs(t[0]-g[0])<2.5)));furnish(scene,{lane,bazaar:s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<105)});dirt(scene,{lane,bazaar:s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<105)})}
   // big shade trees, both sides, as on every old highway
   const bz=s=>[120,1210,2480,L-90].some(c=>Math.abs(c-s)<100);for(let s=-120;s<L+200;s+=8+r()*9)for(const sd of[1,-1]){if(r()<(bz(s)?.75:.12)||lane(s,sd,5)||places().some(p=>p.sd==sd&&Math.abs(p.s-s)<16))continue;const x=sd*(8.4+r()*2.6),o=at(s,x);if(!pond(o.x,o.z)&&r()<.16)trees.push([s,x,1.05+r()*.75])}
   for(let i=0;i<1500;i++){const s=r()*(L+300)-150,x=(r()<.5?1:-1)*(60+r()*r()*420),o=at(s,x);if(!pond(o.x,o.z)&&!cleared(s,x,3)&&Math.sin(o.x/47)+Math.cos(o.z/61)>.5)trees.push([s,x,.8+r()*1.1])}
@@ -72,8 +76,9 @@ export function buildCountry(scene){
   const W=[];let prev=null;for(let s=-80;s<L+120;s+=42){const o=at(s,-9.4);poles.push([s,-9.4,0]);const c=[-.88,0,.88].map(x=>{const e=at(s,-9.4+x);return[e.x,9.93,e.z]});if(prev)c.forEach((b,i)=>{const a=prev[i];let p=a;for(let k=1;k<=8;k++){const t=k/8,q=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)-3.2*t*(1-t),lerp(a[2],b[2],t)];W.push(...p,...q);p=q}});prev=c}
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(W,3));const ln=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x1a1713}));ln.frustumCulled=false;scene.add(ln);
   for(const[s,x]of[[380,230],[700,-310],[1650,270],[1980,-240],[2900,300],[3150,-280]]){const o=at(s,x),m=new THREE.Mesh(new THREE.CylinderGeometry(1.1,2.3,34,14),new THREE.MeshLambertMaterial({map:mats.brick.map,color:0xd8a088}));m.position.set(o.x,16,o.z);scene.add(m);bag.box('brick',s,o,-1.2,2.6,26,52,[1,.8,.7],[0,0,14,1])}
-  // straw stacks
-  for(let i=0;i<70;i++){const s=r()*L,x=(r()<.5?1:-1)*(17+r()*60),o=at(s,x);if(pond(o.x,o.z)||cleared(s,x))continue;const m=new THREE.Mesh(stack,straw),k=.8+r()*.7;m.scale.set(k,k*(.8+r()*.5),k);m.position.set(o.x,-1.2,o.z);m.castShadow=m.receiveShadow=true;scene.add(m)}
-  for(let s=60;s<L;s+=200)solids.push({s,x:6.4,r:.25});const lp=[];for(const c of[120,1210,2480,L-90])for(let s=c-90;s<c+90;s+=30)for(const sd of[1,-1])lp.push([s+(sd>0?0:15),sd*(KERB+2.4)]);makeLamps(scene,lp);const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);decorate(scene,lane);return{lane,mats,marks}
+  maath(scene,L,{ok:(s,x)=>!lane(s,Math.sign(x),6)&&!near(s,x)&&!cleared(s,x,3)&&!inYard(s,x,9),pond,mat:worn(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})),kilns:[[380,230],[700,-310],[1650,270],[1980,-240],[2900,300],[3150,-280]]});
+  straw.map??=(t=>(t.wrapS=t.wrapT=THREE.RepeatWrapping,t.repeat.set(3,1),t))(stackTex());  // straw stacks
+  for(let i=0;i<70;i++){const s=r()*L,x=(r()<.5?1:-1)*(17+r()*60),o=at(s,x);if(pond(o.x,o.z)||cleared(s,x))continue;const m=new THREE.Mesh(stack,straw),k=.8+r()*.7;m.rotation.y=i;m.scale.set(k,k*(.8+r()*.5),k);m.position.set(o.x,-1.2,o.z);m.castShadow=m.receiveShadow=true;scene.add(m)}
+  for(let s=60;s<L;s+=200)solids.push({s,x:6.4,r:.25});const lp=[];for(const c of[120,1210,2480,L-90])for(let s=c-90;s<c+90;s+=30)for(const sd of[1,-1])lp.push([s+(sd>0?0:15),sd*(KERB+2.4)]);makeLamps(scene,lp);const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);decorate(scene,lane);{const T=Object.entries(by).filter(([k])=>/koroi|mahogany|mango|gum/.test(k)).flatMap(e=>e[1]).filter(t=>Math.abs(t[1])<12);trunks(scene,by);para(scene,{trees:T,town:bz,y:(s,x)=>groundAt(s,Math.abs(x)),ok:(s,x)=>!lane(s,Math.sign(x),4)&&!near(s,x)&&!stalls.some(t=>t.x*x>0&&Math.abs(t.s-s)<2.6)&&!bz(s)})}return{lane,mats,marks}
 }
-const stack=new THREE.LatheGeometry([[0,0],[1.5,0],[1.9,.9],[1.7,1.8],[.9,2.9],[.12,3.6],[0,3.65]].map(p=>new THREE.Vector2(...p)),12),straw=new THREE.MeshLambertMaterial({color:0xb08f4a});
+const stack=new THREE.LatheGeometry([[0,0],[1.5,0],[1.9,.9],[1.7,1.8],[.9,2.9],[.12,3.6],[0,3.65]].map(p=>new THREE.Vector2(...p)),22),stackTex=()=>canvasTex(512,512,(g,W)=>{const q=rng(9);g.fillStyle='#8f733c';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){const x=q()*W,y=q()*W,l=10+q()*34,a=(q()-.5)*.5;g.strokeStyle=`hsla(${38+q()*9},${30+q()*24}%,${24+q()*40}%,.75)`;g.lineWidth=.8+q()*1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(a)*l,y+l);g.stroke()}for(let i=0;i<9;i++){const y=(i+.4)*W/9;const h=g.createLinearGradient(0,y,0,y+26);h.addColorStop(0,'rgba(40,28,10,.5)');h.addColorStop(1,'rgba(40,28,10,0)');g.fillStyle=h;g.fillRect(0,y,W,26)}g.fillStyle='rgba(56,42,20,.35)';g.fillRect(0,W*.86,W,W*.14)}),straw=new THREE.MeshLambertMaterial({color:0xe6dcc0});

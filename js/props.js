@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {mtx,rng,clamp,canvasTex} from './util.js';
 import {at,street,KERB,FRONT,CITY,gapAt} from './street.js';
 import {img} from './paint.js';
-import {leafAtlas} from './flora.js';
+import {leafAtlas,LEAFY} from './flora.js';
 import {cycleVan,pushCart,tarp,bags,crate,rag} from './thela.js';
 import {build,box,cyl,ball,bar,path,spoke,sitter,shell,FINE,SOFT,CHROME,HEAD,GLASS,ENV} from './parts.js';
 export let solids=[],stalls=[],lamps=[];
@@ -72,7 +72,7 @@ export function makeBeds(scene,list,r=rng(31)){
   const N=FINE?46:26,shapes=[0,1].map(v=>{const P=[],Nn=[],U=[],C=[],w=new THREE.Vector3();for(let i=0;i<N;i++){const a=r()*6.3,q=Math.sqrt(r()),z=((i+.5)/N-.5)*3.7+(r()-.5)*.3,x=Math.cos(a)*q*.62,y=.30+(1-q*q*.7)*r()*.72,s=(FINE?.55:.72)*(.75+r()*.6),c=y<.42&&r()<.6?0:v&&r()<.25?3:1+(r()*2|0),g=new THREE.PlaneGeometry(s,s);g.rotateX((r()-.5)*1.5);g.rotateY(r()*6.3);g.translate(x,y,z);const G=g.toNonIndexed().attributes;for(let j=0;j<6;j++){w.set(G.position.getX(j),Math.max(.02,G.position.getY(j)),G.position.getZ(j));P.push(w.x,w.y,w.z);U.push(((c&1)+G.uv.getX(j))/2,((c>>1?0:1)+G.uv.getY(j))/2);const ao=clamp(.42+w.y*.62,.4,1.08);C.push(ao,ao,ao);Nn.push(w.x*.7,.8,(r()-.5)*.2)}}const g=new THREE.BufferGeometry();for(const[n,d,k]of[['position',P,3],['normal',Nn,3],['uv',U,2],['color',C,3]])g.setAttribute(n,new THREE.Float32BufferAttribute(d,k));return g});
   shapes.forEach((g,v)=>fixed(scene,g,lm,list.filter((_,i)=>i%2==v),dm));}
 export const wind=(m,k,y0=0)=>{m.onBeforeCompile=s=>{s.uniforms.uT=ENV.t;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>',`#include <begin_vertex>
-{vec2 w_=instanceMatrix[3].xz;float f_=max(position.y-${y0.toFixed(1)},0.)*${k};transformed.x+=f_*(sin(uT*1.3+w_.x*.31+position.z*.9)+.45*sin(uT*3.7+position.x*2.3+position.y*1.7));transformed.z+=f_*(cos(uT*1.1+w_.y*.27+position.x*.8)+.45*sin(uT*4.1+position.z*2.1));}`);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))};m.customProgramCacheKey=()=>'wind'+k+y0;return m};
+{vec2 w_=instanceMatrix[3].xz;float f_=max(position.y-${y0.toFixed(1)},0.)*${k};transformed.x+=f_*(sin(uT*1.3+w_.x*.31+position.z*.9)+.45*sin(uT*3.7+position.x*2.3+position.y*1.7));transformed.z+=f_*(cos(uT*1.1+w_.y*.27+position.x*.8)+.45*sin(uT*4.1+position.z*2.1));}`);s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'));if(m.map?.userData.leafy&&m.isMeshLambertMaterial){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec4 vTr;').replace('#include <project_vertex>','#include <project_vertex>\nvTr=vec4(instanceMatrix[3].x,position.y,instanceMatrix[3].z,1.);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vTr;').replace('#include <map_fragment>',LEAFY.map).replace('#include <color_fragment>',LEAFY.color).replace('#include <lights_fragment_end>',LEAFY.light)}};m.customProgramCacheKey=()=>'wind'+k+y0+(m.map?.userData.leafy?'L':'');return m};
 // trees: hung clusters of leaves on real branches
 export function plantTrees(scene,trees,r=rng(77)){if(!trees.length)return;
   const leaf=leafAtlas(),bark=new THREE.Texture(img.bark);bark.wrapS=bark.wrapT=THREE.RepeatWrapping;bark.colorSpace=THREE.SRGBColorSpace;bark.anisotropy=8;bark.needsUpdate=true;
