@@ -43,3 +43,15 @@ body:not(.helper) .hp,body.helper .dr{display:none!important}
 .helper #tip,.play #tip{top:auto;bottom:240px}@media(max-height:480px){.play #tip{top:auto;bottom:96px}}
 @media(orientation:portrait) and (max-width:760px){.play.touch #tip{bottom:auto;top:182px}}
 @media(orientation:portrait) and (max-width:760px){.play.touch #want{top:250px}}
+
+/* phones: everything written goes over the roof or the sky, never over the road */
+@media(orientation:portrait) and (max-width:760px){
+.play #say{bottom:auto;top:172px;width:calc(100vw - 20px)}.play #say p:not(:last-child){display:none}
+.play #place{left:126px;right:8px;top:134px;transform:none;max-width:none;padding:3px 10px;border-width:2px;outline-width:2px;white-space:nowrap;overflow:hidden}.play #place b,.play #place small{display:inline;font-size:17px;line-height:1.5}.play #place small{font-size:13px;margin-left:8px}
+.play #tip,.play.touch #tip{top:216px;bottom:auto;font-size:15px;width:max-content;line-height:1.35;padding:5px 12px}.play #want,.play.touch #want{top:226px}}
+@media(orientation:landscape) and (max-height:520px){
+.play #say{top:48px;width:44vw}.play #say p:not(:last-child){display:none}
+.play #place{left:auto;right:12px;top:154px;transform:none;padding:2px 12px;border-width:2px;outline-width:2px}.play #place b{font-size:16px}.play #place small{font-size:12px}
+.play #want{top:90px}}
+@media(orientation:portrait) and (max-width:760px){.play.helper #place{top:152px}.play.helper #say{top:190px}.play.helper #tip{top:234px}}
+#go,#panel label,.sheet button,#askB button{touch-action:manipulation}#go:active,.sheet button:active{transform:scale(.97);filter:brightness(.88)}
