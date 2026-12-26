@@ -5,11 +5,11 @@ import {street,at,toRoad,KERB,setLift,TRACK,area} from './street.js';
 import {Bag,T,worn,roadMesh} from './city.js';
 import {build,box,cyl,ball,bar,shell,SOFT,CHROME,FINE,GLASS} from './parts.js';
 import {dirt} from './dirt.js';
-import {clearProps,solids,plantTrees,fixed,wind,makeStalls,post} from './props.js';
+import {clearProps,solids,plantTrees,fixed,wind,makeStalls,post,stalls} from './props.js';
 import {buildPlaces,places} from './landmarks.js';
 import {decorate} from './deshi.js';
 import {river,cliffs,crossing,stageGates,still,rocks} from './trail.js';
-import {leafAtlas,species} from './flora.js';
+import {leafAtlas,species} from './flora.js';import {para} from './para.js';
 import {G as GT,GREEN} from './ground.js';
 import {HILL} from './hill.js';
 import {cane,thatch,dokan,stiltHouse} from './dokan.js';
@@ -54,7 +54,7 @@ export function buildHills(scene){
 vec3 n1=texture2D(uN,vW.xz*.11).rgb,n2=texture2D(uN,vW.xz*.013).rgb,n3=texture2D(uN,vW.xz*.0021).rgb;float sl=1.-normalize(vN_).y;
 ${far?`vec3 can=mix(vec3(.030,.068,.018),vec3(.105,.165,.040),n2.r*.55+n2.g*.55);can=mix(can,vec3(.20,.17,.06),smoothstep(.56,.72,n3.b)*.7);diffuseColor.rgb=can*(.55+.9*n1.g);`
 :`vec3 q=vec3(vW.x+vW.z,vW.y*2.3,vW.x-vW.z);vec3 w1=texture2D(uN,q.xy*.09).rgb,w2=texture2D(uN,vec2(q.x*.35,q.y*.02)).rgb;
-vec3 gr=mix(vec3(.060,.105,.020),vec3(.150,.168,.052),n1.g*.7+n2.g*.4);gr=mix(gr,vec3(.21,.18,.065),smoothstep(.5,.8,n2.b)*.5);
+vec3 gr=mix(vec3(.060,.105,.020),vec3(.150,.168,.052),n1.g*.7+n2.g*.4);gr=mix(gr,vec3(.235,.195,.085),smoothstep(.42,.66,n2.b*.6+n1.b*.4)*.72);vec3 n4=texture2D(uN,vW.xz*.47).rgb;gr=mix(gr,vec3(.050,.080,.022),smoothstep(.50,.62,n4.g*.55+n1.r*.45)*.65);gr=mix(gr,mix(vec3(.17,.105,.05),vec3(.26,.17,.085),n4.b),smoothstep(.58,.66,n4.r*.5+n2.g*.5)*.75);
 vec3 so=mix(vec3(.25,.095,.040),vec3(.46,.205,.090),w1.r*.5+w1.g*.6);so=mix(so,vec3(.52,.32,.17),smoothstep(.55,.75,w1.b)*.5);so*=.70+.55*w2.g;vec3 dt=texture2D(uG,vW.xz*.45).rgb,dv=texture2D(uG,q.xy*vec2(.3,.22)).rgb;float cl_=1.-smoothstep(25.,90.,vViewPosition.z);gr*=mix(1.,.30+1.4*dt.r,cl_);so*=mix(1.,.30+1.4*(sl>.3?dv.g:dt.g),cl_);
 float k=smoothstep(.17,.36,sl+(n1.g-.5)*.22+(n2.b-.5)*.16);k=max(k,1.-smoothstep(6.8,8.4,vD+(n1.g-.5)*3.));k=max(k,smoothstep(.64,.74,n2.b)*.5);k*=1.-.85*smoothstep(24.,60.,vD);
 diffuseColor.rgb=mix(mix(gr,vec3(.045,.075,.018),smoothstep(18.,60.,vD)*.7),so,k)*(.72+.55*n1.r);`}`)};return m},gm=ground(''),fm=ground('far');
@@ -105,4 +105,4 @@ diffuseColor.rgb=mix(mix(gr,vec3(.045,.075,.018),smoothstep(18.,60.,vD)*.7),so,k
   {const q=rng(78),st=[];for(const[c,w]of hamlet)for(const sd of A)for(let s=c-w*.6;s<c+w*.6;s+=TRACK?26+q()*20:15+q()*16){if(blocked(s,sd*7)||blocked(s,sd*5))continue;st.push([s,sd*(TRACK?5.9:6.0),[0,7,1,5,4,6][q()*6|0]])}makeStalls(scene,st);dirt(scene,{lane:(s,sd)=>blocked(s,sd*6),bazaar:s=>inTown(s)})}
   // the gate at the top
   {const s=L-46,p=[];for(const k of A)p.push(box(.7,6,.7,k*6.4,2.9,0,0xb58a4a,S),{g:new THREE.ConeGeometry(.7,1.2,4,1).rotateY(.785),c:0x9a2a20,m:mtx(k*6.4,6.5,0)});p.push(box(13.6,1.7,.4,0,5.2,0,0x7a4a26,S));const o=at(s,0),m=new THREE.Mesh(build(p),vm());m.position.set(o.x,0,o.z);m.rotation.y=o.yaw;m.castShadow=true;scene.add(m);for(const k of A){const q=new THREE.Mesh(new THREE.PlaneGeometry(11.6,1.3),new THREE.MeshLambertMaterial({map:P.board(TRACK?'দার্জিলিং পাড়া • কেওক্রাডং ট্রেইল':'মেঘের রাজ্যে স্বাগতম • সাজেক',1024,116,'#0b5a3a','#ffe06a',92)}));const e=at(s-k*.23,0);q.position.set(e.x,5.2,e.z);q.rotation.y=o.yaw+(k>0?Math.PI:0);scene.add(q)}}
-  const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);decorate(scene,(s,sd)=>blocked(s,sd*7)||inTown(s));return{lane:()=>false,mats,marks}}
+  const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);para(scene,{hill:1,town:inTown,trees:[...put_.broadA,...put_.broadB,...put_.bamboo].filter(t=>Math.abs(t[1])<16),y:(s,x)=>rise(s,x),ok:(s,x)=>!blocked(s,x)&&!stalls.some(t=>t.x*x>0&&Math.abs(t.s-s)<2.6)&&Math.abs(tilt(s,Math.sign(x)))<9&&rise(s,x)<.5&&rise(s,x)>-.35});decorate(scene,(s,sd)=>blocked(s,sd*7)||inTown(s));return{lane:()=>false,mats,marks}}

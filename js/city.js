@@ -5,11 +5,11 @@ import {street,at,toRoad,KERB,FRONT,CITY,HILLY,TRACK,GAPS,gapAt,area} from './st
 import * as P from './paint.js';
 import {decorate,paintPiers,painted} from './deshi.js';
 import {ENV} from './parts.js';
-import {plant} from './green.js';
+import {plant} from './green.js';import {para,trunks} from './para.js';
 import {earth,tufts,G as GT} from './ground.js';
 import {dirt} from './dirt.js';
 import {furnish,poles,POLE} from './furn.js';
-import {post,plantTrees,makeStalls,makeLamps,makeBeds,solids,clearProps} from './props.js';
+import {post,plantTrees,makeStalls,makeLamps,makeBeds,solids,clearProps,stalls} from './props.js';
 import {buildPlaces,cleared,overbridge,places} from './landmarks.js';
 export {plantTrees};
 const CH=260;
@@ -129,7 +129,7 @@ export function buildCity(scene){
   overbridge(scene,185,[['ফুটওভার ব্রিজ ব্যবহার করুন','#0b5a3a','#fff'],['নিচ দিয়া গেলে জরিমানা (কেউ দেয় না)','#a3161b','#ffe06a'],['মেট্রো আসছে, জ্যাম যায় নাই','#123a7a','#fff'],['ফার্মগেট','#f0c21c','#7a1216']]);overbridge(scene,1010,[['কাওরান বাজার','#f0c21c','#7a1216'],['হাত ধরে রাস্তা পার হউন','#0b5a3a','#fff'],['ফুটওভার ব্রিজ • হকারমুক্ত এলাকা','#a3161b','#fff'],['পকেট সাবধান','#123a7a','#ffe06a']]);
   bag.build(mats,scene);
   roadMesh(scene);
-  for(let s=30;s<L;s+=34+r()*50)for(const sd of[1,-1])if(r()<.5&&!lane(s,sd,7))trees.push([s,sd*(KERB+3.1),.75+r()*.35]);{const by={koroi:[],mahogany:[],mango:[],gul:[]},qg=rng(515);for(let s=48;s<L;s+=26+qg()*30)for(const sd of[1,-1]){const x=sd*(KERB+2.9);if(qg()<.18||lane(s,sd,7)||cleared(s,x,3)||trees.some(t=>Math.abs(t[0]-s)<7&&t[1]*sd>0)||poles.some(p=>Math.abs(p[0]-s)<1.4&&p[1]*sd>0))continue;const n=qg()<.5?'gul':qg()<.5?'mango':'mahogany',k=n=='gul'?.85+qg()*.3:.72+qg()*.25;by[n].push([s,x,.1,qg()*6.3,k]);solids.push({s,x,r:.28*k,tree:1})}for(let i=trees.length-1;i>=0;i--)if(i%3==0){const[s,x,k]=trees.splice(i,1)[0],n=Math.abs(x)<FRONT?'mahogany':['mango','koroi','mahogany'][i/3%3|0];by[n].push([s,x,-.1,r()*6.3,k*(n=='koroi'?.8:.85)]);if(Math.abs(x)<FRONT-.4)solids.push({s,x,r:.25*k,tree:1})}plant(scene,by)}for(const p of places()){const o=(ds,x,k)=>trees.push([p.s+ds,p.sd*x,k]);for(let k=-p.half+3;k<p.half;k+=9)if(Math.abs(k)>7&&p.id!='cinema')o(k,FRONT+3,.75+r()*.3);if(p.half>40)for(let i=0;i<34;i++)o((r()-.5)*p.half*2,p.d+42+r()*24,1.2+r()*.8)}
+  for(let s=30;s<L;s+=34+r()*50)for(const sd of[1,-1])if(r()<.5&&!lane(s,sd,7))trees.push([s,sd*(KERB+3.1),.75+r()*.35]);{const by={koroi:[],mahogany:[],mango:[],gul:[]},qg=rng(515);for(let s=48;s<L;s+=26+qg()*30)for(const sd of[1,-1]){const x=sd*(KERB+2.9);if(qg()<.18||lane(s,sd,7)||cleared(s,x,3)||trees.some(t=>Math.abs(t[0]-s)<7&&t[1]*sd>0)||poles.some(p=>Math.abs(p[0]-s)<1.4&&p[1]*sd>0))continue;const n=qg()<.5?'gul':qg()<.5?'mango':'mahogany',k=n=='gul'?.85+qg()*.3:.72+qg()*.25;by[n].push([s,x,.1,qg()*6.3,k]);solids.push({s,x,r:.28*k,tree:1})}for(let i=trees.length-1;i>=0;i--)if(i%3==0){const[s,x,k]=trees.splice(i,1)[0],n=Math.abs(x)<FRONT?'mahogany':['mango','koroi','mahogany'][i/3%3|0];by[n].push([s,x,-.1,r()*6.3,k*(n=='koroi'?.8:.85)]);if(Math.abs(x)<FRONT-.4)solids.push({s,x,r:.25*k,tree:1})}plant(scene,by);trunks(scene,by);para(scene,{trees:Object.values(by).flat(),y:()=>.2,ok:(s,x)=>!lane(s,Math.sign(x),4)&&!stalls.some(t=>t.x*x>0&&Math.abs(t.s-s)<1.8)})}for(const p of places()){const o=(ds,x,k)=>trees.push([p.s+ds,p.sd*x,k]);for(let k=-p.half+3;k<p.half;k+=9)if(Math.abs(k)>7&&p.id!='cinema')o(k,FRONT+3,.75+r()*.3);if(p.half>40)for(let i=0;i<34;i++)o((r()-.5)*p.half*2,p.d+42+r()*24,1.2+r()*.8)}
   furnish(scene,{lane});dirt(scene,{lane});plantTrees(scene,trees);const marks=buildPlaces(scene);
   // ---- the metro train
   const train=new THREE.Group();for(let i=0;i<6;i++){const c=new THREE.Group();const add=(w,h,l,y,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.3}));m.position.y=y;c.add(m)};add(2.8,3.1,19.4,16.6,0xc9cdcf);add(2.84,.9,18.6,17.1,0x14181b);add(2.86,.35,19.4,15.6,0x0b6b3f);train.add(c)}scene.add(train);

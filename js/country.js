@@ -1,7 +1,7 @@
 // Dhaka-Aricha Highway at Manikganj: paddy to the horizon, ponds, tin houses, a bazaar.
 import * as THREE from 'three';
 import {rng,lerp,canvasTex} from './util.js';
-import {street,at,toRoad,KERB,FRONT} from './street.js';
+import {street,at,toRoad,KERB,FRONT,ground as groundAt} from './street.js';
 import {Bag,T,roadMesh,plantTrees,plantPalms} from './city.js';
 import * as P from './paint.js';
 import {decorate} from './deshi.js';
@@ -9,11 +9,11 @@ import {dirt} from './dirt.js';
 import {furnish,poles} from './furn.js';
 import {yard} from './bari.js';
 import {dokan} from './dokan.js';
-import {fixed,clearProps,solids,makeLamps,makeStalls,post} from './props.js';
+import {fixed,clearProps,solids,makeLamps,makeStalls,post,stalls} from './props.js';
 import {buildPlaces,cleared,places} from './landmarks.js';
 import {worn} from './city.js';
 import {tufts} from './ground.js';
-import {plotLand,crops,avenue,plant} from './green.js';
+import {plotLand,crops,avenue,plant} from './green.js';import {para,trunks} from './para.js';
 export function buildCountry(scene){
   const r=rng(71),pick=a=>a[r()*a.length|0],bag=new Bag(),L=street.length,lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
   clearProps();const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),wall:lam(T('plastered_wall_04_d',1)),brick:lam(T('brick_wall_006_d',1)),wire:new THREE.MeshBasicMaterial({color:0x14120f})};
@@ -74,6 +74,6 @@ export function buildCountry(scene){
   for(const[s,x]of[[380,230],[700,-310],[1650,270],[1980,-240],[2900,300],[3150,-280]]){const o=at(s,x),m=new THREE.Mesh(new THREE.CylinderGeometry(1.1,2.3,34,14),new THREE.MeshLambertMaterial({map:mats.brick.map,color:0xd8a088}));m.position.set(o.x,16,o.z);scene.add(m);bag.box('brick',s,o,-1.2,2.6,26,52,[1,.8,.7],[0,0,14,1])}
   // straw stacks
   for(let i=0;i<70;i++){const s=r()*L,x=(r()<.5?1:-1)*(17+r()*60),o=at(s,x);if(pond(o.x,o.z)||cleared(s,x))continue;const m=new THREE.Mesh(stack,straw),k=.8+r()*.7;m.scale.set(k,k*(.8+r()*.5),k);m.position.set(o.x,-1.2,o.z);m.castShadow=m.receiveShadow=true;scene.add(m)}
-  for(let s=60;s<L;s+=200)solids.push({s,x:6.4,r:.25});const lp=[];for(const c of[120,1210,2480,L-90])for(let s=c-90;s<c+90;s+=30)for(const sd of[1,-1])lp.push([s+(sd>0?0:15),sd*(KERB+2.4)]);makeLamps(scene,lp);const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);decorate(scene,lane);return{lane,mats,marks}
+  for(let s=60;s<L;s+=200)solids.push({s,x:6.4,r:.25});const lp=[];for(const c of[120,1210,2480,L-90])for(let s=c-90;s<c+90;s+=30)for(const sd of[1,-1])lp.push([s+(sd>0?0:15),sd*(KERB+2.4)]);makeLamps(scene,lp);const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);decorate(scene,lane);{const T=Object.entries(by).filter(([k])=>/koroi|mahogany|mango|gum/.test(k)).flatMap(e=>e[1]).filter(t=>Math.abs(t[1])<12);trunks(scene,by);para(scene,{trees:T,town:bz,y:(s,x)=>groundAt(s,Math.abs(x)),ok:(s,x)=>!lane(s,Math.sign(x),4)&&!near(s,x)&&!stalls.some(t=>t.x*x>0&&Math.abs(t.s-s)<2.6)&&!bz(s)})}return{lane,mats,marks}
 }
 const stack=new THREE.LatheGeometry([[0,0],[1.5,0],[1.9,.9],[1.7,1.8],[.9,2.9],[.12,3.6],[0,3.65]].map(p=>new THREE.Vector2(...p)),12),straw=new THREE.MeshLambertMaterial({color:0xb08f4a});
