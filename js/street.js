@@ -1,14 +1,16 @@
 // The road frame. Everything in the game lives at (s, x): s metres from Farmgate, x metres left of the median.
 import {clamp,lerp} from './util.js';
 import {HILL} from './hill.js';
-export let KERB=11.4,FRONT=16,INN=1.5,CITY=true,HILLY=false,TRACK=false;   // carriageway edge, building line, median edge
+export let KERB=11.4,FRONT=16,INN=1.5,CITY=true,HILLY=false,TRACK=false,COAST=false;   // carriageway edge, building line, median edge
 export const AREAS={
   farmgate:{file:'data/farmgate.json',from:'ফার্মগেট',to:'শাহবাগ',KERB:11.4,FRONT:16,INN:1.5,CITY:true,cars:138,walk:125,cross:26,posts:[430,1040,1820],crash:[270,780,1420,1980],gap:[22,32]},
   manikganj:{file:'data/manikganj.json',from:'মানিকগঞ্জ',to:'আরিচা রোড',KERB:5.4,FRONT:11,INN:.25,CITY:false,cars:72,walk:52,cross:5,posts:[900,2300],crash:[1500,2750],gap:[45,70]},
   sajek:{file:'data/sajek.json',from:'বাঘাইহাট',to:'সাজেক',KERB:4.8,FRONT:8.6,INN:.25,CITY:false,HILLY:true,cars:27,walk:28,cross:3,posts:[980],crash:[],gap:[70,110],home:1500,bridge:[448,13],towns:[[60,60],[1290,70],[2500,75],[3250,75]],stops:[[40,'বাঘাইহাট'],[448,'স্টিল ব্রিজ'],[1500,'বিহার'],[2700,'মেঘ চাতাল'],[3260,'সাজেক']]},
   // the earth track behind Boga Lake: ruts, a plank bridge one jeep wide, a stream you drive through
   boga:{file:'data/boga.json',from:'বগা লেক',to:'দার্জিলিং পাড়া',KERB:3.4,FRONT:8.2,INN:.2,CITY:false,HILLY:true,TRACK:true,cars:13,walk:17,cross:2,posts:[1080],crash:[],gap:[80,120],home:455,bridge:[590,15],ford:[2416,7],lake:[405,55,35],imgs:['cliff_d','cliff_n','laterite_d','laterite_n','plank_d'],
-    towns:[[60,50],[370,55],[1760,50],[3225,75]],stops:[[40,'রুমার রাস্তা'],[400,'বগা লেক'],[590,'কাঠের ব্রিজ'],[1500,'খাড়া পাহাড়'],[2416,'ঝিরি পার'],[3230,'দার্জিলিং পাড়া']]}};
+    towns:[[60,50],[370,55],[1760,50],[3225,75]],stops:[[40,'রুমার রাস্তা'],[400,'বগা লেক'],[590,'কাঠের ব্রিজ'],[1500,'খাড়া পাহাড়'],[2416,'ঝিরি পার'],[3230,'দার্জিলিং পাড়া']]},
+  // the sea road: flat, hills on the left hand, the Bay of Bengal on the right. sun: where it stands by day and at dusk
+  cox:{file:'data/cox.json',from:'দরিয়ানগর',to:'পেঁচার দ্বীপ',KERB:4.8,FRONT:8.1,INN:.25,CITY:false,HILLY:true,COAST:true,cars:30,walk:34,cross:3,posts:[2300],crash:[],gap:[60,95],home:1452,homeX:2.2,bridge:[2457,7],sun:[[-.50,.72,.46],[-.86,.185,.40]],towns:[[1010,70],[1500,120],[1850,70],[3170,110]],stops:[[40,'দরিয়ানগর'],[1010,'ঝাউবন'],[1500,'হিমছড়ি'],[2457,'ছড়ার ব্রিজ'],[3160,'জেলে পাড়া']]}};
 // half the width there is to drive on; the plank bridge pinches it
 export const pinch=s=>TRACK&&Math.abs(s-area.bridge[0])<area.bridge[1]+1?2.45:KERB;
 export const inFord=s=>TRACK&&Math.abs(s-area.ford[0])<area.ford[1];
@@ -18,7 +20,7 @@ export let area=AREAS.farmgate;
 export const street={};
 // how high the ground is beside the road: a footpath in the city, a falling bank in the village, the real slope in the hills
 export const ground=(s,x)=>{const d=Math.abs(x);return CITY?d>KERB?.22:0:HILLY?lift(s,x):-Math.max(0,d-8.06)*.183};
-export async function loadStreet(k){const a=area=AREAS[k];({KERB,FRONT,INN,CITY}=a);HILLY=!!a.HILLY;TRACK=!!a.TRACK;lift=()=>0;const d=await(await fetch(a.file)).json();Object.assign(street,d,{n:d.road.length,length:(d.road.length-1)*d.step});HILL.set(d.waves)}
+export async function loadStreet(k){const a=area=AREAS[k];({KERB,FRONT,INN,CITY}=a);HILLY=!!a.HILLY;TRACK=!!a.TRACK;COAST=!!a.COAST;lift=()=>0;const d=await(await fetch(a.file)).json();Object.assign(street,d,{n:d.road.length,length:(d.road.length-1)*d.step});HILL.set(d.waves)}
 export function at(s,x,o={}){
   const R=street.road,f=s/street.step,i=clamp(Math.floor(f),0,street.n-2),t=f-i,a=R[i],b=R[i+1],p=R[Math.max(i-1,0)],q=R[Math.min(i+2,street.n-1)];
   let dx=lerp(b[0]-p[0],q[0]-a[0],clamp(t,0,1)),dz=lerp(b[1]-p[1],q[1]-a[1],clamp(t,0,1));const l=Math.hypot(dx,dz);dx/=l;dz/=l;
