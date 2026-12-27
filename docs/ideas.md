@@ -87,3 +87,7 @@ More tools from the reels, also for then:
 | [Chatterbox](https://github.com/resemble-ai/chatterbox) | voices; check first whether it speaks Bangla |
 
 Not needed: Babylon.js and Phaser (the game already runs on three.js), Unity link, Blockbench and Pixelorama (blocky and pixel looks), ComfyUI.
+
+## Career mode (from a trailer of another Bangladeshi driving game)
+
+Only the ideas, none of its names, numbers or art. Taken into the game: helper to ostad to owner, a daily deposit to the owner, a used-vehicle market where dents are real, a promise to keep each day, and mirrors in the top corners. Left for later: a map of the whole country, a phone with jobs, and choosing a perk for each new rank.
