@@ -15,7 +15,7 @@ import {buildCountry} from './country.js';
 import {MIR,SMUDGE,glassOf,pane} from './cab.js';
 import {makeVehicles,makePeople,makeRide,rideSteps,RIDES,seats,TOPS,PLAID,CREW,parkedCars} from './models.js';
 import {Sim} from './sim.js';
-import {say,sayHawk} from './lines.js';
+import {say} from './lines.js';
 import * as snd from './sound.js';
 import {ENV,setFine} from './parts.js';
 import {solids,stalls,STALL,staff,smash,trim} from './props.js';
@@ -385,7 +385,9 @@ function faces(){const c=document.createElement('canvas'),g=c.getContext('2d'),k
 const FINE_=matchMedia('(pointer:fine)').matches;let sT=0,hawkT=2,boilT=0;function sounds(dt){if((sT-=dt)>0)return;sT=.1;const L=[];for(const c of sim.cars){if(c.dead||c.k=='cow'||c.k=='rickshaw'||c.k=='van'||c.k=='thela')continue;const ds=c.s-P.s,dx=(c.l*c.dir)-P.x,d=Math.hypot(ds,dx);if(d<42)L.push({c,k:c.k,d,v:c.v,id:c.id||c.s|0,pan:clamp(-dx/8,-.9,.9)*(film==0&&view!='seat'?.7:1),rv:(c.v*c.dir-P.v)*Math.sign(ds)})}L.sort((a,b)=>a.d-b.d);
   let fry=0,best=null;for(const t of stalls){if(!t.on)continue;const d=Math.hypot(t.s-P.s,t.x-P.x);if(d<30){if(t.k==2)fry=Math.max(fry,.5/(1+(d/5)**2));if(!best||d<best.d)best={t,d}}}
   snd.world({area:here,cars:L.slice(0,4),night:ENV.night.value,rain:!!RAIN.value,closed:view=='seat'&&['car','micro','truck','pickup'].includes(G.kind)&&!film,under:view=='seat'&&!!ROOF[G.kind]&&!film,fry,pump:here=='manikganj'?.10*Math.max(0,Math.sin(P.s*.011)-.55)*2.2:0,hat:best?.22*(here=='farmgate'?.7:1)/(1+(best.d/16)**2):0,stream:TRACK?.10+.45*Math.exp(-Math.abs(P.s-area.ford[0])/40):0});
-  hawkT-=.1;if(hawkT<0){hawkT=.8;if(best&&best.d<18&&snd.hush_()>4){const k=R()<.10?'mic':STALL[best.t.k];if(once('hawk'+best.t.s,25+R()*15)&&snd.voice(sayHawk(k),'w'+(best.t.k%2),{g:.80/(1+(best.d/8)**2),pan:clamp(-(best.t.x-P.x)/8,-.8,.8),lp:best.d>14?2600:0}))hawkT=9+R()*8}}
+  // sellers and squabbles are recordings of real people; a menu read out over a loudspeaker near the food
+  hawkT-=.1;if(hawkT<0){hawkT=.8;const near=(d,x,r)=>({g:.75/(1+(d/8)**2),pan:clamp(-(x-P.x)/8,-.8,.8),lp:d>r?2400:0});if(best&&best.d<20&&once('hawk'+best.t.s,25+R()*15)){const food=[0,2,5,7].includes(best.t.k),d=food&&R()<.55?snd.play('town'+(1+R()*3|0),{...near(best.d,best.t.x,9),rate:.97+R()*.06}):snd.play('hawk'+(1+R()*7|0),{...near(best.d,best.t.x,14),rate:.95+R()*.1});if(d)hawkT=d+5+R()*8}
+    const c=sim.scenes.find(c=>!c.gone&&Math.abs(c.s-P.s)<34);if(c&&once('row'+(c.s|0),13)){const d=Math.hypot(c.s-P.s,c.x-P.x);snd.play('row'+(1+R()*3|0),{g:.8/(1+(d/10)**2),pan:clamp(-(c.x-P.x)/8,-.8,.8),lp:d>10?1500:2300,rate:.95+R()*.1})}}
   if(crewed()&&(BUSY(G.kind)||G.kind=='truck'||G.kind=='chander')){boilT=clamp(boilT+((G.th||0)>.7?.1:-.05),0,99);if(boilT>38&&once('boil',150)){boilT=0;helper('heat');for(let i=0;i<3;i++)setTimeout(()=>G&&puff('dust',10,P.s+P.L*.47,P.x,1.5,P.v,0,.5,.8),i*400)}}}
 let last=0,slow=0,fr=0;function tickSim(dt){time+=dt;if(!paused){const n=Math.max(1,Math.ceil(dt/.02));for(let i=0;i<n;i++){const h=dt/n;if(G)drive(h);sim.step(h,P);if(!G)clearing();if(G&&!G.over&&!G.ask){rules(h);if(G.role=='helper')aisle(h)}}ctl.tick?.(dt);air(dt);if(G&&!G.over){snd.engine(Math.abs(P.v),G.th||0,dt);sounds(dt)}}}
 // in the hills the camera keeps its own height and the land moves around it; it only has to nod with the slope
