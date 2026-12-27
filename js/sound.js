@@ -14,8 +14,11 @@ function loop(k){const b=clip('fx',k);if(!b)return null;const s=A.createBufferSo
 // one shot; opt: g loudness, pan, rate, lp
 export function play(k,o={},n='fx'){if(!A)return 0;const b=clip(n,k);if(!b)return 0;const s=A.createBufferSource(),g=A.createGain(),p=A.createStereoPanner?A.createStereoPanner():A.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.g??.6;if(p.pan)p.pan.value=Math.max(-1,Math.min(1,o.pan||0));let x=s;if(o.lp){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;s.connect(f);x=f}x.connect(g).connect(p).connect(out);s.start();return b.duration/(o.rate||1)}
 // ---- talking. One voice at a time for each kind of speaker, and the street goes a little quieter for it
-const mouth={};let duck=0;
-export function voice(t,c='p',o={}){if(!A||hushed||!PK.say?.i[t])return false;const go=n=>{const now=A.currentTime;if((mouth[c]||0)>now)return;const d=play(t,{g:.85,...o},'say');if(d){mouth[c]=now+d;if((o.g??.85)>.4)duck=now+d}else if(n)setTimeout(()=>go(n-1),70)};go(6);return true}
+let duck=0,free=0,mute=false;export const talk=on=>{mute=!on};
+// seconds since the last person stopped talking (negative while someone still is)
+export const hush_=()=>A?A.currentTime-free:99;
+// one mouth for the whole street: a new line starts only when nobody is speaking; hurried recordings are played a touch slower
+export function voice(t,c='p',o={}){if(!A||hushed||mute||!PK.say?.i[t]||hush_()<.35)return false;free=A.currentTime+1;const go=n=>{const now=A.currentTime,b=clip('say',t);if(!b){if(n)setTimeout(()=>go(n-1),70);return}const cps=t.replace(/[\s।,!?]/g,'').length/b.duration,d=play(t,{g:.85,...o,rate:Math.max(.90,Math.min(1,12.5/cps))},'say');free=now+d;if((o.g??.85)>.4)duck=now+d};go(6);return true}
 // ---- engines
 const ENG={bus:['e_bus',.80,1.25,[0,3.2,6.6,10.6,15,21]],truck:['e_truck',.78,1.15,[0,2.8,5.6,9.2,13.5,19]],double:['e_bus',.72,1.1,[0,3,6,10,15,21]],leguna:['e_leguna',.85,1.7,[0,3.5,7.5,12,18]],chander:['e_chander',.72,1.35,[0,2.6,5.4,9,14]],car:['e_car',.92,2.2,[0,4.5,9,14,20,28]],micro:['e_micro',.85,1.6,[0,4.2,8.5,13.5,20]],pickup:['e_pickup',.85,1.7,[0,3.6,7.6,12.5,19]],cng:['e_cng',.95,2.1,[0,3.2,6.6,10.4,16]],bike:['e_bike',.80,2.6,[0,4.2,8.6,13.5,19,26]]};
 export const LIKE={coach:'bus',wagon:'car',jeep:'micro',amb:'micro',covered:'truck',mini:'truck',double:'double'};
