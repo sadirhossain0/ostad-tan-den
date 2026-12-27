@@ -29,13 +29,13 @@ export function still(scene,L){const pos=[],aW=[],nor=[],idx=[],n=56,m=9;for(let
   const put=(g,c,l)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}),l.length);l.forEach((q,i)=>m.setMatrixAt(i,q));m.frustumCulled=false;scene.add(m)};put(leaf,0x3f6a2c,Lf);put(fl,0xd98aa8,Fl)}
 // ---- walls cut into the hill by the road builders. crag(s,side) gives the height
 // how far from the middle of the road the face stands, y metres up a wall H high: it leans back, bulges, and rain has cut gullies in it
-const wallX=(s,sd,y,H)=>{const t=clamp(y/Math.max(H,.1),0,1),gu=smooth(.50,.20,noise(s/1.25+y*.05,sd*9+y/11))*smooth(.3,1.6,y);return Math.max(6.74,7.30+1.05*t+.42*gu-.55*noise(s/6.5,y/5+sd*3)*smooth(0,1.5,y)+.16*(noise(s/1.7,y/1.1+9)-.5)-.16*smooth(.93,1,t))};
+export const wallX=(s,sd,y,H)=>{const t=clamp(y/Math.max(H,.1),0,1),gu=smooth(.50,.20,noise(s/1.25+y*.05,sd*9+y/11))*smooth(.3,1.6,y);const l1=.30+.22*noise(s/9,sd*5+1),l2=.62+.20*noise(s/7,sd*5+8),big=noise(s/8.5,y/7+sd*3);return Math.max(6.74,7.35+.75*t+.62*smooth(l1-.05,l1+.05,t)*noise(s/5,2)+.75*smooth(l2-.05,l2+.05,t)*noise(s/6,7)+.75*gu-(big-.35)*1.5*smooth(0,1.8,y)+.42*(noise(s/1.9,y/1.3+9)-.5)-.16*smooth(.93,1,t))};
 export function cliffs(scene,crag,L){const mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
   mat.customProgramCacheKey=()=>'cut'+FINE;mat.onBeforeCompile=s=>{s.uniforms.uN={value:P.noiseTex()};s.uniforms.uG={value:GT.value};s.uniforms.uWet_=ENV.wet;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;varying vec4 vC;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;uniform float uWet_;varying vec4 vC;\n'+CUT()).replace('#include <map_fragment>','float cH=0.;diffuseColor.rgb=cutEarth(vC,vViewPosition.z,cH);');if(FINE)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',BUMP('cH',60))};
-  const n=FINE?13:9,ds=FINE?1.125:2.7,ho=[],hr=rng(63);
+  const n=FINE?19:11,ds=FINE?1.125:2.7,ho=[],hr=rng(63);
   for(const sd of A)for(let a=-200;a<L+260;a+=81){const pos=[],aC=[],idx=[],hs=[];let any=0,row=0;for(let s=a;s<=a+81.001;s+=ds)any=Math.max(any,crag(s,sd));if(any<.7)continue;
-    for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd),k=smooth(.3,2,H),ta=k*(.16+.55*noise(s/2.1,sd*4+7)**2);hs.push(H);for(let j=0;j<=n+1;j++){let x,y;
+    for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd),k=smooth(.3,2,H),ta=k*(.22+1.9*noise(s/4.6,sd*4+7)**2.4+.3*noise(s/1.3,sd)**2);hs.push(H);for(let j=0;j<=n+1;j++){let x,y;
         // crumbled soil lies against the foot, turf leans out over the top
         if(j==0){x=6.60;y=-.06}else if(j==1){x=6.98-.12*ta;y=ta*.62}else if(j>n){x=11;y=H+.06}else{const t=(j-2)/(n-2);y=lerp(ta,H,t);x=wallX(s,sd,y,H)}
         if(H<.3)y-=.4;const q=at(s,sd*x,O);pos.push(q.x,y,q.z);aC.push(s,y+HILL.h(q.x,q.z),y,Math.max(0,H-y))}
