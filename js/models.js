@@ -13,7 +13,7 @@ import {carParts,carTex,CARGLSL} from './cars.js';
 import {cycleVan,bags,thelaGari} from './thela.js';
 import {minibus} from './mini.js';
 import {coachTex,coachParts,coachInside,coachPanes,FLR,ROWS,rowZ} from './coach.js';
-import {build,box,cyl,ball,bar,path,prof,shell,tube,wheel,spoke,sitter,head,FINE,setFine,ENV,PAINT,GLASS,CHROME,SOFT,HEAD,TAIL,SKIN,BLINK} from './parts.js';
+import {build,coarse,box,cyl,ball,bar,path,prof,shell,tube,wheel,spoke,sitter,head,FINE,setFine,ENV,PAINT,GLASS,CHROME,SOFT,HEAD,TAIL,SKIN,BLINK} from './parts.js';
 import {GARI,gariTex,gariGLSL,leguna,truck,pickup,cng,chander} from './gari.js';
 export {makePeople,PEOPLE} from './people.js';
 const col=new THREE.Color(),hex=h=>{col.set(h);return[col.r,col.g,col.b]};
@@ -150,7 +150,8 @@ export function makeVehicles(scene){
   // buses and legunas are always light; everything gets a second, plainer copy for the far half of the street
   const light=['mini','coach','leguna','bus','double'];for(const k in mk){if(k=='cow'){geo[k]=cowSkin(!was);lo[k]=cowSkin(1);continue}setFine(was&&!light.includes(k));geo[k]=build(mk[k]());setFine(false);lo[k]=build(mk[k](),.012)}setFine(was);
   for(const k in geo){const n=SPEC[k][2],m=new THREE.InstancedMesh(geo[k],['car','wagon','micro','jeep','amb'].includes(k)?vmat(null,carTex(k=='amb'?'micro':k,!was)):GARI.includes(k)?vmat(null,gariTex(k,!was),'gari'):k=='coach'?vmat(null,coachTex(!was),'coach'):k=='bus'||k=='double'?vmat(null,busTex(k,!was),k):k=='cow'?hide(1.02,.29):mat,n);m.setColorAt(0,new THREE.Color(1,1,1));m.count=0;geo[k].setAttribute('iD',new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));geo[k].setAttribute('iV',new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);M[k]=m;
-    const f=new THREE.InstancedMesh(lo[k],m.material,n);f.setColorAt(0,new THREE.Color(1,1,1));f.count=0;for(const q of['iD','iV'])lo[k].setAttribute(q,new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));f.receiveShadow=true;f.frustumCulled=false;scene.add(f);M['far_'+k]=f}
+    const f=new THREE.InstancedMesh(lo[k],m.material,n);f.setColorAt(0,new THREE.Color(1,1,1));f.count=0;for(const q of['iD','iV'])lo[k].setAttribute(q,new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));f.receiveShadow=true;f.frustumCulled=false;scene.add(f);M['far_'+k]=f;
+    if(k=='cow')continue;const dg=coarse(lo[k],k=='bus'||k=='double'||k=='coach'?.13:k=='rickshaw'||k=='bike'||k=='van'||k=='thela'?.07:.095),e=new THREE.InstancedMesh(dg,m.material,n);e.setColorAt(0,new THREE.Color(1,1,1));e.count=0;for(const q of['iD','iV'])dg.setAttribute(q,new THREE.InstancedBufferAttribute(new Float32Array(n*4),4).setUsage(THREE.DynamicDrawUsage));e.receiveShadow=true;e.frustumCulled=false;scene.add(e);M['dot_'+k]=e}
   for(const k in geo)if(!['cow','bike','thela'].includes(k)){const o=streetCoat(geo[k],k,SPEC[k][2]);scene.add(o);M['kh_'+k]=o}
   const art=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,.5).rotateX(-.12).rotateY(Math.PI).translate(0,1.33,-1.345),new THREE.MeshLambertMaterial({map:P.hoodArt()}),SPEC.rickshaw[2]);art.frustumCulled=false;scene.add(art);M.art=art;
   // hand-painted wisdom: every vehicle carries its own line, picked from an eight-row sheet

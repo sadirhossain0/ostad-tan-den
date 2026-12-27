@@ -13,6 +13,7 @@ const BMIX=[['chander',34],['bike',20],['pickup',15],['jeep',10],['cow',9],['cng
 const mix=()=>CITY?[MIX,TOT]:TRACK?[BMIX,BTOT]:HILLY?[HMIX,HTOT]:[RURAL,RTOT],RURAL=[['cng',10],['auto',12],['pickup',6],['van',16],['car',9],['wagon',4],['jeep',2],['bike',18],['bus',9],['coach',5],['mini',5],['thela',2],['truck',14],['covered',7],['amb',1],['leguna',7],['micro',8],['rickshaw',9],['cow',7]],RTOT=RURAL.reduce((a,m)=>a+m[1],0);
 const prf=k=>pref[k]*KERB/11.4;const pref={chander:5.4,covered:4.4,amb:3.2,auto:8,wagon:4.2,jeep:3.8,pickup:4.6,rickshaw:8.8,van:9.2,thela:9.6,mini:7.6,coach:4.0,cng:6,car:4,micro:4,bus:7.5,leguna:8,bike:5.5,truck:4.2,double:7,cow:9.4};
 const HUMPV=k=>k=='bike'?16:k=='truck'||k=='chander'||k=='jeep'?10:7;
+const NONE=[];
 export class Sim{
   constructor(ev){this.ev=ev;this.cars=[];this.peds=[];this.groups=[];this.scenes=[];this.count={};this.t=0;this.onroad=[];this.pl={s:0,x:0,L:0,W:0}}
   reset(s){this.cars=[];this.peds=[];this.groups=[];this.count={};this.scenes=[];this.posts=area.posts.map(q=>({s:q+R()*90,x:KERB-(CITY?1.8:.1),state:0}));
@@ -32,11 +33,12 @@ export class Sim{
     for(let i=0;i<13;i++){const an=R()*6.28,r=3+R()*1.6;this.peds.push({...this.look(pick([0,0,1,4])),s:s-1+Math.cos(an)*r*1.2,x:CITY?clamp(x+.6+Math.sin(an)*r*.75,1.3,6.3):clamp(x+1.4+Math.sin(an)*r*.75,3.7,9),m:'stand',fight:i<3,v:0,ph:R()*9,arm:0,yaw:an+Math.PI,sc,fixed:1})}}
   // free distance ahead for a body of width W at lateral l
   gap(c,l,ps,max=30){const a=c.s,d=c.dir*(c.wrong?-1:1),w=c.wait||0,W=c.W/2-(w>14?c.W*.42:w>9?c.W*.3:w>4?.2:w>1.5?.1:0);let g=max;
-    for(const o of this.cars){if(o===c||o.dir!==c.dir)continue;const q=(o.s-a)*d;if(q<=0||q>max+8)continue;if(Math.abs(o.l-l)<W+o.W/2+.22){const e=q-(c.L+o.L)/2;if(e<g)g=e}}
+    for(const o of c.dir>0?this.go||this.cars:this.come||this.cars){if(o===c||o.dir!==c.dir)continue;const q=(o.s-a)*d;if(q<=0||q>max+8)continue;if(Math.abs(o.l-l)<W+o.W/2+.22){const e=q-(c.L+o.L)/2;if(e<g)g=e}}
     const p=this.pl,px=p.x*c.dir;{const q=(p.s-a)*d,r=reach(p,RE);if(q>-.5&&q<max+8&&Math.abs(px-l)<c.W/2+r.w+(w>6?.10:.25))g=Math.min(g,q-c.L/2-r.l)}
     for(const o of this.onroad){const q=(o.s-a)*d;if(q>0&&q<max&&o.m!='hail'&&o.m!='walk'&&o.m!='exit'&&(o.m!='mob')&&Math.abs(o.x*c.dir-l)<W+.45)g=Math.min(g,q-c.L/2-.5)}return g}
   step(dt,p){ // p: player {s,x,v,psi,L,W}
     this.t+=dt;this.pl=p;const ps=p.s;this.onroad=this.peds.filter(q=>Math.abs(q.x)<KERB-.2&&q.m!='aboard');
+    this.go=[];this.come=[];for(const c of this.cars){(c.dir>0?this.go:this.come).push(c);}
     for(const c of this.cars){if(c.pk||c.pkv||c.rk||c.rkv){c.pkv=(c.pkv||0)+(-(c.pk||0)*150-(c.pkv||0)*7)*dt;c.pk=(c.pk||0)+c.pkv*dt;c.rkv=(c.rkv||0)+(-(c.rk||0)*110-(c.rkv||0)*5)*dt;c.rk=(c.rk||0)+c.rkv*dt;if(Math.abs(c.pk)+Math.abs(c.pkv)+Math.abs(c.rk)+Math.abs(c.rkv)<.004)c.pk=c.pkv=c.rk=c.rkv=0}
       if(c.dead){c.tilt=c.tilt0||0;continue}
       const d=c.dir*(c.wrong?-1:1);c.shove*=Math.exp(-3*dt);if(c.yk){c.yk=clamp(c.yk,-1.2,1.2)*Math.exp(-(c.v>1?1.6:.35)*dt);if(Math.abs(c.yk)<.004)c.yk=0}
@@ -44,19 +46,21 @@ export class Sim{
       c.think-=dt;if(c.think<=0){c.think=.35+R()*.5;let best=-1e9;const lo=INN+c.W/2+.1,small=c.W<1.4,hi=KERB-c.W/2-.15+(small&&(c.wait||0)>(c.wrong?1.5:6)?2.4:0),z=c.k=='bike'?1:1.35;const cand=c.wrong?[hi,hi-1,hi-2.2]:[c.l,c.l-z,c.l+z,c.l-2*z,c.l+2*z];for(const q0 of cand){const q=clamp(q0,lo,hi),g=this.gap(c,q,ps);let sc=Math.min(g,24)-Math.abs(q-c.l)*1.4-Math.abs(q-prf(c.k))*.35;if(sc>best){best=sc;c.tl=q}}
         // buses and lagunas stop wherever somebody raises a hand
         if((c.k=='bus'||c.k=='leguna')&&d>0&&!c.stop){const g=this.groups.find(g=>g.thief!==0&&g.taken<g.n&&Math.abs(g.s-ps)>28&&g.s-c.s>-1&&g.s-c.s<9);if(g&&R()<.5){c.stop=3+R()*4;c.g=g}}
-        if(c.k=='cng'&&R()<.004)c.stop=2+R()*4;
-        c.g_=this.gap(c,c.l,ps);if(c.v<.4&&c.g_<3&&R()<.05)this.ev.honk(c)}
-      let g=this.gap(c,c.l,ps),vt=Math.min(c.v0,Math.sqrt(Math.max(0,g-.9)*4.2));for(const b of bumps){const q=(b-c.s)*d+c.L/2;if(q>-.6&&q<16)vt=Math.min(vt,Math.sqrt(HUMPV(c.k)+Math.max(0,q-c.L+.4)*3.4))}
+        if(c.k=='cng'&&R()<.24*dt)c.stop=2+R()*4;
+        c.g_=this.gap(c,c.l,ps);if(c.v<.4&&c.g_<3&&R()<3*dt)this.ev.honk(c)}
+      let g;if((c.gt=(c.gt||0)-dt)<=0){c.gt=(Math.abs(c.s-ps)>45?.1:.034)*(.7+R()*.6);g=this.gap(c,c.l,ps)}else g=c.gc-c.v*dt;c.gc=g;let vt=Math.min(c.v0,Math.sqrt(Math.max(0,g-.9)*4.2));for(const b of bumps){const q=(b-c.s)*d+c.L/2;if(q>-.6&&q<16)vt=Math.min(vt,Math.sqrt(HUMPV(c.k)+Math.max(0,q-c.L+.4)*3.4))}
       if(c.stop>0){c.stop-=dt;vt=0;if(c.g&&c.v<.5){const q=this.peds.find(q=>q.g===c.g&&q.m=='hail');if(q&&Math.abs(q.s-c.s)<9){q.m='steal';q.car=c;c.g.taken++}if(!q)c.g=null}if(c.stop<=0)c.stop=0}
       c.brk=vt<c.v-.25||c.v<.2?1:0;c.v+=clamp(vt-c.v,-6.5*dt,1.9*dt);c.wait=c.v<.35&&!c.stop?(c.wait||0)+dt:Math.max(0,(c.wait||0)-dt*2.5);c.s+=d*c.v*dt;
       let lv=clamp((c.tl-c.l)*1.6,-1.7,1.7)*Math.min(1,Math.max(c.v/1.6,(c.wait||0)>1?.3:0));
-      if(lv)for(const o of this.cars)if(o!==c&&o.dir==c.dir&&Math.abs(o.s-c.s)<(o.L+c.L)/2+.2){const q=o.l-c.l,m=(o.W+c.W)/2+((c.wait||0)>9?-c.W*.4:(c.wait||0)>3?-.12:.18);if(Math.abs(q)<m&&q*lv>0){lv=0;break}}
+      if(Math.abs(lv)<.03)lv=0;if(lv)for(const o of c.dir>0?this.go:this.come)if(o!==c&&Math.abs(o.s-c.s)<(o.L+c.L)/2+.2){const q=o.l-c.l,m=(o.W+c.W)/2+((c.wait||0)>9?-c.W*.4:(c.wait||0)>3?-.12:.18);if(Math.abs(q)<m&&q*lv>0){lv=0;break}}
       const px=p.x*c.dir,pr=reach(p,RE);if(Math.abs(p.s-c.s)<pr.l+c.L/2+.1&&Math.abs(px-c.l)<pr.w+c.W/2+.12&&(px-c.l)*lv>0)lv=0;
       c.l=clamp(c.l+(lv+c.shove)*dt,INN+c.W/2,KERB+1.9);if(TRACK&&c.k=='cow')c.l=lerp(c.l,pinch(c.s)<KERB||pinch(c.s+d*8)<KERB?1.95:4.5,Math.min(1,dt*.6));if(TRACK){const k=pinch(c.s+d*3.5);if(k<KERB){const m=Math.max(INN+c.W/2,k-c.W/2-.04);if(c.l>m)c.l=Math.max(m,c.l-2.4*dt);if(pinch(c.s)<KERB)c.l=Math.min(c.l,m);c.v=Math.min(c.v,3.4)}}c.psi=lerp(c.psi,Math.atan2(lv,Math.max(c.v,2)),Math.min(1,dt*5));c.ph+=c.v*dt}
     // a knocked or squeezed car does not end up inside its neighbour either
     const nb=this.cars.filter(c=>Math.abs(c.s-ps)<65);for(let i=0;i<nb.length;i++)for(let j=i+1;j<nb.length;j++){const a=nb[i],b=nb[j];if(Math.abs(a.s-b.s)>(a.L+b.L)/2+.6||a.dead&&b.dead)continue;const k=overlap(body(a,A_),body(b,B_),.08);if(!k||k.m<((a.wait||0)>9||(b.wait||0)>9?.3:.04))continue;const m=Math.min(k.m,2.4*dt),wa=a.dead?0:b.dead?1:SPEC[b.k][0]*b.W/(SPEC[a.k][0]*a.W+b.L*b.W);a.s-=k.n[0]*m*wa;b.s+=k.n[0]*m*(1-wa);a.l=clamp(a.l-k.n[1]*m*wa*a.dir,INN+a.W/2,KERB+1.4);b.l=clamp(b.l+k.n[1]*m*(1-wa)*b.dir,INN+b.W/2,KERB+1.4);
       if(Math.abs(k.n[0])>.7){const bk=(a.s<b.s)==(a.dir*(a.wrong?-1:1)>0)?a:b,fr=bk===a?b:a;if(!bk.dead)bk.v=Math.min(bk.v,fr.dir==bk.dir?Math.max(0,fr.v):0)}}
-    for(const q of this.onroad){if(q.m!='hail'&&q.m!='walk')continue;q.sh=0;for(const c of this.cars){if(c.dead||c.v<.2&&(c.wait||0)<.5)continue;const d=c.dir*(c.wrong?-1:1),e=(q.s-c.s)*d;if(e<-c.L/2||e>c.L/2+3.2)continue;const x=c.l*c.dir,m=c.W/2+.35-Math.abs(q.x-x);if(m>0){q.sh=q.x>=x?1:-1;if(Math.abs(q.x)>KERB-1.6)q.sh=Math.sign(q.x);break}}if(q.sh){q.x+=q.sh*2.2*dt;q.am=.8}}
+    // who has to step aside: only the cars in the same ten metres and the next ones are asked
+    const cell=new Map;for(const c of this.cars){if(c.dead||c.v<.2&&(c.wait||0)<.5)continue;const k=Math.floor(c.s/10);for(let i=k-1;i<=k+1;i++){const l=cell.get(i);l?l.push(c):cell.set(i,[c])}}
+    for(const q of this.onroad){if(q.m!='hail'&&q.m!='walk')continue;q.sh=0;for(const c of cell.get(Math.floor(q.s/10))||NONE){if(c.v<.2&&(c.wait||0)<.5)continue;const d=c.dir*(c.wrong?-1:1),e=(q.s-c.s)*d;if(e<-c.L/2||e>c.L/2+3.2)continue;const x=c.l*c.dir,m=c.W/2+.35-Math.abs(q.x-x);if(m>0){q.sh=q.x>=x?1:-1;if(Math.abs(q.x)>KERB-1.6)q.sh=Math.sign(q.x);break}}if(q.sh){q.x+=q.sh*2.2*dt;q.am=.8}}
     for(const c of this.scenes)if(!c.gone&&Math.abs(c.s-ps)<45&&(c.t=(c.t||0)+dt)>38){c.gone=1;for(const q of this.peds)if(q.sc===c){q.fixed=0;q.m='walk';q.v=R()<.5?1.3:-1.3;q.x=KERB+.8+R()*2}for(const k of this.cars)if(k.dead&&Math.abs(k.s-c.s)<12){k.dead=0;k.yaw0=0;k.tilt0=0;k.v0=2.5}}
     this.people(dt,p);
     // keep the crowd around the player

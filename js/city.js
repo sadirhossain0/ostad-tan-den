@@ -10,7 +10,7 @@ import {plant} from './green.js';import {para,trunks} from './para.js';import {d
 import {earth,tufts,G as GT} from './ground.js';
 import {dirt} from './dirt.js';
 import {furnish,poles,POLE} from './furn.js';
-import {post,plantTrees,makeStalls,makeLamps,makeBeds,solids,clearProps,stalls} from './props.js';
+import {reach,post,plantTrees,makeStalls,makeLamps,makeBeds,solids,clearProps,stalls} from './props.js';
 import {buildPlaces,cleared,overbridge,places} from './landmarks.js';
 export {plantTrees};
 const CH=260;
@@ -319,8 +319,11 @@ gl_FragColor.a=1.-.98*uMir*clamp(wet,0.,1.);`)};
   const road=new THREE.Mesh(rg,rm);road.receiveShadow=true;road.frustumCulled=false;scene.add(road);
 }
 // coconut and betel palms
-export function plantPalms(scene,list){const r=rng(9),V=[],C=[],N=[],tri=(a,b,c,col)=>{V.push(...a,...b,...c);for(let i=0;i<3;i++){C.push(...col);N.push(0,1,0)}};
+function palm(nj){const r=rng(9),V=[],C=[],N=[],tri=(a,b,c,col)=>{V.push(...a,...b,...c);for(let i=0;i<3;i++){C.push(...col);N.push(0,1,0)}};
   const lean=y=>[.02*y*y*.35,y,0],R=(y,a,q)=>{const c=lean(y);return[c[0]+Math.cos(a)*q,c[1],Math.sin(a)*q]};for(let k=0;k<7;k++)for(let i=0;i<6;i++){const a=i*1.047,b=a+1.047,y=k*1.2,z=y+1.2,p=.2-k*.012,g=k%2?.30:.25,col=[g,g*.86,g*.68];tri(R(y,a,p),R(z,a,p),R(y,b,p),col);tri(R(y,b,p),R(z,a,p),R(z,b,p),col)}
-  const o=lean(8.4);for(let i=0;i<17;i++){const a=i*2.4,up=i<6?.75:i<12?.25:-.35,len=2.9+r()*.8;let p=o,pw=0;for(let j=1;j<=7;j++){const t=j/7,q=[o[0]+Math.cos(a)*len*t,o[1]+up*2*t-t*t*(1.7+(i%3)*.4),o[2]+Math.sin(a)*len*t],w=.62*Math.sin(Math.min(1,t*1.15)*2.75)+.03,g=.17+r()*.09,col=[g*.62,g,g*.28];for(const s of[1,-1]){const e=(u,x)=>[u[0]-Math.sin(a)*x*s,u[1]-x*.45,u[2]+Math.cos(a)*x*s];tri(p,q,e(q,w),col);tri(p,e([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],w*1.05),e(p,pw),col)}p=q;pw=w*.55}}
-  const g=new THREE.BufferGeometry();for(const[n,d]of[['position',V],['normal',N],['color',C]])g.setAttribute(n,new THREE.Float32BufferAttribute(d,3));const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),list.length),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
-  list.forEach(([s,x,k],i)=>{const o=at(s,x);M.compose(new THREE.Vector3(o.x,-.6,o.z),Q.setFromAxisAngle(Y,r()*6.3),new THREE.Vector3(k,k,k));m.setMatrixAt(i,M)});m.castShadow=true;m.frustumCulled=false;scene.add(m)}
+  const o=lean(8.4);for(let i=0;i<17;i++){const a=i*2.4,up=i<6?.75:i<12?.25:-.35,len=2.9+r()*.8;let p=o,pw=0;for(let j=1;j<=nj;j++){const t=j/nj,q=[o[0]+Math.cos(a)*len*t,o[1]+up*2*t-t*t*(1.7+(i%3)*.4),o[2]+Math.sin(a)*len*t],w=.62*Math.sin(Math.min(1,t*1.15)*2.75)+.03,g=.17+r()*.09,col=[g*.62,g,g*.28];for(const s of[1,-1]){const e=(u,x)=>[u[0]-Math.sin(a)*x*s,u[1]-x*.45,u[2]+Math.cos(a)*x*s];tri(p,q,e(q,w),col);tri(p,e([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],w*1.05),e(p,pw),col)}p=q;pw=w*.55}}
+  const g=new THREE.BufferGeometry();for(const[n,d]of[['position',V],['normal',N],['color',C]])g.setAttribute(n,new THREE.Float32BufferAttribute(d,3));return g}
+export function plantPalms(scene,list){const r=rng(9),near=palm(7),far=palm(3),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),by={},M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+  // in patches, so that those behind the camera and those out of the sun's square cost nothing
+  for(const l of list)(by[Math.floor(l[0]/140)+(l[1]>0?'a':'b')+(Math.abs(l[1])>45?'f':'n')]||=[]).push(l);
+  for(const q in by){const l=by[q],m=new THREE.InstancedMesh(near,mat,l.length);l.forEach(([s,x,k],i)=>{const o=at(s,x);M.compose(new THREE.Vector3(o.x,-.6,o.z),Q.setFromAxisAngle(Y,r()*6.3),new THREE.Vector3(k,k,k));m.setMatrixAt(i,M)});m.castShadow=q.endsWith('n');m.computeBoundingSphere();scene.add(m);reach.push([m,(parseInt(q)+.5)*140,1e4,near,far,q.endsWith('f')?60:130])}}

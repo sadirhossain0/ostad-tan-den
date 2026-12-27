@@ -35,7 +35,7 @@ export function decorate(scene,lane){
   const pole=new THREE.CylinderGeometry(.04,.045,1,6).translate(0,.5,0),bam=lam(null,{color:0xb99a55});inst(pole,bam,digs.flatMap(s=>[-5,-2.4,.2,2.8,5.4].map(k=>[s+k,KERB-.1,0,0,[1,1.25,1]])));inst(new THREE.CylinderGeometry(.035,.035,10.6,6).rotateX(Math.PI/2),bam,digs.flatMap(s=>[[s+.2,KERB-.1,1.05,0],[s+.2,KERB-.1,.62,0]]));
   inst(plate,lam(P.board('উন্নয়ন কাজ চলছে, দুঃখিত (২০১৭)',768,256,'#e8b71c','#1a1a1a',96)),digs.map(s=>[s-5.4,KERB+.7,.5,Math.PI,[2.3,.75,1]]));
   // bamboo gates carrying nothing in particular; sleeping dogs
-  const dogG=dog(),dl=[];for(let s=45;s<L;s+=38+r()*50){const sd=r()<.6?1:-1;if(!lane(s,sd,3))dl.push([s,sd*(KERB+(CITY?.6:.4)+r()*.8),CITY?.2:0,r()*6.3])}const dm=lam(null,{vertexColors:true});const dogs=inst(dogG,dm,dl);dl.forEach((_,i)=>dogs.setColorAt(i,new THREE.Color().setRGB(...[[1,1,1],[.42,.36,.36],[1.15,1.30,1.5],[.85,.72,.62]][i%4])));
+  const dogG=dog(),dl=[];for(let s=45;s<L;s+=38+r()*50){const sd=r()<.6?1:-1;if(!lane(s,sd,3))dl.push([s,sd*(KERB+(CITY?.6:.4)+r()*.8),CITY?.2:0,r()*6.3])}[[1,1,1],[.42,.36,.36],[1.15,1.30,1.5],[.85,.72,.62]].forEach((c,k)=>{const m=lam(null,{vertexColors:true});m.color.setRGB(...c);fixed(scene,dogG,m,dl.filter((_,i)=>i%4==k).map(([s,x,y,a])=>[s,x,y+lift(s,x),a]),null,95)});
 }
 
 // three piers in five carry a mural by the art college; every pier has the yellow and black crash band
