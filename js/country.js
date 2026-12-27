@@ -4,6 +4,7 @@ import {rng,lerp,canvasTex} from './util.js';
 import {street,at,toRoad,KERB,FRONT,ground as groundAt} from './street.js';
 import {Bag,T,roadMesh,plantTrees,plantPalms} from './city.js';
 import * as P from './paint.js';
+import {water} from './trail.js';
 import {decorate} from './deshi.js';
 import {dirt} from './dirt.js';
 import {furnish,poles} from './furn.js';
@@ -25,8 +26,8 @@ export function buildCountry(scene){
   // grassy shoulder
   for(let s=-160;s<L+200;s+=8)for(const sd of[1,-1]){const a=at(s,sd*5.6),b=at(s,sd*8.3),c=at(s+8,sd*8.3),d=at(s+8,sd*5.6);bag.q('mud',s,[a.x,.0,a.z],[b.x,-.02,b.z],[c.x,-.02,c.z],[d.x,.0,d.z],[0,1,0],[0,s/5,.6,s/5+1.6],1,1,[1.25,1.3,.9])}
   mats.mud=lam(T('brown_mud_leaves_01_d',1));mats.earth=lam(T('concrete_layers_d',1));
-  const water=new THREE.MeshStandardMaterial({color:0x3d4a35,roughness:.08,metalness:.15}),wet=[];
-  for(const p of street.ponds){const q=[];for(let i=0;i<p.p.length;i+=2)q.push(new THREE.Vector2(p.p[i],p.p[i+1]));const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(q.map(v=>new THREE.Vector2(v.x,-v.y)))).rotateX(-Math.PI/2),water);m.position.y=-1.02;m.receiveShadow=true;scene.add(m);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const v of q){x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.y);z1=Math.max(z1,v.y)}wet.push([x0,x1,z0,z1])}
+  const pool=water({calm:1}),wet=[];
+  for(const p of street.ponds){const q=[];for(let i=0;i<p.p.length;i+=2)q.push(new THREE.Vector2(p.p[i],p.p[i+1]));const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(q.map(v=>new THREE.Vector2(v.x,-v.y)))).rotateX(-Math.PI/2),pool);{const a=m.geometry.attributes.position,w=new Float32Array(a.count*3);for(let j=0;j<a.count;j++){w[j*3]=a.getX(j);w[j*3+1]=a.getZ(j);w[j*3+2]=.86}m.geometry.setAttribute('aW',new THREE.BufferAttribute(w,3))}m.position.y=-1.02;m.receiveShadow=true;scene.add(m);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const v of q){x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.y);z1=Math.max(z1,v.y)}wet.push([x0,x1,z0,z1])}
   const pond=(x,z)=>wet.some(w=>x>w[0]-1&&x<w[1]+1&&z>w[2]-1&&z<w[3]+1),trees=[],lane=(s,sd,w=5)=>street.junctions.some(j=>j[1]==sd&&Math.abs(j[0]-s)<w);
   // houses on their real footprints: tin walls and tin roofs, some brick
   const rs=rng(4242),pickC=v=>[[.05,.17,.13],[.06,.12,.26],[.25,.05,.04],[.20,.12,.05]][Math.abs(Math.round(v*3))%4];const yards=[[],[]];function house(b){const n=b.p.length/2,o={...at(b.s,0)};let cx=0,cz=0,e=0,bl=0;for(let i=0;i<n;i++){cx+=b.p[i*2]/n;cz+=b.p[i*2+1]/n}for(let i=0;i<n;i++){const j=(i+1)%n,dx=b.p[j*2]-b.p[i*2],dz=b.p[j*2+1]-b.p[i*2+1],l=Math.hypot(dx,dz);if(l>bl){bl=l;o.dx=dx/l;o.dz=dz/l}}
