@@ -1,7 +1,7 @@
 // The crowd: nine real human figures (body, face, clothes), instanced, walking on real hips and knees, each with their own colours and things to carry.
 import * as THREE from 'three';
 import {mtx,unpack} from './util.js';
-import {build,coarse,box,ball,cyl,bar,tube,setFine,FINE,SKIN,SOFT,GLASS,CHROME} from './parts.js';
+import {ENV,build,coarse,box,ball,cyl,bar,tube,setFine,FINE,SKIN,SOFT,GLASS,CHROME} from './parts.js';
 // 0 shirt and jeans, 1 lungi and gamcha, 2 salwar kameez, 3 sari, 4 panjabi and tupi, 5 police, 6 borka, 7 big uncle, 8 hijab
 const NAMES=['shirt','lungi','kameez','sari','panjabi','police','borka','uncle','hijab'];export const PEOPLE=NAMES.length;
 const url=f=>new URL('../people/'+f,import.meta.url).href,get=async(f,as)=>{for(let i=0;;i++)try{const r=await fetch(url(f));if(!r.ok)throw Error(f+' '+r.status);return await r[as]()}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,600))}};
@@ -58,12 +58,12 @@ if(gS)P_.y+=.9-uHip.x;else{P_.y-=uHip.x*.5*gA*gA*(1.-abs(cos(iA.x)));float u=smo
 export function makePeople(scene,max=170){
   const T={value:0},was=FINE,tex=IMG.map(im=>{const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=was?8:2;t.needsUpdate=true;return t});
   const mk=(k,dep)=>{const J=IDX[NAMES[k]].joints,mat=dep?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:tex[k],roughness:.85,side:THREE.DoubleSide});if(dep){mat.map=tex[k];mat.alphaTest=.3}
-    const v=j=>({value:new THREE.Vector2(J[j][1],J[j][2])}),U={uT:T,uSt:{value:[1,.62,.85,.6,.8,1,.62,1,.8][k]},uHip:v('hip'),uKn:v('knee'),uSh:v('sho'),uEl:v('elb'),uNe:v('neck'),uEy:v('eye'),uK:{value:k}};
+    const v=j=>({value:new THREE.Vector2(J[j][1],J[j][2])}),U={uT:T,uSt:{value:[1,.62,.85,.6,.8,1,.62,1,.8][k]},uHip:v('hip'),uKn:v('knee'),uSh:v('sho'),uEl:v('elb'),uNe:v('neck'),uEy:v('eye'),uK:{value:k},uWt:ENV.wet};
     mat.customProgramCacheKey=()=>'folk'+dep;mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+PRE+'varying vec3 vCl,vTp,vBt;');
       if(!dep)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nlimbs();if(aB.x<8.5||aB.x>9.5)objectNormal=normalize(skin(objectNormal,0.)+vec3(0.,1e-5,0.));else if(gS)objectNormal=normalize(mix(objectNormal,vec3(objectNormal.x,max(objectNormal.z,0.)+.2,-objectNormal.y*.3),step(position.y,uHip.x)));');
       s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+BEND+'vCl=aC;vTp=iTop;vBt=iBot;');
       if(!dep)s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vO,vCl,vTp,vBt;varying vec2 vI;uniform float uK;uniform vec2 uEy;float gT;float h3(vec3 p){return fract(sin(dot(p,vec3(17.1,61.7,9.3)))*4375.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}
+varying vec3 vO,vCl,vTp,vBt;varying vec2 vI;uniform float uK,uWt;uniform vec2 uEy;float gT;float h3(vec3 p){return fract(sin(dot(p,vec3(17.1,61.7,9.3)))*4375.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}
 float ln(float v,float w){float f=fract(v),e=fwidth(v);return mix(smoothstep(w-e,w+e,f)*(1.-smoothstep(1.-e,1.,f)),1.-w,min(1.,e*1.6));}`)
         .replace('#include <map_fragment>',`vec4 tx=texture2D(map,vMapUv);gT=floor(vI.y+.5);float sd=vI.x;vec3 cc=tx.rgb*vCl;
 if(gT>3.5&&gT<4.5){if(uK!=4.&&uK!=5.&&uK!=7.&&uK!=1.&&tx.a<.42||tx.a<(uK==2.?.16:.36)||uK==4.&&vO.y>uEy.x+.035)discard;if(uK<1.5||uK>6.5&&uK<7.5){vec2 mq=vec2(vO.x,vO.y-uEy.x+.058);if(vO.z>uEy.y-.03&&abs(mq.x)<.055&&abs(mq.y)<.020){float hh=.0085*(1.-pow(abs(mq.x)/.036,2.))+.0025*n3(vec3(mq.x*900.,mq.y*160.,sd));if(abs(mq.y+mq.x*mq.x*5.)>hh)discard;}}float g=fract(sd*7.31);vec3 hc=uK==4.?mix(vec3(.30,.29,.28),vec3(.06),step(.6,g)):uK==1.||uK==7.?mix(vec3(.030,.024,.022),vec3(.33,.32,.31),smoothstep(.55,.95,g)):vec3(.026,.019,.017);cc=hc*(.35+1.5*tx.g*tx.g)*vCl.r;}
@@ -75,7 +75,9 @@ else if(gT>.5&&gT<2.5||gT>5.5&&gT<6.5){float a=atan(vO.x,vO.z)*.19,y=vO.y,q=frac
  else if(!top&&uK==1.){b*=mix(.42,1.,ln(a*11.,.3))*mix(.45,1.,ln(y*11.,.3));b=mix(b,w,(1.-ln(a*22.+.3,.09))*.5+(1.-ln(y*22.+.3,.09))*.5);}
  else if(!top&&uK==3.){vec2 g=vec2(a,y)*15.;vec2 f=fract(g)-.5;b=mix(b,vec3(.80,.60,.16),(1.-smoothstep(.12,.2,length(f)))*step(.4,q)*.8*(1.-min(1.,fwidth(g.x))));b=mix(b,mix(vec3(.75,.52,.12),vec3(.5,.03,.05),step(.5,q)),step(y,.13)*ln(y*50.,.3));}
  float f=n3(vec3(vO.x*8.,y*4.,vO.z*8.))*.6+n3(vO*21.)*.4;cc=b*tx.rgb*vCl*(.74+.46*f);if(!top&&uK==1.||uK==0.||uK==7.)cc=mix(cc,vec3(.20,.16,.12),smoothstep(.55,.9,n3(vO*5.+sd*40.))*.28*fract(sd*5.7));}
-diffuseColor.rgb*=cc;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gT>2.5&&gT<3.5?.68:gT>3.5&&gT<4.5?.5:gT<.5&&vMapUv.x>.5&&vMapUv.x<.61&&vMapUv.y>.88?.12:gT>4.5&&gT<5.5?.4:.9;')};return mat};
+// soaked cloth is darker, first on the shoulders and the hem
+if(gT>.5&&gT<2.5&&uWt>0.)cc*=mix(1.,.56+.16*n3(vO*9.+sd*20.),uWt*mix(.55,1.,max(smoothstep(uEy.x-.50,uEy.x-.26,vO.y),1.-smoothstep(.10,.55,vO.y))));
+diffuseColor.rgb*=cc;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gT>.5&&gT<2.5?mix(.9,.52,uWt):gT>2.5&&gT<3.5?.68:gT>3.5&&gT<4.5?.5:gT<.5&&vMapUv.x>.5&&vMapUv.x<.61&&vMapUv.y>.88?.12:gT>4.5&&gT<5.5?.4:.9;')};return mat};
   const tris=was?[8,30,62]:[5,16,34],kinds=NAMES.map((_,k)=>{const mat=mk(k,0),dm=mk(k,1);return[0,1,2,3].map(lv=>{const g=lv>2?coarse(figure(k,2),.075):figure(k,lv),n=[was?26:12,was?60:40,max,max][lv],m=new THREE.InstancedMesh(g,mat,n);m.customDepthMaterial=dm;m.count=0;m.castShadow=lv<3;m.receiveShadow=true;m.frustumCulled=false;for(const[a,z]of[['iA',4],['iTop',3],['iBot',3],['iX',4],['iL',1]]){const b=new THREE.InstancedBufferAttribute(new Float32Array(n*z),z);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(a,b)}scene.add(m);return m})}),all=kinds.flat();
   const back=[];let nb=0;
   // whoever stands behind the camera waits for the end of the list, so that only a mirror draws them
