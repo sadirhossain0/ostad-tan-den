@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import {mtx,rng,clamp,lerp,smooth,noise,canvasTex} from './util.js';
 import {street,at,toRoad,KERB,setLift,TRACK,area} from './street.js';
 import {Bag,T,worn,roadMesh} from './city.js';
-import {build,box,cyl,ball,bar,shell,SOFT,CHROME,FINE,GLASS} from './parts.js';
+import {build,box,cyl,ball,bar,shell,SOFT,CHROME,FINE,GLASS,ENV} from './parts.js';
 import {dirt} from './dirt.js';
 import {clearProps,solids,plantTrees,fixed,wind,makeStalls,post,stalls} from './props.js';
 import {buildPlaces,places} from './landmarks.js';
 import {decorate} from './deshi.js';
-import {river,cliffs,crossing,stageGates,still,rocks} from './trail.js';
+import {river,cliffs,crossing,stageGates,still,rocks,hang,clods} from './trail.js';
 import {leafAtlas,species} from './flora.js';import {para} from './para.js';import {maal} from './deyal.js';
-import {G as GT,GREEN} from './ground.js';
+import {G as GT,GREEN,CUT,BUMP,narrow,ridges} from './ground.js';
 import {HILL} from './hill.js';
 import {cane,thatch,dokan,stiltHouse} from './dokan.js';
 import * as P from './paint.js';
@@ -49,22 +49,21 @@ export function buildHills(scene){
   if(area.lake){const[c,d,q]=area.lake,sd=lean(c,1)<lean(c,-1)?1:-1,o=at(c,sd*d,{});LAKE={s:c,sd,x:o.x,z:o.z,r:q,y:HILL.h(o.x,o.z)-1.6}}
   const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),cane:lam(cane())};
   // ---- ground
-  const nt={value:P.noiseTex()},ground=far=>{const m=new THREE.MeshLambertMaterial();m.customProgramCacheKey=()=>'hill'+far;m.onBeforeCompile=s=>{s.uniforms.uN=nt;s.uniforms.uG={value:GT.value};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aD;varying float vD;varying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;vD=aD;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;varying float vD;varying vec3 vW,vN_;\nvec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}').replace('#include <color_fragment>',`
-vec3 n1=texture2D(uN,vW.xz*.11).rgb,n2=texture2D(uN,vW.xz*.013).rgb,n3=texture2D(uN,vW.xz*.0021).rgb;float sl=1.-normalize(vN_).y;
-${far?`vec3 can=mix(vec3(.026,.046,.017),vec3(.088,.110,.040),n2.r*.55+n2.g*.55);vec3 nk=texture2D(uN,vW.xz*.047).rgb;can*=.45+1.1*smoothstep(.32,.68,nk.g*.6+n1.b*.4);can=mix(can,vec3(.150,.122,.058),smoothstep(.56,.72,n3.b)*.6);can=mix(can,vec3(.20,.125,.068),smoothstep(.62,.70,nk.r*.5+n2.b*.5)*.5);diffuseColor.rgb=can*(.55+.9*n1.g);`
-:`vec3 tw=pow(abs(normalize(vN_)),vec3(3.));tw/=tw.x+tw.y+tw.z;vec2 hw=normalize(tw.xz+1e-4);hw*=hw;vec3 w1=tri(uN,vW*.13,tw),w2=texture2D(uN,vec2(vW.z*.31,vW.y*.035)).rgb*hw.x+texture2D(uN,vec2(vW.x*.31,vW.y*.035)).rgb*hw.y,w3=tri(uN,vW*.61,tw);
-// winter hillside: straw coloured sungrass, darker weeds in the hollows, trodden earth, all broken up at every size
+  const nt={value:P.noiseTex()},ground=far=>{const m=new THREE.MeshLambertMaterial();m.customProgramCacheKey=()=>'hill'+far+FINE;m.onBeforeCompile=s=>{s.uniforms.uN=nt;s.uniforms.uG={value:GT.value};s.uniforms.uWet_=ENV.wet;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aD;attribute vec4 aC;varying vec4 vC;varying float vD;varying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;vD=aD;vC=aC;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;uniform float uWet_;varying vec4 vC;varying float vD;varying vec3 vW,vN_;\n'+(far?'':CUT())+'').replace('#include <color_fragment>',`
+vec3 n1=texture2D(uN,vW.xz*.11).rgb,n2=texture2D(uN,vW.xz*.013).rgb;float sl=1.-normalize(vN_).y;
+${far?`vec3 n3=texture2D(uN,vW.xz*.0021).rgb;vec3 can=mix(vec3(.026,.046,.017),vec3(.088,.110,.040),n2.r*.55+n2.g*.55);vec3 nk=texture2D(uN,vW.xz*.047).rgb;can*=.45+1.1*smoothstep(.32,.68,nk.g*.6+n1.b*.4);can=mix(can,vec3(.150,.122,.058),smoothstep(.56,.72,n3.b)*.6);can=mix(can,vec3(.20,.125,.068),smoothstep(.62,.70,nk.r*.5+n2.b*.5)*.5);diffuseColor.rgb=can*(.55+.9*n1.g);`
+:`// winter hillside: straw coloured sungrass, darker weeds in the hollows, trodden earth, all broken up at every size
 vec3 n4=texture2D(uN,vW.xz*.47).rgb,n5=texture2D(uN,vW.xz*.041+.37).rgb;vec3 gr=mix(vec3(.052,.068,.021),vec3(.112,.112,.042),n1.g*.55+n4.b*.45);gr=mix(gr,mix(vec3(.150,.118,.055),vec3(.235,.188,.100),n4.r),smoothstep(.40,.60,n5.b*.45+n1.b*.35+n4.g*.2)*.74);gr=mix(gr,vec3(.030,.044,.016),smoothstep(.49,.60,n4.g*.35+n1.r*.35+n5.r*.3)*.80);gr=mix(gr,mix(vec3(.125,.078,.042),vec3(.215,.140,.080),n4.b),smoothstep(.55,.62,n4.r*.35+n1.b*.25+n5.g*.4)*.70);gr*=.70+.60*smoothstep(.30,.70,texture2D(uN,vW.zx*vec2(1.9,1.1)).g);
-vec3 so=mix(vec3(.190,.092,.046),vec3(.345,.185,.098),w1.r*.5+w1.g*.6);so=mix(so,vec3(.40,.275,.165),smoothstep(.55,.75,w1.b)*.5);so*=.62+.70*w2.g;
-// beds in the cut earth: paler and darker bands that wander, stones, and stains washed down from the turf
-{float st=smoothstep(.22,.5,sl),by=vW.y*1.55+(w1.g-.5)*1.7+(n2.r-.5)*3.,bk=fract(by),bi=floor(by),hb=fract(sin(bi*91.7)*43758.5);vec3 bd=mix(vec3(.80,.72,.66),vec3(1.26,1.16,.98),hb);so=mix(so,so*bd,st*.75);so*=1.-.45*st*(1.-smoothstep(.0,.13,bk+(w3.g-.5)*.12));so=mix(so,vec3(.42,.36,.30)*(.6+.8*w3.r),st*smoothstep(.70,.74,w3.b*.6+w1.r*.4)*.8);so*=1.-.38*st*smoothstep(.55,.72,w2.r);}
-vec3 dt=texture2D(uG,vW.xz*.45).rgb,dv=tri(uG,vW*.38,tw),dq=tri(uG,vW*1.35,tw);float cl_=1.-smoothstep(45.,170.,vViewPosition.z);gr*=mix(1.,.16+1.68*dt.r,cl_);so*=mix(1.,(.34+1.32*(sl>.3?dv.g:dt.g))*(.66+.68*dq.g),cl_);
+// where the hill is cut or worn, the clay shows: from the side on steep ground, from above on flat
+vec3 dt=texture2D(uG,vW.xz*.45).rgb;float cl_=1.-smoothstep(45.,170.,vViewPosition.z);gr*=mix(1.,.16+1.68*dt.r,cl_);
+vec4 C=vC;if(C.w<0.)C=vec4(abs(vN_.x)>abs(vN_.z)?vW.z:vW.x,vC.y,4.,9.);vec3 so=cutEarth(C,vViewPosition.z,cH);so=mix(mix(vec3(.215,.112,.052),vec3(.375,.215,.110),n4.g*.6+n1.g*.4)*(.35+1.3*dt.g)*(1.-.4*uWet_),so,smoothstep(.10,.32,sl));
 float k=smoothstep(.17,.36,sl+(n1.g-.5)*.22+(n2.b-.5)*.16);k=max(k,(1.-smoothstep(6.5,7.7,vD+(n1.g-.5)*3.4+(n4.r-.5)*2.2))*.88);k=max(k,smoothstep(.64,.74,n2.b)*.5);k*=1.-.85*smoothstep(24.,60.,vD);
-diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,k)*(.72+.55*n1.r);`}`)};return m},gm=ground(''),fm=ground('far');
-  const mesh=(pos,aD,idx,m,cast)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aD',new THREE.Float32BufferAttribute(aD,1));lit(face(idx,g),pos);const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!cast;scene.add(o);return o};
-  const X=[EDGE-.2,7.2,8,8.9,10.2,12,14.3,17];
-  for(let a=-240;a<L+320;a+=99)for(const sd of A){const pos=[],aD=[],idx=[];let row=0;for(let s=a;s<=a+99.01;s+=3,row++){for(const x of X){at(s,sd*x,O);const X0=O.x,Z0=O.z,e=rise(s,sd*x,X0,Z0);pos.push(X0,e+HILL.h(X0,Z0)-(x<7?.05:0),Z0);aD.push(x)}if(row)for(let i=0;i<X.length-1;i++){const b=(row-1)*X.length+i,c=b+X.length;idx.push(b,c,b+1,b+1,c,c+1)}}mesh(pos,aD,idx,gm,1)}
+diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,k)*(.72+.55*n1.r);cH*=k;`}`);if(!far)s.fragmentShader=s.fragmentShader.replace('vec3 n1=texture2D(uN,vW.xz*.11)','float cH=0.;vec3 n1=texture2D(uN,vW.xz*.11)').replace('#include <normal_fragment_maps>',FINE?BUMP('cH',60):'')};return m},gm=ground(''),fm=ground('far');
+  const mesh=(pos,aD,idx,m,cast,aC)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aD',new THREE.Float32BufferAttribute(aD,1));if(!aC){aC=[];for(let i=0;i<pos.length;i+=3)aC.push(0,pos[i+1],0,-1)}g.setAttribute('aC',new THREE.Float32BufferAttribute(aC,4));lit(face(idx,g),pos);const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!cast;scene.add(o);return o};
+  // the strips beside the road; where they are cut into the hill, rain has left ribs and gullies (only the picture has them, rise() does not)
+  const X=FINE?[EDGE-.2,6.9,7.2,7.55,7.9,8.25,8.6,8.9,9.4,10.2,12,14.3,17]:[EDGE-.2,7.2,8,8.9,10.2,12,14.3,17],DS=FINE?1.1:3;
+  for(let a=-240;a<L+320;a+=99)for(const sd of A){const pos=[],aD=[],idx=[],aC=[];let row=0;for(let s=a;s<=a+99.01;s+=DS,row++){at(s,sd*9.4,O);const top=rise(s,sd*9.4,O.x,O.z),rib=FINE?smooth(1.2,3,top):0;for(const x of X){at(s,sd*x,O);const X0=O.x,Z0=O.z;let e=rise(s,sd*x,X0,Z0);if(rib)e+=rib*smooth(6.9,7.5,x)*(1-smooth(8.7,9.4,x))*(1.05*smooth(.25,.60,noise(s/1.5+x*.12,sd*9+x*.3))+.5*noise(s/5,x));const y=e+HILL.h(X0,Z0);pos.push(X0,y-(x<7?.05:0),Z0);aD.push(x);aC.push(s,y,Math.max(0,e),top>1.2?Math.max(0,top+.3-e):9)}if(row)for(let i=0;i<X.length-1;i++){const b=(row-1)*X.length+i,c=b+X.length;idx.push(b,c,b+1,b+1,c,c+1)}}mesh(pos,aD,idx,gm,1,aC)}
   // a grid for the slopes beyond, fine enough for gullies; it dives under the strips beside the road
   const R=street.road,cell=6,tile=96,tiles=new Set();for(let s=-230;s<L+310;s+=20)for(const x of[-95,-48,0,48,95]){at(s,x,O);tiles.add(Math.floor(O.x/tile)+','+Math.floor(O.z/tile))}
   const near=(x,z)=>{let b=1e18,k=0;for(let i=0;i<street.n;i+=2){const d=(R[i][0]-x)**2+(R[i][1]-z)**2;if(d<b){b=d;k=i}}const o=at(k*street.step,0,{}),ds=(x-o.x)*o.dx+(z-o.z)*o.dz,p=at(k*street.step+ds,0,{});return[k*street.step+ds,(x-p.x)*p.dz-(z-p.z)*p.dx,Math.sqrt(b)]};
@@ -86,6 +85,13 @@ diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,
   if(TRACK)for(let s=-60;s<L+80;s+=FINE?.55:1.5)for(const sd of A){if(blocked(s,sd*5)||noise(s/6,sd*4+2)<.40||r()<.35)continue;const x=sd*(4.35+r()*2.1*Math.sqrt(r())+.25);if(r()<.05)put_.fern.push([s,x,-.03,r()*6.3,.16+r()*.16]);else put_.reed.push([s,x,-.03,r()*6.3,.13+r()*.22])}
   if(TRACK){for(let s=-100;s<L+200;s+=FINE?1.7:3.4)for(const sd of A){const h=crag(s,sd);if(h<2)continue;const q=r();if(q<.10)put_.fern.push([s,sd*(7.3+r()*.4),h*(.12+r()*.6),r()*6.3,.35+r()*.4]);else if(q<.62)put_.bush.push([s,sd*(8.5+r()*1.4),h-.25,r()*6.3,.55+r()*.7]);else if(q<.86)put_.reed.push([s,sd*(8.4+r()*1.2),h-.1,r()*6.3,.7+r()*.5])}
     for(let i=0;i<3400*lod;i++){const s=r()*L,x=(r()<.5?1:-1)*(3.9+r()*2.8);if(!blocked(s,x)&&!inTown(s,-10))put_[r()<.9?'grass':'fern'].push([s,x,-.05,r()*6.3,(.22+r()*.45)*(Math.abs(x)>5?1.35:1)])}}
+  // the valley side opens in long windows, so the ridges beyond can be seen; nothing grows out of the middle of a fresh wall
+  for(const k in put_){const big=/broad|tall|far|bamboo|banana/i.test(k);put_[k]=put_[k].filter(q=>{const[s,x,y]=q,ax=Math.abs(x),sd=Math.sign(x);if(big&&ax<125&&tilt(s,sd)<-1.2&&noise(s/38,sd*7+1)<.66)return false;if(TRACK&&ax>6.7&&ax<10){const H=crag(s,sd);if(H>2&&y<H-1&&!(k=='fern'&&ax<7.75))return false}return true})}
+  // grass creeping in from the edge; on the track also between the wheels
+  {const q=rng(3107),wn=s=>Math.sin(s*.083)*.16+Math.sin(s*.031+1)*.34,E0=TRACK?1.75:3.75,off=s=>TRACK?Math.abs(s-area.ford[0])<area.ford[1]+3||Math.abs(s-BRIDGE[0])<BRIDGE[1]+2:Math.abs(s-BRIDGE[0])<BRIDGE[1]+2;for(let s=-60;s<L+80;s+=FINE?.5:3){if(off(s)||inTown(s,-14))continue;for(const sd of A){const u=q(),x=E0+(6.5-E0)*Math.sqrt(q()),d=noise(s/7,sd*5+3);if(u<d*1.15)put_.grass.push([s+q()*.4,sd*x,-.03,q()*6.3,[.40+q()*.4,(.20+q()*.30)*(x>4.9?1.5:1),.40+q()*.4]])}
+    if(TRACK&&noise(s/5,2)>.36&&q()<.8)put_.grass.push([s,-wn(s)+(q()-.5)*.62,-.03,q()*6.3,[.34+q()*.3,.20+q()*.22,.34+q()*.3]])}}
+  // cuttings beside the paved road: grass and roots over the lip, clods at the foot
+  if(!TRACK){const q=rng(88),ho=[],cl=[];for(let s=-60;s<L+80;s+=FINE?.55:2.4)for(const sd of A){if(tilt(s,sd)<1||inTown(s,6))continue;const T0=rise(s,sd*9.1);if(T0<1.8)continue;const u=q();if(noise(s/4,sd*3)>.30)ho.push([s,sd*(8.55+q()*.35),rise(s,sd*8.75)+.42,sd>0?0:Math.PI,[1.9,.6+q()*.7,.9+q()*.5]]);if(noise(s/3.1,sd*8)>.30)cl.push([s+q()*.4,sd*(7.15-u*u*1.2),.02+.12*(1-u),q()*6.3,.35+q()*q()*1.7])}hang(scene,ho);clods(scene,cl)}
   const reach={grass:95,fern:80,reed:130,bush:210,bushB:210,banana:230,bamboo:300,bambooB:300,palm:330,broadA:360,broadB:360,tall:420,far:720,farTall:720};
   for(const k in sp)if(put_[k].length)fixed(scene,sp[k],leaf,put_[k],k=='far'||k=='farTall'||k=='grass'||k=='fern'||k=='reed'?0:dep,reach[k],k!='far'&&k!='farTall'&&k!='grass'&&k!='fern');
   // ---- posts on the falling side, boards at the bends
@@ -114,4 +120,4 @@ diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,
   {const q=rng(78),st=[];for(const[c,w]of hamlet)for(const sd of A)for(let s=c-w*.6;s<c+w*.6;s+=TRACK?26+q()*20:15+q()*16){if(blocked(s,sd*7)||blocked(s,sd*5))continue;st.push([s,sd*(TRACK?5.9:6.0),[0,7,1,5,4,6][q()*6|0]])}makeStalls(scene,st);maal(scene,GD.filter(g=>!st.some(t=>t[1]*g[1]>0&&Math.abs(t[0]-g[0])<2.5)));dirt(scene,{lane:(s,sd)=>blocked(s,sd*6),bazaar:s=>inTown(s)})}
   // the gate at the top
   {const s=L-46,p=[];for(const k of A)p.push(box(.7,6,.7,k*6.4,2.9,0,0xb58a4a,S),{g:new THREE.ConeGeometry(.7,1.2,4,1).rotateY(.785),c:0x9a2a20,m:mtx(k*6.4,6.5,0)});p.push(box(13.6,1.7,.4,0,5.2,0,0x7a4a26,S));const o=at(s,0),m=new THREE.Mesh(build(p),vm());m.position.set(o.x,0,o.z);m.rotation.y=o.yaw;m.castShadow=true;scene.add(m);for(const k of A){const q=new THREE.Mesh(new THREE.PlaneGeometry(11.6,1.3),new THREE.MeshLambertMaterial({map:P.board(TRACK?'দার্জিলিং পাড়া • কেওক্রাডং ট্রেইল':'মেঘের রাজ্যে স্বাগতম • সাজেক',1024,116,'#0b5a3a','#ffe06a',92)}));const e=at(s-k*.23,0);q.position.set(e.x,5.2,e.z);q.rotation.y=o.yaw+(k>0?Math.PI:0);scene.add(q)}}
-  const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);para(scene,{hill:1,town:inTown,trees:[...put_.broadA,...put_.broadB,...put_.bamboo].filter(t=>Math.abs(t[1])<16),y:(s,x)=>rise(s,x),ok:(s,x)=>!blocked(s,x)&&!stalls.some(t=>t.x*x>0&&Math.abs(t.s-s)<2.6)&&Math.abs(tilt(s,Math.sign(x)))<9&&rise(s,x)<.5&&rise(s,x)>-.35});decorate(scene,(s,sd)=>blocked(s,sd*7)||inTown(s));return{lane:()=>false,mats,marks}}
+  const marks=buildPlaces(scene);bag.build(mats,scene);roadMesh(scene);narrow(scene);ridges(scene);para(scene,{hill:1,town:inTown,trees:[...put_.broadA,...put_.broadB,...put_.bamboo].filter(t=>Math.abs(t[1])<16),y:(s,x)=>rise(s,x),ok:(s,x)=>!blocked(s,x)&&!stalls.some(t=>t.x*x>0&&Math.abs(t.s-s)<2.6)&&Math.abs(tilt(s,Math.sign(x)))<9&&rise(s,x)<.5&&rise(s,x)>-.35});decorate(scene,(s,sd)=>blocked(s,sd*7)||inTown(s));return{lane:()=>false,mats,marks}}
