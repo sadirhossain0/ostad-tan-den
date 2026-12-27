@@ -175,7 +175,7 @@ export const RIDES={
   coach:{name:'এসি কোচ',en:'AC coach',L:11,W:2.5,wb:6.0,top:19,acc:1.8,brk:5.4,turn:.56,seats:40,fare:[80,200],mass:12,door:4.4,eye:[0,0,0],chase:[14,6.2],seatY:1.15},
   bus:{name:'লোকাল বাস',en:'Local bus',L:9.7,W:2.46,wb:5.7,top:14.5,acc:1.9,brk:5.2,turn:.62,seats:40,fare:[10,30],mass:9,door:3.7,eye:[-.62,2.2,3.42],chase:[12.5,5.6],seatY:1.02},
   leguna:{name:'লেগুনা',en:'Leguna / tempu',L:4.2,W:1.6,wb:2.65,top:13,acc:2.8,brk:6.5,turn:.68,seats:12,fare:[10,20],mass:2.2,door:-2.2,eye:[-.33,1.74,.98],chase:[8,3.9],seatY:.98},
-  cng:{name:'সিএনজি',en:'CNG',L:2.6,W:1.35,wb:1.85,top:13.5,acc:3.1,brk:7,turn:.8,seats:3,fare:[80,220],mass:.9,door:-.6,eye:[0,1.54,.42],chase:[6.2,3.1],seatY:.5},
+  cng:{name:'সিএনজি',en:'CNG',L:2.6,W:1.35,wb:1.96,top:13.5,acc:3.1,brk:7,turn:.8,seats:3,fare:[80,220],mass:.9,door:-.6,eye:[0,1.54,.42],chase:[6.2,3.1],seatY:.5},
   rickshaw:{name:'রিকশা',en:'Rickshaw',L:2.6,W:1.1,wb:1.75,top:6.4,acc:1.5,brk:5,turn:.95,seats:2,fare:[30,80],mass:.35,door:-.6,eye:[0,1.86,.34],chase:[5.4,2.9],seatY:.52},
   auto:{name:'ইজিবাইক',en:'Easy bike',L:2.9,W:1.15,wb:1.87,top:9.5,acc:2.1,brk:5.6,turn:.85,seats:5,fare:[10,30],mass:.7,door:-.5,eye:[0,1.56,.42],chase:[6.6,3.2],seatY:.5},
   bike:{name:'বাইক',en:'Motorbike',L:1.95,W:.75,wb:1.28,top:16,acc:4.2,brk:7.2,turn:.7,seats:1,fare:[60,160],mass:.3,door:-.5,eye:[0,1.62,.02],chase:[5,2.5],seatY:.5},
