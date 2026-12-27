@@ -6,7 +6,7 @@ import {T} from './city.js';
 import {FINE} from './parts.js';
 import {fixed} from './props.js';
 import {HILL} from './hill.js';
-import * as P from './paint.js';
+import * as P from './paint.js';import {G as GT} from './ground.js';
 const A=[1,-1],O={};export const FLOW={value:0};
 const add=(scene,g,m,cast=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o};
 const buf=(d)=>{const g=new THREE.BufferGeometry();for(const k in d)if(k!='index')g.setAttribute(k,new THREE.Float32BufferAttribute(d[k][0],d[k][1]));if(d.index)g.setIndex(d.index);return g};
@@ -28,7 +28,14 @@ export function still(scene,L){const pos=[],aW=[],nor=[],idx=[],n=56,m=9;for(let
   const r=rng(77),leaf=new THREE.CircleGeometry(.42,14,.25,5.9).rotateX(-Math.PI/2),fl=new THREE.ConeGeometry(.13,.2,7,1,true).rotateX(Math.PI),Lf=[],Fl=[],M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);for(let i=0;i<(FINE?420:200);i++){const g=(r()*7|0)*.9,a=g+(r()-.5)*.55,q=L.r-1-r()*r()*13,x=L.x+Math.cos(a)*q,z=L.z+Math.sin(a)*q,y=L.y-HILL.h(x,z)+.03;Lf.push(M.compose(V.set(x,y,z),Q.setFromAxisAngle(Y,r()*6.3),S.setScalar(.6+r()*.8)).clone());if(r()<.14)Fl.push(M.compose(V.set(x,y+.2,z),Q,S.setScalar(.8+r()*.6)).clone())}
   const put=(g,c,l)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}),l.length);l.forEach((q,i)=>m.setMatrixAt(i,q));m.frustumCulled=false;scene.add(m)};put(leaf,0x3f6a2c,Lf);put(fl,0xd98aa8,Fl)}
 // ---- layered rock walls. crag(s,side) gives the height
-export function cliffs(scene,crag,L){const mat=new THREE.MeshStandardMaterial({map:T('cliff_d',1),normalMap:T('cliff_n'),normalScale:new THREE.Vector2(1.5,1.5),roughness:.95,vertexColors:true,color:new THREE.Color(2.1,1.95,1.8),flatShading:false,side:THREE.DoubleSide}),n=FINE?15:9,ds=FINE?1.35:2.7;
+export function cliffs(scene,crag,L){const mat=new THREE.MeshStandardMaterial({map:T('cliff_d',1),normalMap:T('cliff_n'),normalScale:new THREE.Vector2(.16,.16),roughness:.95,vertexColors:true,color:new THREE.Color(2.1,1.95,1.8),flatShading:false,side:THREE.DoubleSide});
+  // projected from three sides, so ledges are not smeared; soil on the ledges, moss, water stains
+  mat.customProgramCacheKey=()=>'cliff3';mat.onBeforeCompile=s=>{s.uniforms.uN={value:P.noiseTex()};s.uniforms.uG={value:GT.value};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;varying vec3 vW,vN_;\nvec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}').replace('#include <map_fragment>',`{vec3 w=pow(abs(normalize(vN_)),vec3(3.));w/=w.x+w.y+w.z;vec3 c=tri(map,vW/5.4,w),d=tri(uG,vW*.9,w),n=tri(uN,vW*.23,w);vec2 h=normalize(w.xz+1e-4);h*=h;vec3 v=texture2D(uN,vec2(vW.z*.27,vW.y*.03)).rgb*h.x+texture2D(uN,vec2(vW.x*.27,vW.y*.03)).rgb*h.y;
+vec3 q=tri(uG,vW*.33,w),m=tri(uN,vW*.11,w);
+// soft shale and red sand: the photograph only tints it, beds and lumps of soil do the rest
+vec3 e=mix(vec3(.150,.062,.030),vec3(.262,.128,.062),clamp(m.r*.6+n.g*.55,0.,1.));e=mix(e,vec3(.29,.185,.105),smoothstep(.52,.74,m.b)*.55);float by=vW.y*1.1+(m.g-.5)*2.2,bk=fract(by),hb=fract(sin(floor(by)*91.7)*43758.5);e*=mix(.80,1.22,hb)*(1.-.40*(1.-smoothstep(.0,.16,bk+(n.g-.5)*.16)));
+c=mix(e,c*(e/max(dot(e,vec3(.333)),.02)*.5+.5),.30)*(.42+1.16*q.g)*(.72+.56*d.g);c=mix(c,vec3(.115,.062,.036)*(.5+d.g),smoothstep(.45,.85,w.y)*.7);c=mix(c,vec3(.040,.060,.018)*(.4+1.2*d.r),smoothstep(.52,.68,n.b*.5+n.r*.3+w.y*.25)*.62);c*=1.-.45*smoothstep(.54,.70,v.r);c=mix(c,c*vec3(1.25,1.12,.95)+.02,smoothstep(.58,.72,v.b)*.5);diffuseColor.rgb*=c;}`)};
+  const n=FINE?15:9,ds=FINE?1.35:2.7;
   const hash=k=>{const v=Math.sin(k*91.7+3.1)*43758.5;return v-Math.floor(v)};
   for(const sd of A)for(let a=-200;a<L+260;a+=81){const pos=[],uv=[],col=[],idx=[],hs=[];let any=0,row=0;for(let s=a;s<=a+81.001;s+=ds)any=Math.max(any,crag(s,sd));if(any<.7)continue;
     for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd);hs.push(H);for(let j=0;j<=n+1;j++){const t=Math.min(j,n)/n,y=H*t*(1+.05*Math.sin(s*.7)*t),bed=y/1.25+noise(s/16,sd*7)*1.6+s*.018,k=Math.floor(bed),f=bed-k,sh=lerp(hash(k),hash(k+1),smooth(.78,1,f)),v=noise(s/2.6+k*3.7,sd*5+k)*.75+noise(s/9,y/5+sd)*1.1;let x=7.35+1.15*t+(sh-.5)*1.05*smooth(0,.12,t)-v*.72*smooth(0,.06,t)+(j==0?.15:0);x=Math.max(6.72,x);if(j>n)x=11;const q=at(s,sd*x,O);pos.push(q.x,j>n?H+.06:H<.3?-.4+y:y-(j?0:.35),q.z);uv.push((s+(x-7.3)*.9)/6.2,(y+s*.05)/6.2);const c=(.62+.42*noise(s/7,y/2.2+9))*(j>n?.7:1)*(.72+.28*smooth(0,.18,t))*(.9+.2*hash(k));const w=smooth(.55,.75,noise(s/3.5,sd*2+1))*t*.35;col.push(c*(1-w*.5),c*(1-w*.35),c*(1-w*.55))}

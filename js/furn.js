@@ -1,6 +1,7 @@
 // Street furniture at true size: spun-concrete poles with their nests of cable, pole transformers, switch cabinets,
 // tin bins on blue frames, signals nobody obeys, open manholes, tube wells, kilometre posts.
 // Pole sizes (12 m: 34 cm at the foot, 18 cm at the head) are from a Bangladeshi pole factory's table; the rest from news photographs.
+import {laid} from './deyal.js';
 import * as THREE from 'three';
 import {mtx,rng,canvasTex} from './util.js';
 import {at,street,KERB,FRONT,CITY,GAPS} from './street.js';
@@ -69,7 +70,7 @@ export function furnish(scene,{lane,bazaar}){const r=rng(2024),L=street.length,m
   const turn=()=>(r()-.5)*.03;{const by=[[],[],[]],tr=[],b=[[],[]],ds=[[],[],[],[]];poles.forEach(([s,x,t],i)=>{const k=t?0:i%7==3?1:i%2?2:0;by[k].push([s,x,y-.02,x>0?0:Math.PI,1,turn()]);if(t)tr.push([s,x,y-.02,x>0?0:Math.PI]);if(CITY){if(k!=1)b[i%2].push([s,x,y,r()*6]);if(r()<.45)ds[i%4].push([s,x,2.35+r()*.5,(x>0?0:Math.PI)+Math.PI+(r()-.5)*.5])}});
     by.forEach((l,k)=>{if(!l.length)return;fixed(scene,pole(k,!CITY),m,l,null,k?150:210);if(CITY)fixed(scene,knot(k),m,l,null,FINE?38:14,false)});tr.length&&fixed(scene,transformer(),m,tr,null,230);const pm=aged(new THREE.MeshLambertMaterial({map:P.posters(),side:THREE.DoubleSide}),1);b.forEach((l,k)=>l.length&&fixed(scene,bills(.155,FINE?11:7,k*7+3),pm,l,null,70,false));
     if(CITY){const dm=aged(new THREE.MeshLambertMaterial({map:discs(),side:THREE.DoubleSide}));ds.forEach((l,k)=>{if(!l.length)return;const g=new THREE.CircleGeometry(.23,22),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(k%2+u.getX(i))/2,1-((k>>1)+1-u.getY(i))/2);g.translate(0,0,.2);fixed(scene,g,dm,l,null,90,false)})}}
-  if(CITY){const cb=[[],[]],bn=[[],[],[]],mh=[],sg=[],bo=[];for(const sd of A){for(let s=38;s<L-20;s+=46+r()*60){const x=sd*(FRONT-.75);if(free(s,x)){cb[r()*2|0].push([s,x,y,sd>0?0:Math.PI]);solids.push({s,x,r:.4})}}
+  if(CITY){const cb=[[],[]],bn=[[],[],[]],mh=[],sg=[],bo=[];for(const sd of A){for(let s=38;s<L-20;s+=46+r()*60){const x=sd*(FRONT-.75);if(free(s,x)&&!laid(s,x)){cb[r()*2|0].push([s,x,y,sd>0?0:Math.PI]);solids.push({s,x,r:.4})}}
       for(let s=24;s<L-10;s+=22+r()*34){const x=sd*(KERB+.42);if(free(s,x,1.6))bn[pk(r,[0,1,1,2,0])].push([s,x,y,(sd>0?0:Math.PI)+(r()-.5)*.3,1,(r()-.5)*.14])}
       for(let s=90;s<L-30;s+=120+r()*120){const x=sd*(KERB+1.9);if(free(s,x,2.6))mh.push([s,x,y+.005,r()*6])}
       for(let s=30;s<L;s+=1){if(lane(s,sd)&&!lane(s-1,sd))for(let i=0;i<4;i++)bo.push([s-2.2-i*1.3,sd*(KERB+.3),y,0,1,(r()-.5)*.25])}}

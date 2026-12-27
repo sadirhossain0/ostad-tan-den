@@ -4,7 +4,7 @@ import {fixed} from './props.js';
 import {heap} from './dirt.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,canvasTex} from './util.js';
-import {street,at,KERB,FRONT,INN,CITY,TRACK,GAPS,lift,area} from './street.js';
+import {street,at,KERB,FRONT,INN,CITY,HILLY,TRACK,GAPS,lift,area} from './street.js';
 import * as P from './paint.js';
 import {dog} from './dog.js';
 export let holes=[],bumps=[],digs=[];
@@ -25,6 +25,7 @@ export function decorate(scene,lane){
   inst(hump,lam(zebra),CITY?bumps.flatMap(s=>[1,-1].map(d=>[s,d*(KERB+INN)/2,0,0,[KERB-INN,1,1]])):bumps.map(s=>[s,0,0,0,[KERB*2,1,1]]),false);
   // cloth banners tied right across the road
   const say=[['এলাকাবাসীর পক্ষ থেকে ঈদের শুভেচ্ছা','#0b6b3a','#fff'],['সড়কে শৃঙ্খলা ফিরিয়ে আনুন (কালকে থেকে)','#a3161b','#ffe06a'],['বিরাট গরু ছাগলের হাট • আসল খামারি','#1a4f9a','#fff'],['ভর্তি চলছে! ১০০% কমন পড়বেই','#f0c21c','#7a1216'],['হর্ন বাজানো নিষেধ • বাজাইলে দেখবেন','#f4efe0','#a3161b']];
+  if(CITY)say[2]=['ঐতিহাসিক জনসভা • দলে দলে যোগ দিন','#1a4f9a','#fff'];if(HILLY)[['পাহাড়ে স্বাগতম • ময়লা ফেলবেন না','#0b6b3a','#fff'],['সামনে বাঁক, পেছনে খাদ • আস্তে','#a3161b','#ffe06a'],['জুমের ফল মেলা • সবাই আসেন','#1a4f9a','#fff'],['রিসোর্ট খালি আছে (আসলে নাই)','#f0c21c','#7a1216'],['মেঘ দেখতে মন লাগে, ব্রেকও লাগে','#f4efe0','#a3161b']].forEach((v,i)=>say[i]=v);
   const cloth=new THREE.PlaneGeometry(1,1,16,2);{const p=cloth.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,p.getY(i)-(.25-x*x)*1.1);p.setZ(i,Math.sin(x*19)*.13)}cloth.computeVertexNormals()}
   say.forEach(([t,b,f],k)=>{const l=[];for(let s=(CITY?160:95)+k*(CITY?137:215);s<L;s+=(CITY?137:430)*(CITY?say.length:1.6))if(!TRACK)l.push(CITY?[s,(k%2?1:-1)*(KERB+INN)/2,5.6,Math.PI,[KERB-.6,1.25,1]]:[s,0,5.4,Math.PI,[KERB*2+3,1.2,1]]);inst(cloth,lam(P.board(t,1024,128,b,f,86)),l)});
   // things painted on boards and leaned against walls
