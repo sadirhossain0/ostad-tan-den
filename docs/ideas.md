@@ -84,6 +84,15 @@ More tools from the reels, also for then:
 | [godogen](https://github.com/htdt/godogen) | help with starting a Godot project |
 | [Game studio agents](https://github.com/Donchitos/Claude-Code-Game-Studios) | ready-made helper roles |
 | [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) | music for the radio |
-| [Chatterbox](https://github.com/resemble-ai/chatterbox) | voices; check first whether it speaks Bangla |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) | voices; checked: it does not speak Bangla |
 
 Not needed: Babylon.js and Phaser (the game already runs on three.js), Unity link, Blockbench and Pixelorama (blocky and pixel looks), ComfyUI.
+
+## Claude skills in this project
+
+In `.claude/`, so every Claude session on this repository has them:
+
+- **godogen** (MIT): `engine-guide` (three.js, Godot and others) and `asset-gen` (pictures, 3D and sound; most of it needs paid keys or a strong graphics card).
+- **Game Studios** (MIT): 75 skills and 49 helper roles for design, art, sound, testing and release. `/start` is the way in.
+
+Left out on purpose: the Game Studios settings and automatic scripts, because they change permissions and run on every action, and its `code-review`, `help` and `settings`, because Claude has its own.
