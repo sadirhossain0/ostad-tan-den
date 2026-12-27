@@ -15,7 +15,7 @@ export function makeMegh(renderer,light){const W=light?1024:2048,H=light?192:320
   const m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending,uniforms:{V:{value:volume()},s:{value:new THREE.Vector3(0,1,0)},t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp sampler3D;varying vec2 u;uniform sampler3D V;uniform vec3 s;uniform float t;
 const float LO=1400.,HI=2700.;
 float dens(vec3 p,bool fine){float h=(p.y-LO)/(HI-LO);if(h<0.||h>1.)return 0.;vec3 q=p+vec3(t*9.,0.,t*4.);
- float big=texture(V,vec3(q.xz/15000.,.31)).r*.50+texture(V,vec3(q.zx/5200.,.77)).r*.50,cov=smoothstep(.50,.66,big);
+ float big=texture(V,vec3(q.xz/17000.,.31)).r*.60+texture(V,vec3(q.zx/8200.,.77)).r*.40,cov=smoothstep(.49,.63,big);
  float top=.13+.62*cov*cov,shape=smoothstep(0.,.07,h)*(1.-smoothstep(top*.45,top,h));if(cov*shape<.01)return 0.;
  vec2 a=texture(V,q/2900.).rg;float d=cov*shape-(1.-(a.g*.68+a.r*.32))*.62;if(fine&&d>-.1){vec2 b=texture(V,q/760.+.4).rg;d-=(1.-(b.g*.6+b.r*.4))*.50*(1.-d*.6);}return clamp(d*2.6,0.,1.);}
 void main(){float az=u.x*6.2831853,y=max(u.y*u.y,.0012);vec3 v=vec3(cos(az)*sqrt(1.-y*y),y,sin(az)*sqrt(1.-y*y));
