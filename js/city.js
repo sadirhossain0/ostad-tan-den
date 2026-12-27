@@ -22,6 +22,13 @@ export const worn=(m,conc)=>{const tx=conc&&{value:T('concrete_layers_d',1)};m.c
 varying vec3 vW,vN_;varying vec2 vQ_;${conc?'uniform sampler2D uC;':''}float h2(vec2 p){return fract(sin(dot(p,vec2(27.1,61.7)))*4375.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}`).replace('#include <color_fragment>',conc?`#include <color_fragment>
 vec2 q=abs(vN_.y)>.5?vW.xz:vec2(dot(vW.xz,normalize(vec2(-vN_.z,vN_.x)+1e-4)),vW.y);vec3 cc=texture2D(uC,q*.16).rgb;float g_=dot(cc,vec3(.33));diffuseColor.rgb*=.55+1.05*g_;float st=smoothstep(.45,.85,n2(vec2(q.x*2.3,q.y*.11)))*step(abs(vN_.y),.5);diffuseColor.rgb*=1.-.42*st;diffuseColor.rgb*=1.-.25*smoothstep(.985,1.,abs(fract(q.y/2.4)*2.-1.))-.3*smoothstep(1.6,.1,vW.y);if(vN_.y<-.5){diffuseColor.rgb*=vec3(.62,.70,.84);vec2 e_=abs(fract(vec2(vQ_.x*3.,vQ_.y)+vec2(0.,.0))*2.-1.);float r_=smoothstep(.80,.84,abs(fract(vQ_.x*3.+.5)*2.-1.));diffuseColor.rgb*=1.-.42*r_;diffuseColor.rgb*=1.-.55*smoothstep(.975,.99,e_.y);diffuseColor.rgb*=1.-.34*smoothstep(.45,.9,n2(vec2(vQ_.x*7.,vW.x*.35+vW.z*.35)))*smoothstep(.55,1.,e_.y)-.12*n2(vW.xz*.6);}`:`#include <color_fragment>
 diffuseColor.rgb*=.80+.34*n2(vW.xz*1.7+vW.y*2.3)*.6+.2*n2(vec2((vW.x+vW.z)*6.,vW.y*.7));`)};return m};
+// ledges, columns, shades and parapets of the city: run-off below every edge, soot, and paint worn to the cement at the corners
+const ledge=m=>{m.customProgramCacheKey=()=>'ledge';m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN_;varying vec2 vQ_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ_=uv;vW=position;vN_=normal;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vW,vN_;varying vec2 vQ_;float h2(vec2 p){return fract(sin(dot(p,vec2(27.1,61.7)))*4375.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}`).replace('#include <color_fragment>',`#include <color_fragment>
+{float v_=1.-smoothstep(.3,.7,abs(vN_.y)),a_=dot(vW.xz,vec2(-vN_.z,vN_.x)),k_=smoothstep(.02,.10,dot(diffuseColor.rgb,vec3(.33)));vec2 q=mix(vW.xz,vec2(a_,vW.y),v_);float r_=n2(vec2(a_*5.3,vW.y*.31))*.6+n2(vec2(a_*17.,vW.y*1.1))*.4;
+diffuseColor.rgb*=1.-k_*v_*.62*smoothstep(.42,.78,r_)*(.45+.55*n2(q*.31));diffuseColor.rgb*=.80+.30*n2(q*2.1)+.12*n2(q*11.);diffuseColor.rgb*=1.-(1.-v_)*step(0.,vN_.y)*.45*n2(q*.9);
+float l_=dot(diffuseColor.rgb,vec3(.33)),c_=smoothstep(.70,.80,n2(q*3.1)*.36+n2(q*13.)*.34+n2(q*41.)*.30);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.285,.25)*(.35+l_*1.6),c_*k_*.5*step(l_,.62));}`)};return m};
 // The walls of the city, drawn in metres. aB = seed, code, length of the wall, storeys; the code packs the style
 // (0 plaster 1 brick 2 glass 3 concrete 4 new plaster 5 bare frame), the side (0 street 1 party wall 2 other 3 far), the bay the
 // verandas start from, whether they are caged and whether the top storey was left unfinished. uv is metres along the wall and metres
@@ -53,7 +60,7 @@ if(st>1.5&&st<2.5&&P.y>0.){ // curtain wall: panels of slightly bent glass, a co
   float fr=max(ln(P.x+mw*.5,mw,.055,fw.x),max(smoothstep(.045+fw.y,.045-fw.y,abs(by-.86)),smoothstep(.05+fw.y,.05-fw.y,min(by,3.1-by))));
   col=mix(col,sd<.5?vec3(.33,.34,.34):vec3(.07,.075,.08),fr*.85);gR=mix(gR,.45,fr);gM=mix(gM,.3,fr);
   float dst=.10+.35*smoothstep(.5,.9,n2(vec2(P.x*1.7+S,P.y*.12)))*exp(-max(0.,yt-2.)*.05)+.25*exp(-by*3.);col=mix(col,vec3(.24,.225,.19),dst*.45);gM*=1.-dst*.6;gR+=dst*.22;
-  float ce=smoothstep(.35,.1,abs(by-2.75+rd.y*.0))*step(.35,h2(vec2(floor(m/4.)+S,f)));float on=step(h2(vec2(floor(m/5.)+S*5.,f*7.+S)),.34)*sp*(1.-fr);gE+=vec3(.85,.93,1.)*on*uNight*(.10+.55*ce)*(1.-.4*bl);
+  float ce=smoothstep(.35,.1,abs(by-2.75+rd.y*.0))*step(.35,h2(vec2(floor(m/4.)+S,f)));float on=step(h2(vec2(floor(m/5.)+S*5.,f*7.+S)),.34)*sp*(1.-fr);float o3=h2(vec2(floor(m/5.)+S*3.,f*5.));gE+=mix(vec3(.80,.92,1.),vec3(1.,.80,.52),step(.62,o3))*on*uNight*(.035+.16*smoothstep(.9,2.9,by)*(.5+o3)+.45*ce*step(.25,abs(mx/mw)*2.))*(.75+.5*h)*(1.-.4*bl);
   if(sd*7.-floor(sd*7.)<.55){float e=max(max(step(P.x,.75),step(L-.75,P.x)),step(H-.9,P.y));vec3 cc=texture2D(uC,P*.16).rgb*2.1*vec3(1.,.97,.9)*(.6+.4*smoothstep(.2,.7,n2(vec2(P.x*3.,P.y*.2))));col=mix(col,cc,e);gR=mix(gR,.9,e);gM*=1.-e;gT*=1.-e;gE*=1.-e;}
   if(P.y>H){col=texture2D(uC,P*.16).rgb*1.6;gR=.9;gM=0.;gT=0.;}
 }else{
@@ -153,7 +160,7 @@ export function buildCity(scene){
   const BH=makeBhaban();
   const r=rng(2024),bag=new Bag(),pick=a=>a[r()*a.length|0],L=street.length;
   const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
-  clearProps();const mats={plain:worn(lam(null)),conc:worn(lam(null),1),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters())};mats.shop.emissiveMap=mats.shop.map;mats.shop.emissive=new THREE.Color(.5,.46,.36);mats.sign.emissiveMap=mats.sign.map;mats.sign.emissive=new THREE.Color(0,0,0);mats.rail=lam(railTex(),{alphaTest:.06,side:THREE.DoubleSide,transparent:true,depthWrite:false});
+  clearProps();const mats={plain:ledge(lam(null)),conc:worn(lam(null),1),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters())};mats.shop.emissiveMap=mats.shop.map;mats.shop.emissive=new THREE.Color(.5,.46,.36);mats.sign.emissiveMap=mats.sign.map;mats.sign.emissive=new THREE.Color(0,0,0);mats.rail=lam(railTex(),{alphaTest:.06,side:THREE.DoubleSide,transparent:true,depthWrite:false});
   mats.fac=deyalMat();
   
   // ---- buildings
