@@ -11,7 +11,7 @@ export function makeBadol(scene,{touch}){
   const u={t:{value:0},h:{value:700},c:{value:new THREE.Vector3()},f:{value:new THREE.Vector2(0,1)},box:{value:box},dim:{value:dim},l:{value:1},uHill:{value:HILL.v}};
   const m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:HILLGLSL+`attribute vec3 b;uniform float t,h,l;uniform vec3 c;uniform vec2 f;uniform vec4 box[${N}],dim[${N}];varying float a,k,q;
 float r1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4758.5);}
-void main(){vec3 s=position,p;k=b.x;q=0.;a=1.;float sz=.09;
+void main(){vec3 s=position,p;k=b.x;q=0.;a=1.;float sz=.062;
  if(k<.5){float T=t*(3.4+s.z*1.6)+s.x*9.,i=floor(T);q=fract(T);vec2 o=vec2(r1(vec2(i,s.x)),r1(vec2(i,s.y+3.)));float d=1.6+17.*o.x*sqrt(o.x),w=(o.y-.5)*(2.2+d*1.5);p=vec3(c.x+f.x*d+f.y*w,.035,c.z+f.y*d-f.x*w);a=smoothstep(19.,9.,d);}
  else{int j=int(b.y+.5);vec4 B=box[j],D=dim[j];if(D.w<.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}vec2 e;float y;
   if(k<1.5){float T=t*(3.6+s.z*1.8)+s.y*9.,i=floor(T);q=fract(T);e=vec2(r1(vec2(i,s.x+b.y))-.5,r1(vec2(i,s.y))-.5)*D.xy*vec2(.80,.74);y=D.z;if(D.w>1.5)a=0.;}
@@ -20,7 +20,7 @@ void main(){vec3 s=position,p;k=b.x;q=0.;a=1.;float sz=.09;
  vec4 v=viewMatrix*vec4(p,1.);v.xyz+=viewMatrix[1].xyz*hillY(p.xz);gl_Position=projectionMatrix*v;float z=min(sz*b.z*h/max(.4,-v.z),60.);a*=l*smoothstep(.5,1.2,-v.z)*min(1.,z/1.2);gl_PointSize=max(z,1.2);}`,
   fragmentShader:`varying float a,k,q;void main(){vec2 p=gl_PointCoord*2.-1.;p.y=-p.y;float o;
  if(k>1.5)o=smoothstep(.34,.0,abs(p.x))*smoothstep(1.,.5,abs(p.y))*.55;
- else{float w=.22+.75*q,r=abs(p.x)/w,base=smoothstep(.16,.02,abs(length(vec2(p.x,(p.y+.62)*3.2))-w))*.8,up=(1.-q)*1.35*(1.-.45*r*r),th=.5+.5*sin(p.x*19.);o=base+step(r,1.)*smoothstep(up,up-.35,p.y+.62)*step(-.62,p.y)*th*.65;o*=(1.-q)*.62;}
+ else{float w=.22+.75*q,r=abs(p.x)/w,base=smoothstep(.16,.02,abs(length(vec2(p.x,(p.y+.62)*3.2))-w))*.8,up=(1.-q)*1.35*(1.-.45*r*r),th=.65+.35*sin(p.x*13.+q*5.);o=base*.55+step(r,1.)*smoothstep(up,up-.8,p.y+.62)*step(-.62,p.y)*th*.40;o*=(1.-q)*.34;}
  o*=a;if(o<.01)discard;gl_FragColor=vec4(vec3(.80,.85,.88),o);}`}));m.frustumCulled=false;m.visible=false;m.renderOrder=3;scene.add(m);
   const st={next:6+R()*8,t:9,far:1,az:0},D=new THREE.Vector3(.7,.2,.7);
   return{mesh:m,u,n:N,flash:0,dir:D,seed:0,bolt:0,

@@ -6,7 +6,7 @@ import {T} from './city.js';
 import {FINE,ENV} from './parts.js';
 import {fixed} from './props.js';
 import {HILL} from './hill.js';
-import * as P from './paint.js';import {G as GT} from './ground.js';
+import * as P from './paint.js';import {G as GT,CUT,BUMP} from './ground.js';
 const A=[1,-1],O={};export const FLOW={value:0};
 const add=(scene,g,m,cast=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o};
 const buf=(d)=>{const g=new THREE.BufferGeometry();for(const k in d)if(k!='index')g.setAttribute(k,new THREE.Float32BufferAttribute(d[k][0],d[k][1]));if(d.index)g.setIndex(d.index);return g};
@@ -27,29 +27,37 @@ export function still(scene,L){const pos=[],aW=[],nor=[],idx=[],n=56,m=9;for(let
   // lotus leaves and flowers near the bank
   const r=rng(77),leaf=new THREE.CircleGeometry(.42,14,.25,5.9).rotateX(-Math.PI/2),fl=new THREE.ConeGeometry(.13,.2,7,1,true).rotateX(Math.PI),Lf=[],Fl=[],M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);for(let i=0;i<(FINE?420:200);i++){const g=(r()*7|0)*.9,a=g+(r()-.5)*.55,q=L.r-1-r()*r()*13,x=L.x+Math.cos(a)*q,z=L.z+Math.sin(a)*q,y=L.y-HILL.h(x,z)+.03;Lf.push(M.compose(V.set(x,y,z),Q.setFromAxisAngle(Y,r()*6.3),S.setScalar(.6+r()*.8)).clone());if(r()<.14)Fl.push(M.compose(V.set(x,y+.2,z),Q,S.setScalar(.8+r()*.6)).clone())}
   const put=(g,c,l)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}),l.length);l.forEach((q,i)=>m.setMatrixAt(i,q));m.frustumCulled=false;scene.add(m)};put(leaf,0x3f6a2c,Lf);put(fl,0xd98aa8,Fl)}
-// ---- layered rock walls. crag(s,side) gives the height
-export function cliffs(scene,crag,L){const mat=new THREE.MeshStandardMaterial({map:T('cliff_d',1),normalMap:T('cliff_n'),normalScale:new THREE.Vector2(.16,.16),roughness:.95,vertexColors:true,color:new THREE.Color(2.1,1.95,1.8),flatShading:false,side:THREE.DoubleSide});
-  // projected from three sides, so ledges are not smeared; soil on the ledges, moss, water stains
-  mat.customProgramCacheKey=()=>'cliff3';mat.onBeforeCompile=s=>{s.uniforms.uN={value:P.noiseTex()};s.uniforms.uG={value:GT.value};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;varying vec3 vW,vN_;\nvec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}').replace('#include <map_fragment>',`{vec3 w=pow(abs(normalize(vN_)),vec3(3.));w/=w.x+w.y+w.z;vec3 c=tri(map,vW/5.4,w),d=tri(uG,vW*.9,w),n=tri(uN,vW*.23,w);vec2 h=normalize(w.xz+1e-4);h*=h;vec3 v=texture2D(uN,vec2(vW.z*.27,vW.y*.03)).rgb*h.x+texture2D(uN,vec2(vW.x*.27,vW.y*.03)).rgb*h.y;
-vec3 q=tri(uG,vW*.33,w),m=tri(uN,vW*.11,w);
-// soft shale and red sand: the photograph only tints it, beds and lumps of soil do the rest
-vec3 e=mix(vec3(.128,.066,.038),vec3(.232,.136,.078),clamp(m.r*.6+n.g*.55,0.,1.));e=mix(e,vec3(.29,.185,.105),smoothstep(.52,.74,m.b)*.55);float by=vW.y*1.1+(m.g-.5)*2.2,bk=fract(by),hb=fract(sin(floor(by)*91.7)*43758.5);e*=mix(.80,1.22,hb)*(1.-.40*(1.-smoothstep(.0,.16,bk+(n.g-.5)*.16)));
-c=mix(e,c*(e/max(dot(e,vec3(.333)),.02)*.5+.5),.30)*(.42+1.16*q.g)*(.72+.56*d.g);c=mix(c,vec3(.115,.062,.036)*(.5+d.g),smoothstep(.45,.85,w.y)*.7);c=mix(c,vec3(.040,.060,.018)*(.4+1.2*d.r),smoothstep(.52,.68,n.b*.5+n.r*.3+w.y*.25)*.62);c*=1.-.45*smoothstep(.54,.70,v.r);c=mix(c,c*vec3(1.25,1.12,.95)+.02,smoothstep(.58,.72,v.b)*.5);diffuseColor.rgb*=c;}`)};
-  const n=FINE?15:9,ds=FINE?1.35:2.7;
-  const hash=k=>{const v=Math.sin(k*91.7+3.1)*43758.5;return v-Math.floor(v)};
-  for(const sd of A)for(let a=-200;a<L+260;a+=81){const pos=[],uv=[],col=[],idx=[],hs=[];let any=0,row=0;for(let s=a;s<=a+81.001;s+=ds)any=Math.max(any,crag(s,sd));if(any<.7)continue;
-    for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd);hs.push(H);for(let j=0;j<=n+1;j++){const t=Math.min(j,n)/n,y=H*t*(1+.05*Math.sin(s*.7)*t),bed=y/1.25+noise(s/16,sd*7)*1.6+s*.018,k=Math.floor(bed),f=bed-k,sh=lerp(hash(k),hash(k+1),smooth(.78,1,f)),v=noise(s/2.6+k*3.7,sd*5+k)*.75+noise(s/9,y/5+sd)*1.1;let x=7.35+1.15*t+(sh-.5)*1.05*smooth(0,.12,t)-v*.72*smooth(0,.06,t)+(j==0?.15:0);x=Math.max(6.72,x);if(j>n)x=11;const q=at(s,sd*x,O);pos.push(q.x,j>n?H+.06:H<.3?-.4+y:y-(j?0:.35),q.z);uv.push((s+(x-7.3)*.9)/6.2,(y+s*.05)/6.2);const c=(.62+.42*noise(s/7,y/2.2+9))*(j>n?.7:1)*(.72+.28*smooth(0,.18,t))*(.9+.2*hash(k));const w=smooth(.55,.75,noise(s/3.5,sd*2+1))*t*.35;col.push(c*(1-w*.5),c*(1-w*.35),c*(1-w*.55))}
+// ---- walls cut into the hill by the road builders. crag(s,side) gives the height
+// how far from the middle of the road the face stands, y metres up a wall H high: it leans back, bulges, and rain has cut gullies in it
+export const wallX=(s,sd,y,H)=>{const t=clamp(y/Math.max(H,.1),0,1),gu=smooth(.50,.20,noise(s/1.25+y*.05,sd*9+y/11))*smooth(.3,1.6,y);const l1=.30+.22*noise(s/9,sd*5+1),l2=.62+.20*noise(s/7,sd*5+8),big=noise(s/8.5,y/7+sd*3);return Math.max(6.74,7.35+.75*t+.62*smooth(l1-.05,l1+.05,t)*noise(s/5,2)+.75*smooth(l2-.05,l2+.05,t)*noise(s/6,7)+.75*gu-(big-.35)*1.5*smooth(0,1.8,y)+.42*(noise(s/1.9,y/1.3+9)-.5)-.16*smooth(.93,1,t))};
+export function cliffs(scene,crag,L){const mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
+  mat.customProgramCacheKey=()=>'cut'+FINE;mat.onBeforeCompile=s=>{s.uniforms.uN={value:P.noiseTex()};s.uniforms.uG={value:GT.value};s.uniforms.uWet_=ENV.wet;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;varying vec4 vC;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;uniform float uWet_;varying vec4 vC;\n'+CUT()).replace('#include <map_fragment>','float cH=0.;diffuseColor.rgb=cutEarth(vC,vViewPosition.z,cH);');if(FINE)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',BUMP('cH',60))};
+  const n=FINE?19:11,ds=FINE?1.125:2.7,ho=[],hr=rng(63);
+  for(const sd of A)for(let a=-200;a<L+260;a+=81){const pos=[],aC=[],idx=[],hs=[];let any=0,row=0;for(let s=a;s<=a+81.001;s+=ds)any=Math.max(any,crag(s,sd));if(any<.7)continue;
+    for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd),k=smooth(.3,2,H),ta=k*(.22+1.9*noise(s/4.6,sd*4+7)**2.4+.3*noise(s/1.3,sd)**2);hs.push(H);for(let j=0;j<=n+1;j++){let x,y;
+        // crumbled soil lies against the foot, turf leans out over the top
+        if(j==0){x=6.60;y=-.06}else if(j==1){x=6.98-.12*ta;y=ta*.62}else if(j>n){x=11;y=H+.06}else{const t=(j-2)/(n-2);y=lerp(ta,H,t);x=wallX(s,sd,y,H)}
+        if(H<.3)y-=.4;const q=at(s,sd*x,O);pos.push(q.x,y,q.z);aC.push(s,y+HILL.h(q.x,q.z),y,Math.max(0,H-y))}
       if(row)for(let j=0;j<=n;j++){const p=(row-1)*(n+2)+j,q=p+n+2;if(hs[row]<.25&&hs[row-1]<.25)continue;if(sd>0)idx.push(p,p+1,q,q,p+1,q+1);else idx.push(p,q,p+1,q,q+1,p+1)}}
-    const g=buf({position:[pos,3],uv:[uv,2],color:[col,3],index:idx});g.computeVertexNormals();
+    const g=buf({position:[pos,3],aC:[aC,4],index:idx});g.computeVertexNormals();
     // both windings are drawn; make sure the light falls on the side that faces the road
     const N=g.attributes.normal;at(a+40,0,O);let e=0;for(let i=0;i<N.count;i+=5){const q=at(a+(i/(n+2)|0)*ds,0,{});e+=N.getX(i)*(q.x-pos[i*3])+N.getZ(i)*(q.z-pos[i*3+2])}if(e<0){for(let i=0;i<N.count*3;i++)N.array[i]*=-1;for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];g.setIndex(idx)}
-    add(scene,g,mat)}}
+    add(scene,g,mat)}
+  for(const sd of A)for(let s=-60;s<L+100;s+=FINE?.62:2.4){const u=s+hr()*.5,H=crag(u,sd);if(H>1.6&&noise(u/5,sd*3)>.30)ho.push([u,sd*(wallX(u,sd,H,H)+.10),H+.03,sd>0?0:Math.PI,[1+hr()*.5,.55+hr()*.9,.8+hr()*.6]])}hang(scene,ho)}
+// grass and bare roots hanging over the lip of a cutting; local -x looks at the road
+export function hang(scene,list){if(!list.length)return;const r=rng(29),V=[],C=[],N=[];for(let i=0;i<(FINE?15:8);i++){const root=i%4==3,z=(r()-.5)*1.15,l=root?.7+r()*.6:.35+r()*.5,o=root?.10:.16+r()*.16,w=root?.011:.026,k=.75+r()*.5,c=root?[.16*k,.095*k,.055*k]:r()<.45?[.30*k,.235*k,.10*k]:[.115*k,.155*k,.042*k],dz=(r()-.5)*.35,p=t=>[.14-o*Math.min(1,t*2.4)*1.5,.05+(root?0:.13*Math.sin(Math.min(1,t*2)*3.14))-l*t*t,z+dz*t];
+    for(let j=0;j<3;j++){const a=p(j/3),b=p((j+1)/3),wa=w*(1-j/3.2),wb=w*(1-(j+1)/3.2);V.push(a[0],a[1],a[2]-wa,b[0],b[1],b[2]-wb,a[0],a[1],a[2]+wa,a[0],a[1],a[2]+wa,b[0],b[1],b[2]-wb,b[0],b[1],b[2]+wb);for(let q=0;q<6;q++){const u=.6+.4*j/2;C.push(c[0]*u,c[1]*u,c[2]*u);N.push(-.75,.66,0)}}}
+  fixed(scene,buf({position:[V,3],color:[C,3],normal:[N,3]}),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),list,null,FINE?85:45,false)}
+// clods and crumbs of the same clay, thick at the foot of a cutting
+export function clods(scene,list){if(!list.length)return;const g=new THREE.IcosahedronGeometry(.10,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.7+.6*noise(x*31+5,z*31+y*17);p.setXYZ(i,x*k*1.2,y*k*.8,z*k)}g.computeVertexNormals();fixed(scene,g,new THREE.MeshLambertMaterial({color:0xa06a3a}),list,null,FINE?70:32,false)}
 // fallen blocks at the foot of the walls, stones in the streams, gravel thrown to the edge of the track
 export function rocks(scene,crag,r,L,rise){const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.72+.5*noise(x*1.7+9,z*1.7+y*2.1+4),b=Math.round(y*3)/3;p.setXYZ(i,x*k*1.15,lerp(y,b,.5)*k*.72,z*k);uv.setXY(i,(x+z)*.32,y*.32+x*.1)}g.computeVertexNormals();
-  const m=new THREE.MeshStandardMaterial({map:T('cliff_d',1),roughness:.95,color:new THREE.Color(1.5,1.42,1.34)}),l=[],w=[];for(let s=-60;s<L+100;s+=2.6)for(const sd of A){const h=crag(s,sd);if(h>2&&r()<.34)l.push([s+r()*2,sd*(6.35+r()*.8),.02,r()*6.3,.16+r()*r()*.75]);else if(r()<.12&&h<=0){const x=sd*(6.6+r()*5);l.push([s,x,rise(s,x)-.12,r()*6.3,.2+r()*.55])}}
+  const m=new THREE.MeshStandardMaterial({map:T('laterite_d',1),roughness:.95,color:new THREE.Color(3.1,3.0,2.5)}),l=[],w=[];for(let s=-60;s<L+100;s+=2.6)for(const sd of A){const h=crag(s,sd);if(h>2&&r()<.34)l.push([s+r()*2,sd*(6.35+r()*.8),.02,r()*6.3,.16+r()*r()*.75]);else if(r()<.12&&h<=0){const x=sd*(6.6+r()*5);l.push([s,x,rise(s,x)-.12,r()*6.3,.2+r()*.55])}}
   const[bs]=area.bridge,[fs]=area.ford;for(let i=0;i<120;i++){const x=(r()-.5)*130;w.push([bs+(r()-.5)*15,x,Math.min(-6.15,Math.abs(x)>7?rise(bs,x):-6)-r()*.3,r()*6.3,.3+r()*1.1])}for(let i=0;i<70;i++){const x=(r()<.5?1:-1)*(7.4+r()*40);w.push([fs+(r()-.5)*13,x,Math.min(-.3,rise(fs,x)-.05),r()*6.3,.25+r()*.8])}
   fixed(scene,g,m,l.filter(q=>Math.abs(q[0]-bs)>18&&Math.abs(q[0]-fs)>9),null,240);fixed(scene,g,m,w,null,240);
-  const peb=new THREE.IcosahedronGeometry(.075,0).scale(1.2,.6,1),k=[];for(let s=0;s<L;s+=FINE?.55:1.3){if(Math.abs(s-bs)<17||Math.abs(s-fs)<8)continue;const e=r();k.push([s,(r()<.5?1:-1)*(e<.6?2.9+r()*2.6:r()*2.8),.01,r()*6.3,.4+r()*r()*1.7])}fixed(scene,peb,new THREE.MeshLambertMaterial({color:0x9a7460}),k,null,46,false)}
+  {const r=rng(57),cl=[];for(let s=-60;s<L+100;s+=FINE?.42:1.6)for(const sd of A)if(crag(s,sd)>1.6&&noise(s/3.1,sd*8)>.32){const u=r();cl.push([s+r()*.4,sd*(7.05-u*u*1.25),(1-u)*.16,r()*6.3,.35+r()*r()*1.7])}clods(scene,cl)}
+  const peb=new THREE.IcosahedronGeometry(.075,0).scale(1.2,.6,1),k=[];for(let s=0;s<L;s+=FINE?.36:1.3){if(Math.abs(s-bs)<17||Math.abs(s-fs)<8)continue;const e=r();k.push([s,(r()<.5?1:-1)*(e<.6?2.9+r()*2.6:r()*2.8),.01,r()*6.3,.4+r()*r()*1.7])}fixed(scene,peb,new THREE.MeshLambertMaterial({color:0xa88462,flatShading:true}),k,null,46,false)}
 // ---- the plank bridge: hand-cut timber, two running boards for the wheels, a rail that would stop nobody
 export function crossing(scene,[bs,bl],ground,bed){const pos=[],uv=[],col=[],idx=[],r=rng(11);
   // a timber from a to b (road frame: x left, y up, z along), w wide and h thick, wearing one strip of the plank photograph

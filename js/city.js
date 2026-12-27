@@ -10,7 +10,7 @@ import {plant} from './green.js';import {para,trunks} from './para.js';import {d
 import {earth,tufts,G as GT} from './ground.js';
 import {dirt} from './dirt.js';
 import {furnish,poles,POLE} from './furn.js';
-import {post,plantTrees,makeStalls,makeLamps,makeBeds,solids,clearProps,stalls} from './props.js';
+import {reach,post,plantTrees,makeStalls,makeLamps,makeBeds,solids,clearProps,stalls} from './props.js';
 import {buildPlaces,cleared,overbridge,places} from './landmarks.js';
 export {plantTrees};
 const CH=260;
@@ -60,7 +60,7 @@ if(st>1.5&&st<2.5&&P.y>0.){ // curtain wall: panels of slightly bent glass, a co
   float fr=max(ln(P.x+mw*.5,mw,.055,fw.x),max(smoothstep(.045+fw.y,.045-fw.y,abs(by-.86)),smoothstep(.05+fw.y,.05-fw.y,min(by,3.1-by))));
   col=mix(col,sd<.5?vec3(.33,.34,.34):vec3(.07,.075,.08),fr*.85);gR=mix(gR,.45,fr);gM=mix(gM,.3,fr);
   float dst=.10+.35*smoothstep(.5,.9,n2(vec2(P.x*1.7+S,P.y*.12)))*exp(-max(0.,yt-2.)*.05)+.25*exp(-by*3.);col=mix(col,vec3(.24,.225,.19),dst*.45);gM*=1.-dst*.6;gR+=dst*.22;
-  float ce=smoothstep(.35,.1,abs(by-2.75+rd.y*.0))*step(.35,h2(vec2(floor(m/4.)+S,f)));float on=step(h2(vec2(floor(m/5.)+S*5.,f*7.+S)),.34)*sp*(1.-fr);float o3=h2(vec2(floor(m/5.)+S*3.,f*5.));gE+=mix(vec3(.80,.92,1.),vec3(1.,.80,.52),step(.62,o3))*on*uNight*(.035+.16*smoothstep(.9,2.9,by)*(.5+o3)+.45*ce*step(.25,abs(mx/mw)*2.))*(.75+.5*h)*(1.-.4*bl);
+  float ce=smoothstep(.35,.1,abs(by-2.75+rd.y*.0))*step(.35,h2(vec2(floor(m/4.)+S,f)));float on=step(h2(vec2(floor(m/5.)+S*5.,f*7.+S)),.50)*sp*(1.-fr);float o3=h2(vec2(floor(m/5.)+S*3.,f*5.));gE+=mix(vec3(.80,.92,1.),vec3(1.,.80,.52),step(.62,o3))*on*uNight*(.09+.30*smoothstep(.9,2.9,by)*(.5+o3)+.45*ce*step(.25,abs(mx/mw)*2.))*(.75+.5*h)*(1.-.4*bl);
   if(sd*7.-floor(sd*7.)<.55){float e=max(max(step(P.x,.75),step(L-.75,P.x)),step(H-.9,P.y));vec3 cc=texture2D(uC,P*.16).rgb*2.1*vec3(1.,.97,.9)*(.6+.4*smoothstep(.2,.7,n2(vec2(P.x*3.,P.y*.2))));col=mix(col,cc,e);gR=mix(gR,.9,e);gM*=1.-e;gT*=1.-e;gE*=1.-e;}
   if(P.y>H){col=texture2D(uC,P*.16).rgb*1.6;gR=.9;gM=0.;gT=0.;}
 }else{
@@ -231,6 +231,11 @@ export function buildCity(scene){
   mats.path=earth(lam(T('interlocking_concrete_pavers_d',1)),'path');
   // median railing
   for(let s=-60;s<L+90;s+=2.4)if(!gapAt(s)&&!gapAt(s+2.4)&&r()<.93){for(const h of[.75,1.15])strip2(s,h);bag.box('plain',s,at(s,0),.34,1.25,.05,.05,[.5,.13,.1])}
+  // tube light falling out of the open shops after dark: it brightens the paving under it (what is there, times one plus the light), out to the gutter
+  {const p=[],q=[],ix=[];for(const sd of[1,-1])for(let s=-40;s<L+60;s+=4){if(lane(s+2,sd,6))continue;const n=p.length/3;for(const[u,v]of[[0,0],[1,0],[1,1],[0,1]]){const e=at(s+u*4,sd*(KERB-1.6+v*(FRONT-KERB+1.6)));p.push(e.x,.262,e.z);q.push(s+u*4+(sd<0?5000:0),v)}ix.push(n,n+1,n+2,n,n+2,n+3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q,2));g.setIndex(ix);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,uniforms:{n:ENV.night},vertexShader:'varying vec2 v;uniform float n;void main(){v=uv;gl_Position=n<.5?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 v;float h(float i){return fract(sin(i*12.9898)*43758.5453);}void main(){vec3 c=vec3(0.);float b=floor(v.x/3.6);for(float k=-1.;k<2.;k++){float i=b+k,r=h(i);if(r<.30)continue;float x=(v.x/3.6-i-.5)*3.6,w=mix(1.0,2.9,1.-v.y);c+=(r<.80?vec3(.72,.92,1.):vec3(1.,.72,.40))*exp(-x*x/(w*w))*(.6+.8*h(i+9.));}gl_FragColor=vec4(c*3.4*pow(v.y,1.7),1.);}'}));m.frustumCulled=false;m.renderOrder=1;scene.add(m)}
   function strip2(s,h){const a=at(s,0),b=at(s+2.4,0);for(const n of[1,-1])bag.q('plain',s,[a.x,h,a.z],[b.x,h,b.z],[b.x,h+.06,b.z],[a.x,h+.06,a.z],[a.dz*n,0,-a.dx*n],[0,0,1,1],1,1,[.55,.15,.11])}
   // ---- metro line overhead
   const CON=[.86,.85,.82],stations=[[-30,150],[720,900],[2120,2300]];
@@ -280,16 +285,16 @@ if(!CITY){ln=step(ax,.07)*step(fract(p.y/9.),.5);ln=max(ln,HILLY?step(abs(ax-4.2
 {// new chippings, square cuts filled in, oil and old skids
 vec2 rp=mat2(.8,.6,-.6,.8)*p;vec3 g1=texture2D(uA,rp*.43).rgb,g3=texture2D(uA,rp.yx*.97+.2).rgb;float chip=smoothstep(0.030,0.055,g1.g*.5+g3.g*.5);
 if(!CITY){float sec=smoothstep(-.15,.15,sin(p.y*.0061+.6)+.35*sin(p.y*.021));vec3 nw=mix(vec3(.030,.029,.029),vec3(.135,.130,.122),chip)*(.8+.45*b.g);nw=mix(nw,vec3(.050,.048,.047),exp(-pow((ax-1.0)/.34,2.))*.55+exp(-pow((ax-3.2)/.40,2.))*.6);tar=mix(tar*(.72+.5*chip),nw,sec*(HILLY?.35:.86));float gr=smoothstep(4.1,5.2,ax+(b.g-.5)*1.4)*(1.-smoothstep(5.3,5.9,ax));tar=mix(tar,vec3(.24,.215,.18)*(.35+1.2*chip),gr*smoothstep(.35,.6,chip)*.7);}
-else tar*=.84+.32*chip;
+else tar*=.93+.14*chip;
 float cy=p.y/23.,ci=floor(cy),h1=hh(vec2(ci,3.)),h2=hh(vec2(ci,7.)),yy=(fract(cy)-.5)*23.+(h1-.5)*12.;float cut=step(h2,.42)*step(abs(yy+(a.r-.5)*.12),.28+h1*.35)*step(abs(p.x-(h1-.5)*float(CITY?14:4)),1.6+h2*5.);tar=mix(tar,vec3(.040,.039,.038)*(.7+.7*chip),cut*.85);tar=mix(tar,tar*.45,cut*0.+step(h2,.42)*smoothstep(.05,.0,abs(abs(yy)-.30-h1*.35))*step(abs(p.x-(h1-.5)*float(CITY?14:4)),1.6+h2*5.)*.8);
 vec2 op=vec2(mod(ax-.6,3.3)-1.65,mod(p.y+hh(vec2(floor(ax/3.3),floor(p.y/6.1)))*4.,6.1)-3.);float oh=hh(floor(vec2(ax/3.3,p.y/6.1))+5.);tar*=1.-.55*step(.62,oh)*smoothstep(.20+.35*oh,.0,length(op)+(a.g-.5)*.22);
 float sk=step(.82,hh(vec2(floor(p.y/31.),floor(p.x/3.4))))*smoothstep(.10,.03,abs(mod(p.x+.06*sin(p.y*.2),1.7)-.85))*smoothstep(1.,.3,abs(fract(p.y/31.)-.5)*2.6);tar*=1.-.45*sk*(.4+a.r);}
 float dust=CITY?smoothstep(9.0,11.3,ax+(b.g-.5)*2.2+(a.g-.5)*.8)*.95+smoothstep(2.7,1.3,ax+(b.r-.5))*.80+.20*smoothstep(.42,.66,texture2D(uN,p*vec2(.33,.012)+.2).g*.65+a.b*.35):HILLY?smoothstep(3.7,5.0,ax+(b.g-.5)*1.7)*1.4+smoothstep(.55,.85,texture2D(uN,p*vec2(.11,.019)).r*.65+c.g*.45)*.42:smoothstep(4.3,5.9,ax+(b.g-.5)*1.6)*1.35;vec3 du=mix(vec3(.17,.14,.105),vec3(.27,.225,.17),a.g);if(HILLY){du=mix(vec3(.150,.086,.052),vec3(.275,.172,.108),a.r*.5+a.g*.6);vec3 hg=texture2D(uG,p*.44).rgb;du=mix(du,mix(vec3(.050,.058,.020),vec3(.165,.138,.066),a.b)*(.2+1.4*hg.r)*1.35,smoothstep(5.2,6.5,ax+(b.g-.5)*2.6+(a.r-.5)*2.0)*.85);}vec3 gd=texture2D(uG,p*.47).rgb;du*=.35+1.3*gd.g;if(!CITY&&!HILLY){du*=vec3(.86,.80,.70);float gk=smoothstep(6.1,7.6,ax+(b.g-.5)*2.4+(a.r-.5)*1.1);du=mix(du,mix(vec3(.060,.082,.022),vec3(.155,.150,.060),b.b)*(.30+1.4*gd.r),gk*.92);dust=max(dust,smoothstep(5.2,5.7,ax+(a.g-.5)*.5)*1.4);}tar=mix(tar,du,clamp(dust*.75+.12*b.b,0.,1.));
-tar*=1.-.28*exp(-pow((mod(ax-1.2,3.4)-1.7)/.55,2.));
+{float lx=mod(ax-1.2,3.4)-1.7;tar*=1.-.36*exp(-pow(lx/.42,2.))*(.7+.6*b.g);if(CITY)tar*=1.+.30*exp(-pow((abs(lx)-.86)/.30,2.))*(.6+.6*c.r);}
 if(CITY){// mud carried off the building sites, dried pale brown where wheels and rain left it, and worn crossings
 vec3 m1=texture2D(uN,p*vec2(.24,.017)+.4).rgb,m2=texture2D(uN,p*.29+.1).rgb;float mp=smoothstep(.50,.68,m1.g*.5+m1.r*.2+m2.b*.3+.05*smoothstep(5.,11.,ax));tar=mix(tar,mix(vec3(.150,.112,.074),vec3(.245,.195,.138),m2.g)*(.45+1.05*gd.g),mp*.40);
 // crazed tar: a net of fine cracks in the tired stretches; at the gutter the edge has broken away to sand and grit
-float cz=(1.-smoothstep(.0,.030,abs(texture2D(uN,p*.37).g-.5)))+(1.-smoothstep(.0,.034,abs(texture2D(uN,p.yx*.31+.2).r-.5)));tar*=1.-.55*min(cz,1.)*smoothstep(.50,.60,b.g*.5+c.b*.3+.02*ax)*(1.-smoothstep(14.,40.,vViewPosition.z));
+float cz=(1.-smoothstep(.004,.016,abs(texture2D(uN,p*.37,2.6).g-.5)))+(1.-smoothstep(.004,.018,abs(texture2D(uN,p.yx*.31+.2,2.6).r-.5)));tar*=1.-.42*min(cz,1.)*smoothstep(.50,.60,b.g*.5+c.b*.3+.02*ax)*(1.-smoothstep(14.,40.,vViewPosition.z));
 float gt_=smoothstep(10.62,10.80,ax+(a.r-.5)*1.3+(b.b-.5)*1.5);tar=mix(tar,mix(vec3(.150,.128,.098),vec3(.265,.232,.182),a.b)*(.34+1.3*gd.g),gt_*.88);tar*=1.-.40*gt_*(1.-smoothstep(10.8,11.0,ax+(a.r-.5)*1.3+(b.b-.5)*1.5));
 float zz=1e3;zz=min(zz,min(abs(p.y-546.),abs(p.y-574.)));zz=min(zz,min(abs(p.y-1248.),abs(p.y-1276.)));zz=min(zz,min(abs(p.y-1686.),abs(p.y-1714.)));float zb=step(zz,1.7)*step(1.8,ax)*step(ax,11.)*step(fract(p.x/1.05),.52)*smoothstep(.36,.52,a.g*.5+b.r*.5);tar=mix(tar,vec3(.56,.54,.49),zb*.8);}
 {// swept-up dirt, squashed litter, leaves and paan stains along the gutter
@@ -314,8 +319,11 @@ gl_FragColor.a=1.-.98*uMir*clamp(wet,0.,1.);`)};
   const road=new THREE.Mesh(rg,rm);road.receiveShadow=true;road.frustumCulled=false;scene.add(road);
 }
 // coconut and betel palms
-export function plantPalms(scene,list){const r=rng(9),V=[],C=[],N=[],tri=(a,b,c,col)=>{V.push(...a,...b,...c);for(let i=0;i<3;i++){C.push(...col);N.push(0,1,0)}};
+function palm(nj){const r=rng(9),V=[],C=[],N=[],tri=(a,b,c,col)=>{V.push(...a,...b,...c);for(let i=0;i<3;i++){C.push(...col);N.push(0,1,0)}};
   const lean=y=>[.02*y*y*.35,y,0],R=(y,a,q)=>{const c=lean(y);return[c[0]+Math.cos(a)*q,c[1],Math.sin(a)*q]};for(let k=0;k<7;k++)for(let i=0;i<6;i++){const a=i*1.047,b=a+1.047,y=k*1.2,z=y+1.2,p=.2-k*.012,g=k%2?.30:.25,col=[g,g*.86,g*.68];tri(R(y,a,p),R(z,a,p),R(y,b,p),col);tri(R(y,b,p),R(z,a,p),R(z,b,p),col)}
-  const o=lean(8.4);for(let i=0;i<17;i++){const a=i*2.4,up=i<6?.75:i<12?.25:-.35,len=2.9+r()*.8;let p=o,pw=0;for(let j=1;j<=7;j++){const t=j/7,q=[o[0]+Math.cos(a)*len*t,o[1]+up*2*t-t*t*(1.7+(i%3)*.4),o[2]+Math.sin(a)*len*t],w=.62*Math.sin(Math.min(1,t*1.15)*2.75)+.03,g=.17+r()*.09,col=[g*.62,g,g*.28];for(const s of[1,-1]){const e=(u,x)=>[u[0]-Math.sin(a)*x*s,u[1]-x*.45,u[2]+Math.cos(a)*x*s];tri(p,q,e(q,w),col);tri(p,e([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],w*1.05),e(p,pw),col)}p=q;pw=w*.55}}
-  const g=new THREE.BufferGeometry();for(const[n,d]of[['position',V],['normal',N],['color',C]])g.setAttribute(n,new THREE.Float32BufferAttribute(d,3));const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),list.length),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
-  list.forEach(([s,x,k],i)=>{const o=at(s,x);M.compose(new THREE.Vector3(o.x,-.6,o.z),Q.setFromAxisAngle(Y,r()*6.3),new THREE.Vector3(k,k,k));m.setMatrixAt(i,M)});m.castShadow=true;m.frustumCulled=false;scene.add(m)}
+  const o=lean(8.4);for(let i=0;i<17;i++){const a=i*2.4,up=i<6?.75:i<12?.25:-.35,len=2.9+r()*.8;let p=o,pw=0;for(let j=1;j<=nj;j++){const t=j/nj,q=[o[0]+Math.cos(a)*len*t,o[1]+up*2*t-t*t*(1.7+(i%3)*.4),o[2]+Math.sin(a)*len*t],w=.62*Math.sin(Math.min(1,t*1.15)*2.75)+.03,g=.17+r()*.09,col=[g*.62,g,g*.28];for(const s of[1,-1]){const e=(u,x)=>[u[0]-Math.sin(a)*x*s,u[1]-x*.45,u[2]+Math.cos(a)*x*s];tri(p,q,e(q,w),col);tri(p,e([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],w*1.05),e(p,pw),col)}p=q;pw=w*.55}}
+  const g=new THREE.BufferGeometry();for(const[n,d]of[['position',V],['normal',N],['color',C]])g.setAttribute(n,new THREE.Float32BufferAttribute(d,3));return g}
+export function plantPalms(scene,list){const r=rng(9),near=palm(7),far=palm(3),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),by={},M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);
+  // in patches, so that those behind the camera and those out of the sun's square cost nothing
+  for(const l of list)(by[Math.floor(l[0]/140)+(l[1]>0?'a':'b')+(Math.abs(l[1])>45?'f':'n')]||=[]).push(l);
+  for(const q in by){const l=by[q],m=new THREE.InstancedMesh(near,mat,l.length);l.forEach(([s,x,k],i)=>{const o=at(s,x);M.compose(new THREE.Vector3(o.x,-.6,o.z),Q.setFromAxisAngle(Y,r()*6.3),new THREE.Vector3(k,k,k));m.setMatrixAt(i,M)});m.castShadow=q.endsWith('n');m.computeBoundingSphere();scene.add(m);reach.push([m,(parseInt(q)+.5)*140,1e4,near,far,q.endsWith('f')?60:130])}}

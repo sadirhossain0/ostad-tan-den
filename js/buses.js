@@ -120,7 +120,7 @@ export function*busTexSteps(k,phone,o){const H=RH(k),q=phone?.5:1,cv=document.cr
   const t=new THREE.CanvasTexture(cv);t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.anisotropy=phone?2:8;return t}
 export const busGLSL=k=>{const H=RH(k);return`
 if(mk==9){bool sd=abs(vN_.x)>.52,up=vN_.y>.66&&vO.y>2.;vec2 q=sd?vec2(${TW/2}.+vO.z*${k=='coach'?(PXB/1.14).toFixed(3):PXB+'.'},(vO.x>0.?${H-4}.:${2*H-4}.)-vO.y*${PXB}.):vec2((vN_.z>0.?230.:700.)+vO.x*${PXB}.,${3*H-4}.-vO.y*${PXB}.);
- vec2 sz=vec2(${TW}.,${H*6}.);vec3 cc=texture2D(uSkin,q/sz).rgb,mm=texture2D(uSkin,(q+vec2(0.,${3*H}.))/sz).rgb;cc=cc*cc*(cc*.3+.7);if(up){${k=='coach'?'cc=vec3(.92);mm=vec3(0.);':`vec2 u=vec2(980.+(vO.z+4.85)*56.,${2*H+20}.+(vO.x+1.25)*${PXB}.);cc=texture2D(uSkin,u/sz).rgb;cc=cc*cc*(cc*.3+.7);mm=vec3(0.,1.,1.);`}}${k=='coach'?'':'if(vO.y>2.42)keep_=.12;'}
+ vec2 sz=vec2(${TW}.,${H*6}.),gx=(sd?dFdx(vO.zy):dFdx(vO.xy))*${PXB}./sz,gy=(sd?dFdy(vO.zy):dFdy(vO.xy))*${PXB}./sz,tx_=vec2(dFdx(vO.z)*56.,dFdx(vO.x)*${PXB}.)/sz,ty_=vec2(dFdy(vO.z)*56.,dFdy(vO.x)*${PXB}.)/sz;vec3 cc=textureGrad(uSkin,q/sz,gx,gy).rgb,mm=textureGrad(uSkin,(q+vec2(0.,${3*H}.))/sz,gx,gy).rgb;cc=cc*cc*(cc*.3+.7);if(up){${k=='coach'?'cc=vec3(.92);mm=vec3(0.);':`vec2 u=vec2(980.+(vO.z+4.85)*56.,${2*H+20}.+(vO.x+1.25)*${PXB}.);cc=textureGrad(uSkin,u/sz,tx_,ty_).rgb;cc=cc*cc*(cc*.3+.7);mm=vec3(0.,1.,1.);`}}${k=='coach'?'':'if(vO.y>2.42)keep_=.12;'}
  if(min(mm.r,min(mm.g,mm.b))>.5&&!up)discard;
  #ifdef DOUBLE_SIDED
  if(!gl_FrontFacing){cc=${k=='coach'?'vec3(.085,.08,.075);if(false)cc=':''}vO.y>2.52?vec3(.36,.33,.26):vO.y>1.55?vec3(.30,.27,.20):vec3(.10,.17,.14);cc*=.86+.14*step(.03,abs(fract(vO.z*.85)-.5));mm=vec3(0.,0.,1.);diffuseColor.rgb=cc;mk=6;}else

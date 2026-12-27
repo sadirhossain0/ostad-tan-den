@@ -4,6 +4,7 @@ import {img,noiseTex} from './paint.js';
 import {FINE,ENV} from './parts.js';
 import {species,leafAtlas} from './flora.js';
 import {fixed,wind} from './props.js';
+import {area,TRACK} from './street.js';import {noise} from './util.js';
 let gt,nz;export const G={get value(){if(!gt){gt=new THREE.Texture(img.ground);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.anisotropy=8;gt.needsUpdate=true}return gt}};
 const N={get value(){return nz??=noiseTex()}};
 // kind: 'land' fields, 'soil' trodden earth, 'kerb' chipped paint on concrete
@@ -42,3 +43,55 @@ float ch=smoothstep(.685,.71,w+.12*up+.10*low);c=mix(c,vec3(.235,.215,.185)*(.45
 // clumps of real grass; list of [s,x,y,yaw,scale]
 export function tufts(scene,list,kind='grass',far=80){if(!FINE)list=list.filter((_,i)=>i%2==0);if(!list.length)return;const a=leafAtlas(),m=wind(new THREE.MeshLambertMaterial({map:a,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:true,color:GREEN}),'.012',.1);fixed(scene,species()[kind],m,list,0,far,false)}
 export const GREEN=0xd2caa8;
+
+// A fresh road cutting: sandy clay in faint tilted beds, rain gullies, spade marks, crumbs at the foot, dark turf soil at the lip.
+// C: metres along the road, height above the sea, height above the road, depth below the lip. It is looked at from the side, so it cannot smear.
+export const CUT=()=>`float hc_(float k){return fract(sin(k*91.7)*4758.5);}
+vec3 cutEarth(vec4 C,float z,out float H){vec2 q=C.xy;float px=max(length(dFdx(q)),length(dFdy(q))),nr=1.-smoothstep(.004,.022,px);vec3 n1=texture2D(uN,q*.10).rgb,n2=texture2D(uN,q*.021+.3).rgb;float d=texture2D(uG,q*.45).g;
+float g=texture2D(uN,vec2(q.x*.026+(n1.b-.5)*.010,C.z*.0030+.13)).g,gl=smoothstep(.52,.34,g)*smoothstep(.1,.9,C.z);
+float L=q.y+(n2.b-.5)*.8+(n1.b-.5)*.10+q.x*.05,t=L/.27+.55*sin(L*1.7)+.4*sin(L*.63+2.),i=floor(t),f=t-i+(n1.g-.5)*.10,hb=hc_(i),hk=hc_(i+17.),dl=1.-smoothstep(.0,.13,min(f,1.-f));
+vec3 c=mix(vec3(.262,.114,.044),vec3(.430,.222,.092),clamp(n2.g*.7+n1.g*.6-.15,0.,1.));float bs=smoothstep(.30,.62,n2.r*.4+n1.b*.6);c*=mix(1.,mix(.88,1.11,hb),.35+.65*bs);c=mix(c,vec3(.47,.275,.135),step(.82,hk)*.26*bs);c=mix(c,vec3(.250,.092,.036),step(hk,.18)*.24*bs);c*=1.-.07*dl*bs;
+c*=.66+.68*d;${FINE?'float d2=texture2D(uG,q*1.55+.4).g;c*=.74+.52*d2;':''}c*=1.-.26*gl;c*=.86+.28*n1.r;
+float ft=smoothstep(.85,.10,C.z+(n1.b-.5)*.9+(n1.g-.5)*.4);c=mix(c,vec3(.375,.190,.080)*(.35+1.3*d),ft*.65);
+float tl=smoothstep(.60,.10,C.w+(n1.g-.5)*.6+(n1.b-.5)*.4);c=mix(c,vec3(.088,.056,.028)*(.4+1.2*d),tl*.80);
+float ms=smoothstep(.55,.67,n2.g*.42+n2.b*.30+n1.g*.28+gl*.05+.05*smoothstep(3.,0.,C.z));c=mix(c,vec3(.080,.098,.030)*(.35+1.3*d),ms*.62);
+H=d*.008*nr+n1.g*.05-gl*.10-dl*.004*nr;
+${FINE?`{float m=smoothstep(.46,.56,n1.b*.55+n2.r*.45)*(1.-ft)*(1.-ms)*(1.-smoothstep(16.,36.,z));vec2 u=q+(n1.rg-.5)*.07;u.x+=u.y*.28;float v=u.y/.36,rw=floor(v),fy=v-rw,cx=u.x/.20+hc_(rw)*7.,ix=floor(cx),fx=cx-ix-.5,h=hc_(ix+rw*13.);m*=step(.22,h);
+H+=m*nr*fx*fx*.035;c*=1.-m*(.09*smoothstep(.20,.5,abs(fx))+.05*(1.-smoothstep(.0,.30,fy)));H+=d2*.003*nr;}`:''}
+return c*(1.-.42*uWet_);}
+`;
+// lumps and grooves catch the light: H is a height in metres
+export const BUMP=(H,far)=>`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1),fa=1.-smoothstep(${(far*.35).toFixed(1)},${far.toFixed(1)},vViewPosition.z);vec3 gr=fa*(dFdx(${H})*r1+dFdy(${H})*r2)/(abs(dt)+1e-9);normal=normalize(normal-sign(dt)*gr/(1.+1.5*length(gr)));}`;
+// ---- the road mesh is as wide as cars may drive; its surface is repainted here so that it looks as narrow as the real one.
+// Sajek: patched tar, solid as far as wheels go (3.9 m), then a broken edge. Boga: worn earth where wheels run, a grassy back in the middle, grass outside.
+export function narrow(scene){const o=scene.children.find(q=>q.geometry?.attributes.aR);if(!o)return console.error('hill: no road');const m=o.material,was=m.onBeforeCompile,key='narrow'+TRACK+FINE;m.customProgramCacheKey=()=>key;
+  m.onBeforeCompile=(s,r)=>{was.call(m,s,r);let f=s.fragmentShader;const cut=(a,b,c)=>{const i=f.indexOf(a),j=b?f.indexOf(b,i):i;if(i<0||j<0)return console.error('hill: road '+a);f=f.slice(0,i)+c+f.slice(j+(b||a).length)};
+    cut('vec2 p=vR;','','float rH=0.;vec2 p=vR;');
+    if(TRACK){const[bs,bl]=area.bridge,[fs,fl]=area.ford;cut('vec3 tar=texture2D(uA,p*.19)','tar=e;}',`vec3 tar;{float bd=abs(p.y-${bs}.);if(bd<${bl}.-.3)discard;
+float q0=p.x+sin(p.y*.083)*.07+sin(p.y*.031+1.)*.11,aq=abs(q0),jt=(a.r-.5)*.10+(b.g-.5)*.16;float r1=exp(-pow((ax-1.12+jt)/.40,2.)),r2=exp(-pow((ax-2.58+jt)/.36,2.));
+vec3 g=texture2D(uG,p*.44).rgb,g2=texture2D(uG,p.yx*.17+.4).rgb,la=texture2D(uA,p*.36).rgb;
+vec3 e=mix(vec3(.205,.098,.044),vec3(.345,.186,.090),a.g*.5+b.g*.5)*(.40+1.2*g.g)*(.70+.60*g2.g);e=mix(e,la*vec3(1.75,1.55,1.15),.35);
+vec3 du=vec3(.385,.232,.128)*(.66+.42*a.g)*(.72+.56*g.g);e=mix(e,du,max(r1,r2)*(.50+.4*b.g));
+e*=1.-.26*(smoothstep(.22,.0,abs(ax-1.62+jt))+smoothstep(.22,.0,abs(ax-.62+jt))+smoothstep(.24,.0,abs(ax-3.06+jt)))*(.35+a.r);
+float stn=smoothstep(.60,.72,g.g*.55+a.b*.5)*(1.-max(r1,r2)*.8);e=mix(e,vec3(.33,.235,.160)*(.30+1.3*g2.g),stn*.6);
+float tw_=0.;${area.towns.map(t=>`tw_=max(tw_,1.-smoothstep(${(t[1]*.75).toFixed(1)},${(t[1]*1.05).toFixed(1)},abs(p.y-${t[0]}.)+(c.r-.5)*14.));`).join('')}
+float mid=(1.-smoothstep(.20,.56,aq+(a.r-.5)*.45))*smoothstep(.36,.50,b.g*.45+a.g*.55),out_=max(smoothstep(2.95,3.45,ax+(b.g-.5)*.7+(a.g-.5)*.5+(a.r-.5)*.3),.55*exp(-pow((ax-1.86+jt)/.20,2.))*smoothstep(.50,.62,a.g*.5+b.r*.5)),gk=max(mid*.86,out_*(.72+.28*smoothstep(.35,.6,c.g)))*(1.-.9*tw_);
+float fd=abs(p.y-${fs}.),fw=smoothstep(${fl}.+9.,${fl}.-1.,fd);gk*=1.-fw;
+e=mix(e,mix(vec3(.066,.080,.025),vec3(.205,.168,.078),b.b*.55+a.r*.45)*(.16+1.62*g.r)*(.72+.56*a.b)*(.80+.40*smoothstep(.25,.75,a.g)),gk);e=mix(e,du,tw_*smoothstep(1.9,3.4,ax)*(.35+.3*b.r));
+float rt=max(r1,r2);wet=max(uRain*(.30+.65*rt)*(1.-.55*gk),fw*(.35+.6*smoothstep(.3,.7,a.r*.5+b.g*.6)));wet=max(wet,rt*smoothstep(.68,.74,c.g*.55+b.b*.5)*.9);e=mix(e,e*vec3(.36,.33,.31),wet);wet*=.8;float nr=1.-smoothstep(.005,.024,max(length(dFdx(p)),length(dFdy(p))));rH=-.075*rt+(b.g*.05+(gk*g.r*.018+g.g*.012+stn*.008)*nr);tar=e;}`)}
+    else{cut('ln*(HILLY?.8:.62)','','0.');cut('diffuseColor.rgb=tar;','',`{float d=ax-clamp(4.24+(b.g-.5)*1.1+(b.b-.5)*.5+(a.g-.5)*.45+(a.r-.5)*.14,3.9,4.6),of=smoothstep(-.025,.03,d);
+float pl=step(ax,.055)*step(fract(p.y/9.),.33)*smoothstep(.50,.60,c.g*.35+b.r*.30+a.g*.35);tar=mix(tar,vec3(.42,.40,.35),pl*.55*(1.-uRain*.4));
+vec2 pq=p/vec2(2.15,6.7)+vec2(.5,(b.r-.5)*.03),pi_=floor(pq),pf_=fract(pq)+(a.rg-.5)*.05;float ph_=hh(pi_+9.),in_=step(.72,ph_)*step(.10,pf_.x)*step(pf_.x,.84)*step(.2,pf_.y)*step(pf_.y,.42+.5*fract(ph_*17.));tar=mix(tar,ph_>.86?vec3(.040,.039,.038)*(.55+.9*gd.b):vec3(.105,.098,.088)*(.35+1.3*gd.b),in_*(.35+.6*smoothstep(.35,.6,a.g)));
+vec2 hq=p/vec2(1.9,5.3),hi=floor(hq),hf=(fract(hq)-.5)*vec2(1.9,5.3);float h0=hh(hi+3.),hr=.14+.30*fract(h0*31.),hl=length((hf-vec2(fract(h0*7.)-.5,(fract(h0*13.)-.5)*3.))*vec2(1.,.75))+(a.r-.5)*.14+(a.g-.5)*.24,on=step(.80,h0),ho=on*smoothstep(hr,hr-.05,hl);
+vec3 so=mix(vec3(.205,.115,.058),vec3(.350,.212,.112),a.g*.6+b.g*.4)*(.35+1.3*gd.g)*(1.-.45*uRain);
+tar*=1.-.45*on*smoothstep(hr+.12,hr,hl)*(1.-ho);tar*=1.-.42*smoothstep(-.20,-.01,d)*(1.-of);tar=mix(tar,so,clamp(smoothstep(-1.1,.1,d)*smoothstep(.36,.60,b.b*.5+a.g*.5)*.85,0.,.8)*(1.-of));
+vec3 gv=mix(so,vec3(.27,.235,.19)*(.25+1.5*gd.b)*(1.-.4*uRain),.55*smoothstep(.75,.0,d)*smoothstep(.4,.6,a.b));float gk=smoothstep(.10,.95,d+(b.r-.5)*1.1+(a.g-.5)*.9+(a.r-.5)*.5);
+gv=mix(gv,mix(vec3(.060,.076,.024),vec3(.200,.165,.078),b.b*.55+a.r*.45)*(.18+1.6*gd.r)*(1.-.25*uRain)*(.80+.40*smoothstep(.25,.75,a.g)),gk*.9);float of2=max(of,ho*.85);tar=mix(tar,gv,of2);
+wet=mix(wet,uRain*mix(.42*smoothstep(.45,.62,b.g*.5+a.g*.5),.95,ho*(1.-of)),of2);float nr=1.-smoothstep(.005,.024,max(length(dFdx(p)),length(dFdy(p))));rH=-.045*of2+of*(b.g*.04+(gd.g*.010+gk*gd.r*.018)*nr);}
+diffuseColor.rgb=tar;`)}
+    if(FINE)cut('vec3 rn=texture2D(uB,p*.19)','',BUMP('rH',34)+'vec3 rn=texture2D(uB,p*.19)');s.fragmentShader=f}}
+// ridge behind ridge, bluer and paler, with haze lying between them. They go along with the eye, being hours away
+export function ridges(scene){const pos=[],aH=[],idx=[],n=FINE?190:96,W=[[1130,6,90,.0,13.3],[1190,38,100,.34,9.1],[1250,70,110,.66,6.6],[1310,102,120,1.,4.7]];for(const[R,y0,am,k,f]of W){const o=pos.length/3;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,q=u=>{const c=Math.cos(a)*u,s=Math.sin(a)*u;return noise(c+31+k*9,s+17)},e=y0+am*(q(f)*.58+q(f*2.7)*.28+q(f*6)*.14-.42);pos.push(Math.cos(a)*R,-330,Math.sin(a)*R,Math.cos(a)*R,e,Math.sin(a)*R);aH.push(k,e+330,k,0);if(i){const b=o+i*2;idx.push(b-2,b-1,b,b,b-1,b+1)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aH',new THREE.Float32BufferAttribute(aH,2));g.setIndex(idx);const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});m.customProgramCacheKey=()=>'ridge';m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aH;varying vec2 vH;').replace('#include <project_vertex>','vH=aH;vec4 mvPosition=viewMatrix*vec4(position+cameraPosition-vec3(0.,uHill[0].y*.35,0.),1.);gl_Position=projectionMatrix*mvPosition;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vH;').replace('#include <fog_fragment>','{vec3 t=mix(vec3(.24,.40,.40),vec3(.70,.83,.93),vH.x);gl_FragColor.rgb=fogColor*mix(t,vec3(1.),fogFar<140.?1.:smoothstep(10.,130.,vH.y)*.55);}')};
+  const o=new THREE.Mesh(g,m);o.frustumCulled=false;scene.add(o)}
