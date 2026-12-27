@@ -60,7 +60,7 @@ if(st>1.5&&st<2.5&&P.y>0.){ // curtain wall: panels of slightly bent glass, a co
   float fr=max(ln(P.x+mw*.5,mw,.055,fw.x),max(smoothstep(.045+fw.y,.045-fw.y,abs(by-.86)),smoothstep(.05+fw.y,.05-fw.y,min(by,3.1-by))));
   col=mix(col,sd<.5?vec3(.33,.34,.34):vec3(.07,.075,.08),fr*.85);gR=mix(gR,.45,fr);gM=mix(gM,.3,fr);
   float dst=.10+.35*smoothstep(.5,.9,n2(vec2(P.x*1.7+S,P.y*.12)))*exp(-max(0.,yt-2.)*.05)+.25*exp(-by*3.);col=mix(col,vec3(.24,.225,.19),dst*.45);gM*=1.-dst*.6;gR+=dst*.22;
-  float ce=smoothstep(.35,.1,abs(by-2.75+rd.y*.0))*step(.35,h2(vec2(floor(m/4.)+S,f)));float on=step(h2(vec2(floor(m/5.)+S*5.,f*7.+S)),.34)*sp*(1.-fr);float o3=h2(vec2(floor(m/5.)+S*3.,f*5.));gE+=mix(vec3(.80,.92,1.),vec3(1.,.80,.52),step(.62,o3))*on*uNight*(.035+.16*smoothstep(.9,2.9,by)*(.5+o3)+.45*ce*step(.25,abs(mx/mw)*2.))*(.75+.5*h)*(1.-.4*bl);
+  float ce=smoothstep(.35,.1,abs(by-2.75+rd.y*.0))*step(.35,h2(vec2(floor(m/4.)+S,f)));float on=step(h2(vec2(floor(m/5.)+S*5.,f*7.+S)),.50)*sp*(1.-fr);float o3=h2(vec2(floor(m/5.)+S*3.,f*5.));gE+=mix(vec3(.80,.92,1.),vec3(1.,.80,.52),step(.62,o3))*on*uNight*(.09+.30*smoothstep(.9,2.9,by)*(.5+o3)+.45*ce*step(.25,abs(mx/mw)*2.))*(.75+.5*h)*(1.-.4*bl);
   if(sd*7.-floor(sd*7.)<.55){float e=max(max(step(P.x,.75),step(L-.75,P.x)),step(H-.9,P.y));vec3 cc=texture2D(uC,P*.16).rgb*2.1*vec3(1.,.97,.9)*(.6+.4*smoothstep(.2,.7,n2(vec2(P.x*3.,P.y*.2))));col=mix(col,cc,e);gR=mix(gR,.9,e);gM*=1.-e;gT*=1.-e;gE*=1.-e;}
   if(P.y>H){col=texture2D(uC,P*.16).rgb*1.6;gR=.9;gM=0.;gT=0.;}
 }else{

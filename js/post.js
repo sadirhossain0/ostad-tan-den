@@ -69,7 +69,9 @@ void main(){vec2 U=u;
  c+=texture(B,u).rgb*gl+texture(C,u).rgb*gl*1.5+texture(E,u).rgb*gl*1.3+fine(texture(L,u).rgb);vec2 q=u-.5;c*=1.-dot(q,q)*.38;
  c=CustomToneMapping(c);
  // the film stock: x night, green-blue shadows and amber lamps; y rain, cool and a little drained; z low sun, everything towards honey
- float lm=dot(c,vec3(.2126,.7152,.0722));vec3 g=c*mix(vec3(.66,1.02,1.16),vec3(1.13,1.0,.80),smoothstep(.03,.42,lm));c=mix(c,g*1.04,gr.x);c=mix(c,mix(vec3(lm),c,.86)*vec3(.94,1.0,1.05),gr.y);c=mix(c,c*mix(vec3(.90,.92,1.08),vec3(1.09,1.0,.86),smoothstep(.05,.55,lm)),gr.z);c=clamp(mix(c,c*c*(3.-2.*c),.09*max(gr.x,gr.y)),0.,1.);
+ float lm=dot(c,vec3(.2126,.7152,.0722));vec3 g=c*mix(vec3(.66,1.02,1.16),vec3(1.13,1.0,.80),smoothstep(.03,.42,lm));c=mix(c,g*1.04,gr.x);
+ // in the dark the eye loses colour before it loses shape
+ c=mix(mix(vec3(lm)*vec3(.86,1.,1.2),c,smoothstep(.0,.06,lm)*.65+.35),c,1.-gr.x);c=mix(c,mix(vec3(lm),c,.86)*vec3(.94,1.0,1.05),gr.y);c=mix(c,c*mix(vec3(.90,.92,1.08),vec3(1.09,1.0,.86),smoothstep(.05,.55,lm)),gr.z);c=clamp(mix(c,c*c*(3.-2.*c),.09*max(gr.x,gr.y)),0.,1.);
  c=sRGBTransferOETF(vec4(c,1.)).rgb;c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.55)-.5)/170.;o=vec4(c,1.);}`});
   const go=(m,t)=>{quad.material=m;renderer.setRenderTarget(t);quad.render(renderer)};let W=1,Hh=1;
   return{rt,fin,ao:true,setSize(w,h){W=w;Hh=h;rt.setSize(w,h);const a=[Math.ceil(w/2),Math.ceil(h/2)],b=[Math.ceil(w/4),Math.ceil(h/4)],c=[Math.ceil(w/16),Math.ceil(h/16)];aoA.setSize(...a);aoB.setSize(...a);b1.setSize(...b);b2.setSize(...b);c1.setSize(...c);c2.setSize(...c);d1.setSize(Math.ceil(w/40),Math.ceil(h/40));d2.setSize(Math.ceil(w/40),Math.ceil(h/40));sr.setSize(...a);vl.setSize(...b);vb.setSize(...b);this.lit=1;sq_.setSize(...a);lens.px.value.set(1/a[0],1/a[1]);fin.uniforms.one.value.set(1/w,1/h)},

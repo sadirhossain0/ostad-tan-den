@@ -57,7 +57,8 @@ export function carTex(k,phone){const S=SH[k],q=phone?.5:1,cv=document.createEle
 // goes into the vehicle shader: pick the view by the way the surface faces, then read colour and what it is made of
 export const CARGLSL=`
 if(mk==9){bool sd=abs(vN_.x)>.50;vec2 q=sd?vec2(${W/2}.+vO.z*${PX}.,${H-4}.-vO.y*${PX}.):vec2((vN_.z>0.?215.:645.)+vO.x*${PX}.,${2*H-4}.-vO.y*${PX}.);
- vec2 sz=vec2(${W}.,${H*4}.);vec3 cc=texture2D(uSkin,q/sz).rgb,mm=texture2D(uSkin,(q+vec2(0.,${2*H}.))/sz).rgb;cc=cc*cc*(cc*.3+.7);if(min(mm.r,min(mm.g,mm.b))>.5&&abs(vO.x)>.4)discard;
+ // the view jumps at the edge of the roof: hand over the true slope, or that edge shows as a row of dots
+ vec2 sz=vec2(${W}.,${H*4}.),gx=(sd?dFdx(vO.zy):dFdx(vO.xy))*${PX}./sz,gy=(sd?dFdy(vO.zy):dFdy(vO.xy))*${PX}./sz;vec3 cc=textureGrad(uSkin,q/sz,gx,gy).rgb,mm=textureGrad(uSkin,(q+vec2(0.,${2*H}.))/sz,gx,gy).rgb;cc=cc*cc*(cc*.3+.7);if(min(mm.r,min(mm.g,mm.b))>.5&&abs(vO.x)>.4)discard;
  float trim=max(mm.r,max(mm.g,mm.b));diffuseColor.rgb=mix(diffuseColor.rgb*cc,cc,smoothstep(.25,.75,trim));mk=mm.r>.5?1:mm.g>.5?(cc.r>.22&&cc.g<.10?5:cc.r>cc.b*2.5?7:4):mm.b>.5?(cc.r>.3?2:3):0;if(mk==4&&vO.z<0.)mk=1;}`;
 // what closes the player's own car from below: floor pan, sump and the dark behind each wheel
 export function carPan(){const S=SH.car,[wf,wr]=S.wh,D=0x0b0b0b,K={k:SOFT};return[box(S.w*1.72,.05,3.9,0,S.bot+.06,0,D,K),box(S.w*1.45,.42,.86,0,S.bot+.27,wf,D,K),box(S.w*1.45,.26,.86,0,S.bot+.19,wr,D,K),box(.5,.10,.8,.1,S.bot,wf-.1,0x1c1c1c,K)]}
