@@ -171,7 +171,7 @@ if(mk==9){vec3 cc=texture2D(uSkin,vG_).rgb,mm=texture2D(uSkin,vG_+vec2(0.,.5)).r
  if(!gl_FrontFacing){if(mm.r>.5)discard;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33))),.82)*.55+vec3(.060,.052,.042);mk=6;}else
  #endif
  {keep_=fract(vG_.y*2.)<0.&&vG_.x<0.?0.:1.;float trim=max(mm.r,max(mm.g,mm.b));diffuseColor.rgb=mix(diffuseColor.rgb*cc,cc,smoothstep(.25,.75,trim));bool fx=mm.g>.5&&mm.b>.5;mk=fx?0:mm.r>.5?1:mm.b>.5?(cc.r>.3?2:3):0;}}`;
-export function gariTex(k,phone,own){const s=SH[k],q=phone?.5:1,cv=document.createElement('canvas');cv.width=s.W*q;cv.height=s.H*2*q;const g=cv.getContext('2d'),r=rng(k.length*7+3);g.scale(q,q);const G='#f00',TR='#00f',FIX='#0ff',HOLE='#fff';g.fillStyle='#fff';g.fillRect(0,0,s.W,s.H);g.fillStyle='#000';g.fillRect(0,s.H,s.W,s.H);
+export function gariTex(k,phone,own){const s=SH[k],q=phone?.5:1,cv=document.createElement('canvas');cv.width=s.W*q;cv.height=s.H*2*q;const g=cv.getContext('2d',{willReadFrequently:k=='truck'}),r=rng(k.length*7+3);g.scale(q,q);const G='#f00',TR='#00f',FIX='#0ff',HOLE='#fff';g.fillStyle='#fff';g.fillRect(0,0,s.W,s.H);g.fillStyle='#000';g.fillRect(0,s.H,s.W,s.H);
   let c,fl=0;const K=s.k,X=u=>c.px+(u-c[0])*K,Y=v=>c.py+(c[3]-v)*K,both=(m,f)=>{f(0);if(m){g.save();g.translate(0,s.H);f(1);g.restore()}},
   at=(n,f)=>{if(s.r[n+'L']){fl=1;at_(n+'L',f);fl=0}at_(n,f)},at_=(n,f)=>{c=s.r[n];g.save();g.beginPath();const w=(c[1]-c[0])*K+2,h=(c[3]-c[2])*K+2;g.rect(c.px-1,c.py-1,w,h);g.rect(c.px-1,c.py-1+s.H,w,h);g.clip();f();g.restore()},
   R=(a,b,d,e,col,m,rad=0)=>both(m,z=>{g.beginPath();g.roundRect(X(a),Y(e),(d-a)*K,(e-b)*K,rad*K);g.fillStyle=z?m:col;g.fill()}),
