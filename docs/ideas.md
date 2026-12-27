@@ -43,6 +43,11 @@ Also later: lightning in a storm, cloth that moves on banners and awnings, stall
 In: nothing drawn behind the eye, fewer details far away, particles reused, places built from numbers instead of files.
 Later: skip what is hidden behind buildings, paint the light of fixed lamps into the ground, a smaller voice file (it is the largest one).
 
+## Street life
+
+In: stains, cracks, litter and leaves on the ground; crowds; traffic that decides for itself; low sun in haze; a real walk cycle for people.
+Later: hands that reach for the door or the rail when getting on, traffic that is hit and pushed with full physics.
+
 ## Way of working
 
 Give each part (own vehicle, cockpit, buildings, road and trees, shops, buses and trucks, people and animals) to one maker.
@@ -68,3 +73,17 @@ Decided: later, not now. Nothing is installed yet. None of these run in the brow
 
 First step then: choose the engine, since that decides which of the others can be used. Check each licence before use.
 A quicker way to a desktop game is to wrap the web version in an app window; the look and the play stay the same.
+
+More tools from the reels, also for then:
+
+| Tool | What it would give |
+|---|---|
+| [Rapier](https://github.com/dimforge/rapier) | physics that also runs in a browser: the one to try first for better crashes in the web version |
+| [Blender link for Claude](https://github.com/ahujasid/mcp-for-blender) | hand-made models; needs Blender open on a computer |
+| [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | a 3D model from one picture; needs a strong graphics card |
+| [godogen](https://github.com/htdt/godogen) | help with starting a Godot project |
+| [Game studio agents](https://github.com/Donchitos/Claude-Code-Game-Studios) | ready-made helper roles |
+| [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) | music for the radio |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) | voices; check first whether it speaks Bangla |
+
+Not needed: Babylon.js and Phaser (the game already runs on three.js), Unity link, Blockbench and Pixelorama (blocky and pixel looks), ComfyUI.
