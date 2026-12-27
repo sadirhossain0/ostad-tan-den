@@ -13,7 +13,7 @@ import {G as GT,GREEN,CUT,BUMP,narrow} from './ground.js';
 import * as P from './paint.js';
 import {saikat,jhau,keya} from './saikat.js';
 const O={},A0={},B0={},NEAR=130;let D,BR=[2457,7],LOT=[1500,24,27];
-export const SEA=-3.3,TIDE=30;                                 // level of the sea; how far the middle of the tide lies below the high-water line
+export const SEA=-4.31,TIDE=14;                                 // level of the sea; how far the middle of the tide lies below the high-water line
 // the road frame, but far from the road it stops following every bend, so that nothing folds over
 export function fr(s,x,o={}){const c=clamp(x,-NEAR,NEAR);at(s,c,o);if(x!==c){at(s-170,0,A0);at(s+170,0,B0);let a=B0.x-A0.x,b=B0.z-A0.z;const l=Math.hypot(a,b);o.x+=b/l*(x-c);o.z-=a/l*(x-c)}return o}
 const cr=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
@@ -23,14 +23,14 @@ export const coast=s=>{const f=clamp(s/street.step,0,street.n-1.001),i=f|0;retur
 export const waterAt=s=>coast(s)+TIDE;
 const drop=c=>clamp((c-9)*.42,5,17);
 // the ground on the sea side, d metres from the middle of the road
-export function sand(s,d){const c=coast(s),w=drop(c),b=Math.abs(s-BR[0]);let y=-2.0*smooth(8.3,8.3+w,d);if(d>8.3+w)y-=.55*clamp((d-8.3-w)/Math.max(3,c-8.3-w),0,1)+Math.max(0,d-c)*.025;
-  if(d>9&&d<c-1)y+=(noise(s/9,d/7)-.5)*.5*smooth(9,14,d)*smooth(c-1,c-9,d);if(b<16)y=lerp(y,Math.min(y,-3.15),(1-smooth(4,13,b))*smooth(5,8,d));return y}
+export function sand(s,d){const c=coast(s),w=drop(c),b=Math.abs(s-BR[0]);let y=-3.2*smooth(8.3,8.3+w,d);if(d>8.3+w)y-=.55*clamp((d-8.3-w)/Math.max(3,c-8.3-w),0,1)+Math.max(0,d-c)*.04;
+  if(d>9&&d<c-1)y+=(noise(s/9,d/7)-.5)*.5*smooth(9,14,d)*smooth(c-1,c-9,d);if(b<16)y=lerp(y,Math.min(y,-4.15),(1-smooth(4,13,b))*smooth(5,8,d));return y}
 // the hill side: the height model is a 30 m grid, so its foot is drawn 20 m nearer and may stand as steep as sandy clay does
 export function hill(s,x){return x>8&&PAD.length?yard(s,x,slope(s,x)):slope(s,x)}
 function slope(s,x){if(x<7.2)return 0;const u=x+20*Math.exp(-(x-7)/34);fr(s,u,O);let h=Math.max(0,dem(O.x,O.z)-1.2);h*=smooth(6.8,30,x);const k=.62+.9*noise(s/33,4.3);h=Math.min(h,(x-7.6)*k*1.35+noise(s/7,x/6)*1.6*smooth(7.6,10,x));
   const l=smooth(LOT[1]+16,LOT[1]-2,Math.abs(s-LOT[0]));h*=1-l*(1-smooth(LOT[2],LOT[2]+16,x));                         // the entrance yard at Himchhari was levelled
   if(h>.4)h+=((noise(s/3.1,x/9)-.5)*1.5+(noise(s/11,x/13)-.5)*3)*smooth(.4,4,h)*smooth(9,14,x);
-  const b=Math.abs(s-BR[0]);if(b<40)h=lerp(h,Math.min(h,-2.7+Math.max(0,b-4)*.5+Math.max(0,x-50)*.25),(1-smooth(14,40,b))*smooth(5.6,8,x));return Math.max(h,b<20?-3.2:-.15)}
+  const b=Math.abs(s-BR[0]);if(b<40)h=lerp(h,Math.min(h,-3.7+Math.max(0,b-4)*.5+Math.max(0,x-50)*.25),(1-smooth(14,40,b))*smooth(5.6,8,x));return Math.max(h,b<20?-4.2:-.15)}
 // level yards for the houses that are really there
 let PAD=[];export const pads=l=>{PAD=[];for(const q of l)for(let k=Math.floor((q[0]-30)/40);k<=Math.floor((q[0]+30)/40);k++)(PAD[k]||=[]).push(q)};
 const yard=(s,x,h)=>{const l=PAD[Math.floor(s/40)];if(l)for(const[a,b,w,d,y]of l){const e=Math.max(Math.abs(s-a)-w,Math.abs(x-b)-d);if(e<7)h=lerp(y,h,smooth(0,7,e))}return h};
@@ -51,14 +51,14 @@ vS=aS;{float u=aS.y;if(u>-3.&&u<520.){float p=ph(aS.x,u),k=floor(p);transformed.
 float s=vS.x,u=vS.y,z_=vViewPosition.z,nr=1.-smoothstep(25.,90.,z_);vec3 a=texture2D(uN,vW.xz*.11).rgb,b=texture2D(uN,vW.xz*.017).rgb,c=texture2D(uN,vW.xz*.63).rgb;float gr=texture2D(uG,vW.xz*.7).g;
 // the last wave: how far up the sand its edge has run
 float t0=uT/7.5+bend(s)*.35,k0=floor(t0),f0=t0-k0,t1=t0*.83+.37+.2*sin(s*.031),k1=floor(t1),f1=t1-k1;
-float R0=9.+15.*nS(s/38.,k0),R1=6.+13.*nS(s/29.+9.,k1+.5);float up0=smoothstep(0.,.26,f0)*(1.-smoothstep(.24,1.,f0)),up1=smoothstep(0.,.26,f1)*(1.-smoothstep(.24,1.,f1));
+float R0=6.+9.5*nS(s/38.,k0),R1=4.+8.*nS(s/29.+9.,k1+.5);float up0=smoothstep(0.,.26,f0)*(1.-smoothstep(.24,1.,f0)),up1=smoothstep(0.,.26,f1)*(1.-smoothstep(.24,1.,f1));
 float lob=(nS(s/6.3,3.)-.5)*3.6+(nS(s/2.1,5.)-.5)*1.1+(a.r-.5)*1.6;float e0=2.-R0*up0+lob*up0,e1=2.-R1*up1-lob*.8*up1,E=min(e0,e1);
 float hw=u+${TIDE}.+(b.g-.5)*9.+(a.g-.5)*3.;
-vec3 dry=mix(vec3(.215,.182,.134),vec3(.310,.268,.204),b.r*.6+a.b*.5)*(.52+.92*gr);dry*=1.-.30*smoothstep(.56,.68,c.g*.5+a.r*.5)*nr;                 // foot marks and crumbs
+float c2=texture2D(uN,vW.xz*1.7).r;vec3 dry=mix(vec3(.212,.182,.138),vec3(.302,.264,.206),b.r*.6+a.b*.5)*(.66+.66*gr);dry*=1.-.20*smoothstep(.50,.72,c2*.6+a.r*.4)*nr;dry*=.90+.2*c.g;                 // foot marks and crumbs
 float tr=0.;for(int i=0;i<3;i++){float q=float(i),c0=-${TIDE}.+6.+q*4.3+sin(s*.011+q*2.)*3.+sin(s*.037+q)*1.1;tr=max(tr,smoothstep(.24,.12,abs(abs(u-c0)-.78)));}  // quad bikes and jeeps have been along
 float line=smoothstep(.9,.0,abs(hw-(nS(s/9.,2.)-.5)*3.))*smoothstep(.50,.62,a.r*.5+c.b*.5);dry=mix(dry,vec3(.075,.058,.036),line*.75);                          // weed and shell at the last tide's edge
-vec3 damp=mix(vec3(.150,.122,.086),vec3(.205,.170,.122),a.b)*(.72+.5*gr);float wt=max(smoothstep(-2.5,6.,hw),uWet*.85);vec3 col=mix(dry,damp,wt);col*=1.-.26*tr*(1.-smoothstep(-13.,-8.,u));
-float rip=texture2D(uN,vec2(s*.055,u*.33)).g;float film=smoothstep(-22.,-6.,u+(rip-.5)*9.+(b.b-.5)*8.);film=max(film,uWet*.35*smoothstep(.45,.6,b.g));col*=1.-.38*film;sky_=film*.62;mr_=film*.75;
+vec3 damp=mix(vec3(.150,.122,.086),vec3(.205,.170,.122),a.b)*(.72+.5*gr);float wt=max(smoothstep(-2.5,6.,hw),uWet*.85);vec3 col=mix(dry,damp,wt);col*=1.-.26*tr*(1.-smoothstep(-11.,-6.,u));
+float rip=texture2D(uN,vec2(s*.055,u*.33)).g;float film=smoothstep(-15.,-5.,u+(rip-.5)*6.+(b.b-.5)*5.);film=max(film,uWet*.35*smoothstep(.45,.6,b.g));col*=1.-.38*film;sky_=film*.62;mr_=film*.75;
 float w=smoothstep(E-.10,E+.35,u),dep=max(0.,u-E);
 if(w>0.){float p=ph(s,u),k=floor(p),f=p-k,e=.8,A=size(s,u,k);float pe=ph(s,u+e),ke=floor(pe);float h0=A*form(f),h1=size(s,u+e,ke)*form(pe-ke);float sl=clamp((h1-h0)/e*.78,-.55,.55)*smoothstep(0.,10.,u)*(1.-smoothstep(180.,420.,u));
 vec2 q=vec2(s,u);float far=smoothstep(60.,420.,z_);vec3 r1=texture2D(uN,q*vec2(.045,.085)+vec2(uT*.006,uT*.030)).rgb,r2=texture2D(uN,q*vec2(.013,.031)-vec2(uT*.003,-uT*.009)).rgb,r3=texture2D(uN,q*vec2(.21,.33)+vec2(-uT*.03,uT*.05)).rgb;
@@ -71,10 +71,10 @@ float head=smoothstep(.90,.955,f+(r3.b-.5)*.05)+exp(-f*13.),tail=exp(-f*(2.6+2.2
 fo=max(fo,bubb*.55*smoothstep(46.,8.,u)*smoothstep(1.,8.,dep)*(.35+.65*r2.g));fo=max(fo,step(.0,u-150.)*smoothstep(.985,1.,f)*smoothstep(.70,.80,nS(s/21.+k,k*3.1))*(1.-smoothstep(300.,460.,u))*.8);
 float edge=smoothstep(1.5+1.4*a.g,.1,dep)*(.45+.55*lace);fo=max(fo,edge*.92);fo=max(fo,smoothstep(.55,.66,r3.g*.6+r1.b*.4)*.6*smoothstep(12.,1.,dep));fo*=w;
 thin=mix(thin,vec3(.80,.82,.79)*(.80+.25*r3.r),clamp(fo,0.,1.));col=mix(col,thin,w);
-vec2 rp=(vec2(r1.r-.5,r1.g-.5)*.30+vec2(r3.r-.5,r3.g-.5)*.34*(1.-far))*smoothstep(2.,26.,dep)*(1.-.55*far);nN=normalize(vec3(rp.x,1.,rp.y-sl));sky_=mix(sky_,.92*(1.-clamp(fo*1.2,0.,1.)),w);mr_=mix(mr_,.85*smoothstep(26.,4.,dep)*(1.-fo),w);glt_=w*(1.-fo);}
+vec2 rp=(vec2(r1.r-.5,r1.g-.5)*.30+vec2(r3.r-.5,r3.g-.5)*.34*(1.-far))*smoothstep(2.,26.,dep)*(1.-.55*far);nN=normalize(vec3(rp.x,1.,rp.y-sl));sky_=mix(sky_,(.80-.16*smoothstep(8.,60.,u)*(1.-smoothstep(200.,900.,u)))*(1.-clamp(fo*1.2,0.,1.)),w);mr_=mix(mr_,.85*smoothstep(26.,4.,dep)*(1.-fo),w);glt_=w*(1.-fo);}
 glt_=max(glt_,film*.7);diffuseColor.rgb=col;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {at_n}`.replace('{at_n}',`{vec2 n_=nN.xz;normal=normalize(normal+(viewMatrix*vec4(AX.x*n_.x+AX.z*n_.y,0.,AX.y*n_.x+AX.w*n_.y,0.)).xyz);}`)).replace('#include <opaque_fragment>',`
-{vec3 V=normalize(vViewPosition);float nv=max(dot(V,normal),.02),F=.03+.97*pow(1.-nv,4.2);vec3 S=fogColor*mix(1.22,.62,smoothstep(.0,.7,reflect(-V,normal).y*1.+.12));vec3 L=vec3(0.);
+{vec3 V=normalize(vViewPosition);float nv=max(dot(V,normal),.02),F=.03+.97*pow(1.-nv,4.2);float up_=clamp((vec4(reflect(-V,normal),0.)*viewMatrix).y,0.,1.);vec3 S=fogColor*mix(vec3(1.18),vec3(.50,.66,.86),smoothstep(.02,.62,up_)*(1.-uNight*.5));vec3 L=vec3(0.);
 #if NUM_DIR_LIGHTS > 0
 L=directionalLights[0].direction;vec3 lw=(vec4(L,0.)*viewMatrix).xyz,rw=(vec4(reflect(-V,normal),0.)*viewMatrix).xyz;float low=smoothstep(.45,.15,lw.y);
 S+=low*(1.-uNight)*vec3(.62,.27,.06)*pow(max(dot(normalize(rw.xz+1e-4),normalize(lw.xz+1e-4)),0.),4.)*exp(-max(rw.y,0.)*4.);
@@ -92,8 +92,8 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff);}`);
   // the axes along and across the shore, for tilting the water's surface
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aX;varying vec4 AX;').replace('#include <begin_vertex>','#include <begin_vertex>\nAX=vec4(aX.x,aX.y,-aX.y,aX.x);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 AX;')};return m}
 const geom=(at_,idx)=>{const g=new THREE.BufferGeometry();for(const k in at_)g.setAttribute(k,new THREE.Float32BufferAttribute(...at_[k]));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g};
-function sea(scene,L){const m=shore(),U=FINE?[-30,-24,-18,-12,-6,-2,1,4,7,10,13,16,19,22,25,28,31,34,37,40,43,46,50,54,58,62,66,70,74,79,84,90,96,103,110,120,132,148,170,200,240,300,400,560,800,1100,1500,2100]:[-30,-20,-10,-3,2,6,10,14,18,22,26,30,35,40,45,50,56,62,69,76,84,94,106,124,150,200,300,500,900,1500,2100];
-  const run=(a,b,ds)=>{const pos=[],aS=[],aX=[],idx=[];let row=0,n=0;for(let s=a;s<=b+.01;s+=ds,row++){const c=coast(s),w=drop(c),wl=waterAt(s),X=[6.4,7.4,8.3,8.3+w*.2,8.3+w*.4,8.3+w*.6,8.3+w*.8,8.3+w],e=8.3+w;for(let i=1;i<=5;i++)X.push(lerp(e,wl-30.01,i/5));for(const u of U)X.push(wl+u);n=X.length;
+function sea(scene,L){const m=shore(),U=FINE?[-22,-18,-14,-10,-6,-2,1,4,7,10,13,16,19,22,25,28,31,34,37,40,43,46,50,54,58,62,66,70,74,79,84,90,96,103,110,120,132,148,170,200,240,300,400,560,800,1100,1500,2100]:[-22,-15,-9,-3,2,6,10,14,18,22,26,30,35,40,45,50,56,62,69,76,84,94,106,124,150,200,300,500,900,1500,2100];
+  const run=(a,b,ds)=>{const pos=[],aS=[],aX=[],idx=[];let row=0,n=0;for(let s=a;s<=b+.01;s+=ds,row++){const c=coast(s),w=drop(c),wl=waterAt(s),X=[6.4,7.4,8.3,8.3+w*.2,8.3+w*.4,8.3+w*.6,8.3+w*.8,8.3+w],e=8.3+w;for(let i=1;i<=5;i++)X.push(lerp(e,wl-22.01,i/5));for(const u of U)X.push(wl+u);n=X.length;
       for(const d of X){fr(s,-d,O);const u=d-wl;pos.push(O.x,u>-1?SEA+Math.min(0,0)-.0:sand(s,d)-(d<6.7?.05:0),O.z);aS.push(s,u,d);aX.push(O.dx,O.dz)}
       if(row)for(let i=0;i<n-1;i++){const p=(row-1)*n+i,q=p+n;idx.push(p,p+1,q,q,p+1,q+1)}}
     const g=geom({position:[pos,3],aS:[aS,3],aX:[aX,2]},idx),o=new THREE.Mesh(g,m);o.receiveShadow=true;o.name='shore';scene.add(o)};
