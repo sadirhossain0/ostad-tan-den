@@ -33,7 +33,7 @@ const wallX=(s,sd,y,H)=>{const t=clamp(y/Math.max(H,.1),0,1),gu=smooth(.50,.20,n
 export function cliffs(scene,crag,L){const mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
   mat.customProgramCacheKey=()=>'cut'+FINE;mat.onBeforeCompile=s=>{s.uniforms.uN={value:P.noiseTex()};s.uniforms.uG={value:GT.value};s.uniforms.uWet_=ENV.wet;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;varying vec4 vC;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;uniform float uWet_;varying vec4 vC;\n'+CUT()).replace('#include <map_fragment>','float cH=0.;diffuseColor.rgb=cutEarth(vC,vViewPosition.z,cH);');if(FINE)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',BUMP('cH',60))};
-  const n=FINE?13:9,ds=FINE?.9:2.7,ho=[],hr=rng(63);
+  const n=FINE?13:9,ds=FINE?1.125:2.7,ho=[],hr=rng(63);
   for(const sd of A)for(let a=-200;a<L+260;a+=81){const pos=[],aC=[],idx=[],hs=[];let any=0,row=0;for(let s=a;s<=a+81.001;s+=ds)any=Math.max(any,crag(s,sd));if(any<.7)continue;
     for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd),k=smooth(.3,2,H),ta=k*(.16+.55*noise(s/2.1,sd*4+7)**2);hs.push(H);for(let j=0;j<=n+1;j++){let x,y;
         // crumbled soil lies against the foot, turf leans out over the top
