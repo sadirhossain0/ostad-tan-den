@@ -1,15 +1,15 @@
 // Ground: photographed grass, soil and stained concrete (Poly Haven, CC0) packed in one picture, r g b; the shaders give the colour.
 import * as THREE from 'three';
 import {img,noiseTex} from './paint.js';
-import {FINE} from './parts.js';
+import {FINE,ENV} from './parts.js';
 import {species,leafAtlas} from './flora.js';
 import {fixed,wind} from './props.js';
 let gt,nz;export const G={get value(){if(!gt){gt=new THREE.Texture(img.ground);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.anisotropy=8;gt.needsUpdate=true}return gt}};
 const N={get value(){return nz??=noiseTex()}};
 // kind: 'land' fields, 'soil' trodden earth, 'kerb' chipped paint on concrete
-export function earth(m,kind){m.customProgramCacheKey=()=>'earth'+kind;m.onBeforeCompile=s=>{s.uniforms.uG={value:G.value};s.uniforms.uN={value:N.value};
+export function earth(m,kind){m.customProgramCacheKey=()=>'earth'+kind;m.onBeforeCompile=s=>{s.uniforms.uG={value:G.value};s.uniforms.uN={value:N.value};s.uniforms.uRain=ENV.wet;s.uniforms.uMir=ENV.mir;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uG,uN;varying vec3 vW,vN_;').replace('#include <color_fragment>',{
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uG,uN;uniform float uRain,uMir;float pud=0.;varying vec3 vW,vN_;').replace('#include <color_fragment>',{
   land:`#include <color_fragment>
 {vec3 d=texture2D(uG,vW.xz*.42).rgb,d2=texture2D(uG,vW.zx*.061+.3).rgb,n=texture2D(uN,vW.xz*.021).rgb,n2=texture2D(uN,vW.xz*.11).rgb;vec3 c=diffuseColor.rgb;c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.78);c*=mix(vec3(1.06,.96,.78),vec3(.86,1.,.8),n.g);
 float far=smoothstep(30.,160.,vViewPosition.z);c*=mix(.42+1.16*d.r,1.,far*.7)*(.55+.9*d2.r)*(.78+.44*n2.g);c=mix(c,vec3(.17,.125,.075)*(.5+d.g),smoothstep(.60,.72,n2.b*.6+n.r*.4)*.6);diffuseColor.rgb=c;}`,
@@ -28,11 +28,15 @@ float wx=q.x*.31+(n1.r-.5)*1.5,wy=q.y*.23+(n1.g-.5)*1.4;float ck=max(1.-smoothst
 float dust=clamp(smoothstep(.20,.0,ex+(n1.b-.5)*.3)*.7+smoothstep(.72,1.05,ex+(n1.r-.5)*.3)*.75+smoothstep(.48,.74,n.r)*.6+.10,0.,.88);c=mix(c,mix(vec3(.21,.175,.13),vec3(.33,.285,.22),n1.g)*(.42+1.05*d.g),dust);
 c*=1.-.50*smoothstep(.54,.68,n.b*.6+n1.r*.4);                                            // black grease and old water
 vec2 sc=floor(q*1.3),sf=fract(q*1.3)-.5;float sh=fract(sin(dot(sc,vec2(12.7,78.2)))*4371.3);float sp=step(.86,sh)*(1.-smoothstep(.02+.07*fract(sh*37.),.05+.11*fract(sh*37.),length(sf+vec2(fract(sh*91.)-.5,fract(sh*53.)-.5)*.5)+(n1.b-.5)*.35));c=mix(c,fract(sh*17.)>.45?vec3(.13,.04,.028):vec3(.05,.045,.04),sp*.62);  // paan spit and tea
-diffuseColor.rgb=c;}`,
+c*=1.-.42*uRain;pud=uRain*(.30+.62*smoothstep(.44,.60,n1.g*.45+n.b*.35+n2.r*.2));diffuseColor.rgb=c;}`,
   kerb:`#include <color_fragment>
 {float up=step(.5,abs(vN_.y));vec2 q=up>.5?vW.xz:vec2(vW.x+vW.z,vW.y*1.6);vec3 d=texture2D(uG,q*.8).rgb,n=texture2D(uN,q*.9).rgb,n2=texture2D(uN,q*vec2(.13,.13)).rgb;vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.33));
 c=mix(c,vec3(.36,.33,.27),.14);c*=.62+.76*d.b;float w=n.b*.45+n.g*.25+n2.g*.55;float low=1.-smoothstep(.0,.26,vW.y);
-float ch=smoothstep(.685,.71,w+.12*up+.10*low);c=mix(c,vec3(.235,.215,.185)*(.45+1.1*d.b),ch);c=mix(c,vec3(.135,.105,.072)*(.5+d.g),clamp(low*(.45+.6*n.g)*(1.-up)+up*.35*n2.b+smoothstep(.55,.75,n2.r)*.35,0.,.85));diffuseColor.rgb=c;}`}[kind])};return m}
+float ch=smoothstep(.685,.71,w+.12*up+.10*low);c=mix(c,vec3(.235,.215,.185)*(.45+1.1*d.b),ch);c=mix(c,vec3(.135,.105,.072)*(.5+d.g),clamp(low*(.45+.6*n.g)*(1.-up)+up*.35*n2.b+smoothstep(.55,.75,n2.r)*.35,0.,.85));diffuseColor.rgb=c;}`}[kind]);
+  // slab edges, stones and clods catch the light; wet paving mirrors like the road does
+  if(kind=='path'||kind=='soil')s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float H=dot(diffuseColor.rgb,vec3(.33))*.022*(1.-smoothstep(8.,22.,vViewPosition.z));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(H)*r1+dFdy(H)*r2));}`);
+  if(kind=='path')s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-.98*uMir*pud;')};return m}
 // clumps of real grass; list of [s,x,y,yaw,scale]
 export function tufts(scene,list,kind='grass',far=80){if(!FINE)list=list.filter((_,i)=>i%2==0);if(!list.length)return;const a=leafAtlas(),m=wind(new THREE.MeshLambertMaterial({map:a,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:true,color:GREEN}),'.012',.1);fixed(scene,species()[kind],m,list,0,far,false)}
 export const GREEN=0xd2caa8;
