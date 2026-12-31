@@ -20,12 +20,13 @@ for i in range(N):
     r=np.array([-dz[i],dx[i]]);d=B-A;den=r[0]*d[:,1]-r[1]*d[:,0];den[abs(den)<1e-9]=1e-9;w=A-(x[i],z[i]);t=(w[:,0]*d[:,1]-w[:,1]*d[:,0])/den;u=(w[:,0]*r[1]-w[:,1]*r[0])/den
     t=t[(u>=0)&(u<=1)&(t>0)];c.append(t.min() if len(t) else np.nan)
 c=np.array(c);c[np.isnan(c)]=np.interp(np.flatnonzero(np.isnan(c)),np.flatnonzero(~np.isnan(c)),c[~np.isnan(c)]);c=np.minimum(c,150);c=np.array([(c+.45*4*abs(np.arange(N)-i)).min() for i in range(N)]);c=g1(c,7);print('coast',c[::40].round())
-b=[]
+b=[];poly=[]
 for e in E:
     if e['type']!='way' or 'building' not in e.get('tags',{}): continue
     q=np.array(W[e['id']][:-1]);m=q.mean(0);a,d=frame(m)
     if not(4<a<N*4-8) or abs(d)>150 or len(q)<4: continue
     e1=max((q[(i+1)%len(q)]-q[i] for i in range(len(q))),key=lambda v:np.hypot(*v));e1=e1/np.hypot(*e1);e2=np.array([-e1[1],e1[0]]);u,v=(q-m)@e1,(q-m)@e2;m=m+e1*(u.max()+u.min())/2+e2*(v.max()+v.min())/2;a,d=frame(m);i=int(a/4)
+    poly.append(dict(s=round(float(a),1),p=[round(float(v),1) for g in q for v in g-(cx,cz)]))
     ang=math.atan2(e1[0]*dz[i]-e1[1]*dx[i],e1[0]*dx[i]+e1[1]*dz[i]);b.append([round(float(a),1),round(float(d),1),round(float(np.ptp(u)),1),round(float(np.ptp(v)),1),round(ang%math.pi,2)])
 b.sort();print('buildings',len(b),b)
 for e in E:
@@ -41,4 +42,4 @@ X0,X1,Z0,Z1=x.min()-700,x.max()+1300,z.min()-900,z.max()+900;nx,nz=int((X1-X0)/3
 print('dem',nx,nz,D.min(),D.max())
 o=np.array([15,30,45,60,90,130,180,260,400,700])
 for i in range(0,N,50):print(i*4,round(c[i]),np.rint(H(x[i]+cx+dz[i]*o,z[i]+cz-dx[i]*o)-3.5).astype(int))
-json.dump(dict(step=4,road=[[round(float(a),2),round(float(q),2)] for a,q in zip(x,z)],coast=[round(float(v)) for v in c],buildings=b,ponds=[],junctions=[],dem=dict(cell=30,x0=round(float(X0),2),z0=round(float(Z0),2),nx=nx,nz=nz,h=[int(v) for v in np.rint(D).ravel()])),open(out,'w'),separators=(',',':'))
+json.dump(dict(step=4,road=[[round(float(a),2),round(float(q),2)] for a,q in zip(x,z)],coast=[round(float(v)) for v in c],buildings=poly,homes=b,ponds=[],junctions=[],dem=dict(cell=30,x0=round(float(X0),2),z0=round(float(Z0),2),nx=nx,nz=nz,h=[int(v) for v in np.rint(D).ravel()])),open(out,'w'),separators=(',',':'))

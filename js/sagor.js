@@ -120,9 +120,11 @@ float st=smoothstep(.20,.42,sl+(n1.g-.5)*.26+(n3.b-.5)*.34+(n2.g-.5)*.2)*(1.-.75
 function tar(scene){narrow(scene);const o=scene.children.find(q=>q.geometry?.attributes.aR),m=o.material,was=m.onBeforeCompile;m.customProgramCacheKey=()=>'cox'+FINE;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);let f=s.fragmentShader;const sub=(a,b)=>{if(!f.includes(a))return console.error('cox road: '+a.slice(0,40));f=f.split(a).join(b)};
     sub('mix(vec3(.205,.115,.058),vec3(.350,.212,.112)','mix(vec3(.250,.200,.138),vec3(.375,.315,.228)');sub('*.85,0.,.8)*(1.-of)','*.62,0.,.62)*(1.-of)');sub('gk*.9)','gk*.9*(p.x>0.?1.:.30))');
 s.fragmentShader=f};}
+// the sea on the little map
+export const seaMap=(g,X,s0)=>{for(const[k,c]of[[-34,'#e2d3ac'],[0,'#7fa9ad']]){g.fillStyle=c;g.beginPath();for(let s=s0-150;s<=s0+230;s+=20){at(s,-waterAt(s)-k,O);g.lineTo(...X(O.x,O.z))}for(const s of[s0+230,s0-150]){at(s,-420,O);g.lineTo(...X(O.x,O.z))}g.fill()}};
 export function buildSagor(scene){const L=street.length,r=rng(2017),bag=new Bag(),lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});D=street.dem;BR=area.bridge;clearProps();setLift((s,x)=>Math.abs(x)<7?0:rise(s,x));
   const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1))};
-  const homes=street.buildings.filter(b=>b[1]>12&&Math.abs(b[0]-LOT[0])>LOT[1]+8).map(([s,x,w,d,a])=>{const c=Math.abs(Math.cos(a)),q=Math.abs(Math.sin(a));return{s,x,w,d,a,hs:(w*c+d*q)/2+1,hx:(w*q+d*c)/2+1,y:0}});pads([]);for(const b of homes)b.y=clamp(hill(b.s,b.x),0,3+b.x*.22);pads(homes.map(b=>[b.s,b.x,b.hs,b.hx,b.y]));
+  const homes=street.homes.filter(b=>b[1]>12&&Math.abs(b[0]-LOT[0])>LOT[1]+8).map(([s,x,w,d,a])=>{const c=Math.abs(Math.cos(a)),q=Math.abs(Math.sin(a));return{s,x,w,d,a,hs:(w*c+d*q)/2+1,hx:(w*q+d*c)/2+1,y:0}});pads([]);for(const b of homes)b.y=clamp(hill(b.s,b.x),0,3+b.x*.22);pads(homes.map(b=>[b.s,b.x,b.hs,b.hx,b.y]));
   sea(scene,L);land(scene,L);const inTown=(s,p=0)=>area.towns.some(h=>Math.abs(s-h[0])<h[1]+p);
   const used=saikat(scene,{homes,L,inTown,BR,LOT});const free=(s,x)=>!used.some(q=>Math.abs(q[0]-s)<q[2]&&Math.abs(q[1]-x)<q[3]);
   // ---- what grows here
