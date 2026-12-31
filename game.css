@@ -64,3 +64,5 @@ body:not(.helper) .hp,body.helper .dr{display:none!important}
 .play.mir:not(.touch) #pops{top:208px}
 @media(orientation:landscape) and (max-height:520px){#panel .sub,.mode legend{display:none}#panel h1{font-size:30px;margin:0 0 8px}#panel nav{margin-bottom:8px}.mode{margin-bottom:8px}.cq{margin-bottom:8px}.cq b{font-size:21px}#go{font-size:25px;padding:7px 30px}.ft{padding-top:7px;margin-top:6px}}
 @media(orientation:landscape) and (max-height:520px){.play.mir #say{width:31vw;left:44.6vw}}
+
+.dg{display:flex;align-items:center;gap:8px}.dg s{flex:1}.touch dl,.helper dl{grid-template-columns:auto 104px}.dg em{font-style:normal;font-size:12px;white-space:nowrap}

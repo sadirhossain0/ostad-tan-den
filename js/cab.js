@@ -1,4 +1,5 @@
 // The driver's place: a different thing to steer with in every vehicle, dials that work, and two real hands holding on.
+import {routeName} from './buses.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -265,7 +266,7 @@ export function*cabSteps(k,mat,paint,bare){AGL={car:.40,micro:.55,coach:.5}[k]??
     shield([1.56,4.745,1.12],[2.60,4.655,1.06],{r:.020,stick:[[.055,.70,.10,.13,0],[.115,.72,.075,.075,1],[.93,.80,.07,.09,2]]});part(inside,new THREE.BoxGeometry(.085,1.06,.05),BK,0,2.08,4.685,-.086);
     {const a=-.086,Q=(w,h,X,Y,t,o=1)=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(w,h).rotateY(Math.PI),new THREE.MeshLambertMaterial({map:t,transparent:true,side:THREE.DoubleSide,opacity:o,depthWrite:false}));e.position.set(X,Y,lerp(4.735,4.65,(Y-1.56)/1.04)-.004);e.rotation.x=a;e.renderOrder=5;inside.add(e)};
       Q(.62,.62,.74,1.80,decal(512,512,(g,w)=>{let q=5;const r=()=>(q=(q*16807)%2147483647)/2147483647;g.lineCap='round';for(let i=0;i<19;i++){let a=i/19*6.283+r()*.25,x=w/2,y=w/2;const L=70+r()*180;g.strokeStyle=`rgba(240,246,244,${.45+r()*.4})`;g.lineWidth=.8+r()*1.6;g.beginPath();g.moveTo(x,y);for(let d=0;d<L;d+=14){a+=(r()-.5)*.16;x+=Math.cos(a)*14;y+=Math.sin(a)*14;g.lineTo(x,y)}g.stroke()}for(const R of[16,34,58]){g.lineWidth=1;g.strokeStyle='rgba(235,242,240,.4)';g.beginPath();for(let i=0;i<=19;i++){const a=i/19*6.283,k=R*(.85+((i*37)%10)*.03);g.lineTo(w/2+Math.cos(a)*k,w/2+Math.sin(a)*k)}g.stroke()}g.fillStyle='rgba(250,252,250,.75)';g.beginPath();g.arc(w/2,w/2,7,0,7);g.fill()}));
-      Q(2.08,.15,0,2.52,decal(2048,148,(g,w,h)=>{g.fillStyle='#0f6b6e';g.fillRect(0,0,w,h);g.translate(w,0);g.scale(-1,1);g.fillStyle='#e8c23a';g.font='700 104px "Galada"';g.textAlign='center';g.fillText('দৌড়ের উপর পরিবহন',w*.27,106);g.fillText('সদরঘাট — গাজীপুর',w*.75,106)}),.90)}
+      Q(2.08,.15,0,2.52,decal(2048,148,(g,w,h)=>{g.fillStyle='#0f6b6e';g.fillRect(0,0,w,h);g.translate(w,0);g.scale(-1,1);g.fillStyle='#e8c23a';g.font='700 104px "Galada"';g.textAlign='center';g.fillText('টান দেন পরিবহন',w*.27,106);g.fillText(routeName(),w*.75,106)}),.90)}
     // printed rexine on roof, header and corner posts; painted walls; black window frames
     skin(24,10,(u,v)=>{const X=1.12-u*2.24;return[X,2.84-.17*(X/1.12)**4-.03*(X/1.12)**2,4.56-v*1.70]},PX,2.4,1.75);skin(24,3,(u,v)=>{const X=1.10-u*2.20;return[X,lerp(2.585,2.84-.17*(X/1.12)**4-.03*(X/1.12)**2,v),lerp(4.65,4.56,v)]},PX,2.4,.28);
     for(let i=0;i<3;i++){const z=4.35-i*.62;tube(Array.from({length:9},(_,j)=>{const X=-1.16+j*.29;return[X,2.852-.17*(X/1.2)**4-.03*(X/1.2)**2,z]}),.011,PR,24)}
