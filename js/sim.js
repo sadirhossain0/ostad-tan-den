@@ -1,6 +1,6 @@
 // Traffic without lanes. Each driver looks for the longest gap and dives into it.
 import {clamp,lerp} from './util.js';
-import {street,area,KERB,INN,CITY,HILLY,TRACK,gapAt,pinch} from './street.js';
+import {street,area,KERB,INN,CITY,HILLY,TRACK,COAST,gapAt,pinch} from './street.js';
 import {SPEC,TOPS,BOTS,PLAID} from './models.js';
 import {overlap,body,reach} from './takkor.js';import {bumps} from './deshi.js';
 const A_={},B_={},RE={};
@@ -10,7 +10,8 @@ const TINT={chander:[0xc9962a,0xb8322a,0x2c6f9a,0x3a7a3c,0xd0702a],covered:[0xdc
 const MIX=[['bike',22],['rickshaw',15],['van',4],['car',11],['wagon',5],['cng',15],['auto',3],['leguna',3],['micro',3],['jeep',2],['pickup',2],['truck',2],['covered',3],['bus',9],['coach',1],['mini',8],['thela',3],['double',1],['amb',1]],TOT=MIX.reduce((a,m)=>a+m[1],0);
 const HMIX=[['chander',24],['bike',17],['cng',9],['pickup',9],['truck',9],['jeep',7],['micro',5],['bus',4],['cow',5],['covered',2],['amb',1],['car',2]],HTOT=HMIX.reduce((a,m)=>a+m[1],0);
 const BMIX=[['chander',34],['bike',20],['pickup',15],['jeep',10],['cow',9],['cng',4],['truck',3]],BTOT=BMIX.reduce((a,m)=>a+m[1],0);
-const mix=()=>CITY?[MIX,TOT]:TRACK?[BMIX,BTOT]:HILLY?[HMIX,HTOT]:[RURAL,RTOT],RURAL=[['cng',10],['auto',12],['pickup',6],['van',16],['car',9],['wagon',4],['jeep',2],['bike',18],['bus',9],['coach',5],['mini',5],['thela',2],['truck',14],['covered',7],['amb',1],['leguna',7],['micro',8],['rickshaw',9],['cow',7]],RTOT=RURAL.reduce((a,m)=>a+m[1],0);
+const SMIX=[['auto',24],['chander',15],['cng',13],['bike',16],['car',9],['micro',8],['jeep',5],['pickup',5],['van',4],['bus',3],['mini',2],['covered',2],['wagon',3]],STOT=SMIX.reduce((a,m)=>a+m[1],0);
+const mix=()=>COAST?[SMIX,STOT]:CITY?[MIX,TOT]:TRACK?[BMIX,BTOT]:HILLY?[HMIX,HTOT]:[RURAL,RTOT],RURAL=[['cng',10],['auto',12],['pickup',6],['van',16],['car',9],['wagon',4],['jeep',2],['bike',18],['bus',9],['coach',5],['mini',5],['thela',2],['truck',14],['covered',7],['amb',1],['leguna',7],['micro',8],['rickshaw',9],['cow',7]],RTOT=RURAL.reduce((a,m)=>a+m[1],0);
 const prf=k=>pref[k]*KERB/11.4;const pref={chander:5.4,covered:4.4,amb:3.2,auto:8,wagon:4.2,jeep:3.8,pickup:4.6,rickshaw:8.8,van:9.2,thela:9.6,mini:7.6,coach:4.0,cng:6,car:4,micro:4,bus:7.5,leguna:8,bike:5.5,truck:4.2,double:7,cow:9.4};
 const HUMPV=k=>k=='bike'?16:k=='truck'||k=='chander'||k=='jeep'?10:7;
 const NONE=[];

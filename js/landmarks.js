@@ -2,7 +2,7 @@
 // They are modelled by eye and stand nearer to the road, and to each other, than in life.
 import * as THREE from 'three';
 import {mtx,canvasTex,rng} from './util.js';
-import {at,toRoad,FRONT,KERB,CITY,HILLY,TRACK} from './street.js';
+import {at,toRoad,FRONT,KERB,CITY,HILLY,TRACK,COAST} from './street.js';
 import {build,box,cyl,ball,bar,path,ENV,SOFT,CHROME} from './parts.js';
 import * as P from './paint.js';
 const A=[1,-1],W=0xf1efe8;
@@ -19,7 +19,8 @@ PLACES.hill=[
   {id:'bihar',s:1500,sd:0,half:15,d:21,name:'পাহাড়ি বৌদ্ধ বিহার',en:'Hill Buddhist temple',say:'এই বিহার! বিহার নামেন! আস্তে, ঢাল আছে!'},
   {id:'helipad',s:2700,sd:0,half:16,d:24,name:'মেঘ দেখার চাতাল',en:'Cloud viewpoint',say:'মেঘ দেখবেন? এইখানে নামেন, ছবি তোলেন!'}];
 PLACES.boga=[{id:'bihar',s:1760,sd:0,half:15,d:22,name:'পাড়ার কিয়াং',en:'Village kyang (Buddhist temple)',say:'এই কিয়াং! কিয়াং নামেন! আস্তে, ঢাল আছে!'}];
-export const places=()=>PLACES[CITY?'city':TRACK?'boga':HILLY?'hill':'village'];
+PLACES.cox=[{id:'himchhari',s:1500,sd:1,half:22,d:16,name:'হিমছড়ি',en:'Himchhari hill & steps',say:'হিমছড়ি! হিমছড়ি নামেন! সিঁড়ি অনেক, দম একটা!'}];
+export const places=()=>PLACES[COAST?'cox':CITY?'city':TRACK?'boga':HILLY?'hill':'village'];
 export const cleared=(s,x,pad=0)=>places().some(p=>x*p.sd>0&&Math.abs(s-p.s)<p.half+pad&&Math.abs(x)<p.d+75);
 const flat=(w,l,x,y,z,c,o={})=>({g:new THREE.PlaneGeometry(w,l).rotateX(-Math.PI/2),c,m:mtx(x,y,z),ao:0,...o});
 const disc=(r,x,y,z,c,o={})=>({g:new THREE.CircleGeometry(r,o.n||28,o.a||0,o.b||6.2832),c,m:mtx(x,y,z,0,o.ry||0,0),ao:0});
