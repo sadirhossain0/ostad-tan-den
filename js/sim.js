@@ -2,8 +2,8 @@
 import {clamp,lerp} from './util.js';
 import {street,area,KERB,INN,CITY,HILLY,TRACK,COAST,gapAt,pinch} from './street.js';
 import {SPEC,TOPS,BOTS,PLAID} from './models.js';
-import {overlap,body,reach} from './takkor.js';import {bumps} from './deshi.js';
-const A_={},B_={},RE={},PB={};
+import {overlap,body,reach,launch,slide,tippy,blow,MASS} from './takkor.js';import {bumps} from './deshi.js';
+const A_={},B_={},RE={},RF={},PB={};
 const R=Math.random,pick=a=>a[R()*a.length|0];
 // white and cream first, the way the road looks; then silver, then whatever the paint shop had left
 const TINT={chander:[0xc9962a,0xb8322a,0x2c6f9a,0x3a7a3c,0xd0702a],covered:[0xdcdbd5,0x23528f,0xc9962a,0x2c8150,0xdcdbd5],amb:[0xf0f0ec],car:[0xd6d5cf,0xd6d5cf,0xd9d6cb,0xc9bc97,0xc9bc97,0xb9ae86,0xb4b8ba,0xb4b8ba,0xa3a8aa,0x1b1d21,0x7c1a1e,0x24385a],wagon:[0xd6d5cf,0xd6d5cf,0xc9bc97,0xb4b8ba,0xc9c4ae,0x3b4a5c],jeep:[0xcbcac4,0x121417,0x6f7678,0x4a1a1e,0x3c4a36],pickup:[0xd8d7cf,0x2f5f92,0xcfcabb,0x2a4f7c,0xc9c4ae],auto:[0x1f7ab0,0xc42a30,0x2a9a58,0xe0a020],micro:[0xdcdbd5,0xdcdbd5,0xdcdbd5,0xd2cbb4,0xb4b8ba,0xb9bdb9,0x24262a],bus:[0x2c8150,0x2c8150,0x97232a,0x97232a,0x23528f,0xc9962a,0xb85424,0xd0cab6,0x5d3576],double:[0xb51d22],thela:[0xffffff],coach:[0x9c1620,0x1c3f86,0x1d6a42,0xe4e2da,0x2a2c34],mini:[0x1f3f7c,0x1f3f7c,0x1f3f7c,0x23684a,0x7a1f28,0x1f6a7a],leguna:[0xd9d8d0,0xd9d8d0,0xcfcdc2,0x3a6d9c,0xb8b9b4],rickshaw:[0x1d7a86,0xa3254f,0x2f5fa0,0x2f7d46,0xc77a1e],bike:[0xb11f24,0x1a1a1c,0x23477a],van:[0xffffff],truck:[0xd9a021,0xd9a021,0xcf8f1c,0xd8b23a,0x2a5f94,0xb0402a],cow:[0xb98f63,0x9c6a3e,0xd9cfbd,0x7a4a2a,0x4a3a30,0xc7ab84,0xe2dccf],cng:[0x1f7a4a,0x1f7a4a,0x1b6e42,0x258254,0x186440]};
@@ -16,7 +16,7 @@ const SMIX=[['auto',24],['chander',15],['cng',13],['bike',16],['car',9],['micro'
 const mix=()=>COAST?[SMIX,STOT]:area.OLD?[OMIX,OTOT]:CITY?[MIX,TOT]:TRACK?[BMIX,BTOT]:HILLY?[HMIX,HTOT]:[RURAL,RTOT],RURAL=[['cng',10],['auto',12],['pickup',6],['van',16],['car',9],['wagon',4],['jeep',2],['bike',18],['bus',9],['coach',5],['mini',5],['thela',2],['truck',14],['covered',7],['amb',1],['leguna',7],['micro',8],['rickshaw',9],['cow',7]],RTOT=RURAL.reduce((a,m)=>a+m[1],0);
 const prf=k=>pref[k]*KERB/11.4;const pref={chander:5.4,covered:4.4,amb:3.2,auto:8,wagon:4.2,jeep:3.8,pickup:4.6,rickshaw:8.8,van:9.2,thela:9.6,mini:7.6,coach:4.0,cng:6,car:4,micro:4,bus:7.5,leguna:8,bike:5.5,truck:4.2,double:7,cow:9.4};
 const HUMPV=k=>k=='bike'?16:k=='truck'||k=='chander'||k=='jeep'?10:7;
-const NONE=[];
+const NONE=[];export const ENV_={wet:0};
 // how tightly each one turns: metres of radius with the wheels right over, and how far across the road the nose may point
 const TURN={rickshaw:[2.6,.42],van:[2.7,.40],thela:[3.2,.36],bike:[2.4,.38],cng:[2.9,.42],auto:[2.9,.40],car:[5,.30],wagon:[5.2,.30],jeep:[5.4,.28],micro:[5.6,.28],amb:[5.6,.28],pickup:[5.6,.28],leguna:[5,.30],chander:[5.6,.28],mini:[7.2,.24],covered:[7.5,.24],truck:[8.5,.22],bus:[9.5,.20],double:[9.5,.20],coach:[10.5,.19],cow:[1,.6]};
 export class Sim{
@@ -38,7 +38,7 @@ export class Sim{
     for(let i=0;i<13;i++){const an=R()*6.28,r=3+R()*1.6;this.peds.push({...this.look(pick([0,0,1,4])),s:s-1+Math.cos(an)*r*1.2,x:CITY?clamp(x+.6+Math.sin(an)*r*.75,1.3,6.3):clamp(x+1.4+Math.sin(an)*r*.75,3.7,9),m:'stand',fight:i<3,v:0,ph:R()*9,arm:0,yaw:an+Math.PI,sc,fixed:1})}}
   // free distance ahead for a body of width W at lateral l
   gap(c,l,ps,max=30){const a=c.s,d=c.dir*(c.wrong?-1:1),w=c.wait||0,W=c.W/2-(w>14?c.W*.42:w>9?c.W*.3:w>4?.2:w>1.5?.1:0);let g=max;this.lead=null;
-    for(const o of c.dir>0?this.go||this.cars:this.come||this.cars){if(o===c||o.dir!==c.dir)continue;const q=(o.s-a)*d;if(q<=0||q>max+8)continue;const nose=(o.wait||0)>1.5&&!o.stop&&!(w>o.wait+1)?clamp(o.tl-o.l,-.7,.7):0;if(Math.abs(o.l+nose/2-l)<W+o.W/2+.22+Math.abs(nose)/2){const e=q-(c.L+o.L)/2;if(e<g){g=e;this.lead=o}}}
+    for(const o of c.dir>0?this.go||this.cars:this.come||this.cars){if(o===c||o.dir!==c.dir)continue;const q=(o.s-a)*d;if(q<=0||q>max+8)continue;const nose=(o.wait||0)>1.5&&!o.stop&&!(w>o.wait+1)?clamp(o.tl-o.l,-.7,.7):0;if(Math.abs(o.l+nose/2-l)<W+(o.wreck>0||o.fly||o.dead?reach({...body(o,B_)},RF).w:o.W/2)+.22+Math.abs(nose)/2){const e=q-c.L/2-(o.wreck>0||o.fly?RF.l:o.L/2);if(e<g){g=e;this.lead=o}}}
     const p=this.pl,px=p.x*c.dir;{const q=(p.s-a)*d,r=reach(p,RE);if(q>-.5&&q<max+8&&Math.abs(px-l)<c.W/2+r.w+(w>6?.10:.25)){const e=q-c.L/2-r.l;if(e<g){g=e;this.lead={l:px,W:r.w*2,v:Math.abs(p.v),wait:0}}}}
     for(const o of this.onroad){const q=(o.s-a)*d;if(q>0&&q<max&&o.m!='hail'&&o.m!='walk'&&o.m!='exit'&&(o.m!='mob')&&Math.abs(o.x*c.dir-l)<W+.45)g=Math.min(g,q-c.L/2-.5)}return g}
   side(c,q,pad=.16){const d=c.dir*(c.wrong?-1:1),w=c.wait||0,k=w>9?-c.W*.3:w>3?.02:pad,a=Math.min(c.l,q),b=Math.max(c.l,q);
@@ -50,9 +50,13 @@ export class Sim{
     this.t+=dt;this.pl=p;const ps=p.s;this.onroad=this.peds.filter(q=>Math.abs(q.x)<KERB-.2&&q.m!='aboard');
     this.go=[];this.come=[];for(const c of this.cars){(c.dir>0?this.go:this.come).push(c);}
     for(const c of this.cars){if(c.pk||c.pkv||c.rk||c.rkv){c.pkv=(c.pkv||0)+(-(c.pk||0)*150-(c.pkv||0)*7)*dt;c.pk=(c.pk||0)+c.pkv*dt;c.rkv=(c.rkv||0)+(-(c.rk||0)*110-(c.rkv||0)*5)*dt;c.rk=(c.rk||0)+c.rkv*dt;if(Math.abs(c.pk)+Math.abs(c.pkv)+Math.abs(c.rk)+Math.abs(c.rkv)<.004)c.pk=c.pkv=c.rk=c.rkv=0}
+      if(c.fly){const q=slide(c,dt,ENV_.wet);{const lo=INN+c.W*.3,hi=KERB+1.2-c.W*.2,out=c.l>hi?1:c.l<lo?-1:0;if(out&&c.fly){const vx=c.fly.vx*c.dir*out;c.l=clamp(c.l,lo,hi);if(vx>0){if(vx>1.2){this.ev.kerb?.(c,vx);if(Math.abs(c.tilt||0)<1.4){const[tr,hg]=tippy(c.k);c.fly.rv+=out*c.dir*vx*hg/(hg*hg+tr*tr)*.55}c.fly.w*=.6}c.fly.vx*=-.12}}}if(q.hit)this.ev.fell?.(c,q.hit);if(!q.on){const f=c.fly;c.fly=null;while(c.yk>Math.PI)c.yk-=6.2832;while(c.yk<-Math.PI)c.yk+=6.2832;c.lie=Math.abs(c.tilt)>1?c.tilt:0;c.wreck=c.lie?(c.L>5?1e9:14)+R()*6:Math.abs(c.yk)>1.1?9+R()*5:1.6+R()*2.5}continue}
+      if(c.wreck>0){c.wreck-=dt;c.v=0;c.wait=0;c.tilt=c.lie||0;const over=Math.abs((c.psi||0)*(c.wrong?-1:1)+(c.yk||0))-1.15;if(over>0&&c.wreck<4&&!c.dead){c.wreck=Math.max(c.wreck,.05);const st=Math.sign((c.psi||0)*(c.wrong?-1:1)+c.yk)*Math.min(over,.55*dt);c.yk-=st}else if(c.wreck<=0){c.wreck=0;
+          // set back on its wheels by whoever stands around, and away
+          const lay=c.lie;c.lie=0;c.over_=0;if(!c.dead){c.psi=clamp((c.psi||0)+c.yk*(c.wrong?-1:1),-1.25,1.25);c.yk=0;c.pull=null;c.back=0;c.tl=c.l;c.stop=lay?2.5:.4;c.tilt=lay}}continue}
       if(c.dead){c.tilt=c.tilt0||0;continue}
       const d=c.dir*(c.wrong?-1:1);c.shove*=Math.exp(-3*dt);if(c.yk){c.yk=clamp(c.yk,-1.2,1.2)*Math.exp(-(c.v>1?1.6:.35)*dt);if(Math.abs(c.yk)<.004)c.yk=0}
-      if(c.down>0){c.down-=dt;c.v=0;c.tilt=lerp(c.tilt,1.25,Math.min(1,dt*7));if(c.down<=0)c.down=0;continue}else c.tilt=lerp(c.tilt,0,Math.min(1,dt*2));
+      if(c.down>0){c.down-=dt;c.v=0;c.tilt=lerp(c.tilt,c.tilt<0?-1.56:1.56,Math.min(1,dt*7));if(c.down<=0)c.down=0;continue}else c.tilt=lerp(c.tilt,0,Math.min(1,dt*2));
       c.hold=(c.hold||0)-dt;c.think-=dt;if(c.think<=0){c.think=.3+R()*.35;const w=c.wait||0,lo=INN+c.W/2+.1,small=c.W<1.4,hi=KERB-c.W/2-.15+(c.wrong?(c.v<2.4||w>.3?Math.min(1.25,OUT()):0):small&&w>6?OUT()+.5:0),here=this.gap(c,c.l,ps),home=clamp(prf(c.k)+(c.sd-.5)*KERB*.22,lo,hi),far=6+c.v0*2.2;
         c.tl=clamp(c.tl,lo,hi);const mine=c.wrong?hi:c.pull?hi:null;if(mine!=null){if(this.side(c,mine)||Math.abs(mine-c.l)<.3)c.tl=mine;else c.tl=c.l}
         // the way he has chosen is shut: straighten up and wait
@@ -81,7 +85,8 @@ export class Sim{
       c.l=clamp(c.l+(lv+c.shove)*dt,INN+c.W/2,KERB+OUT());if(TRACK&&c.k=='cow')c.l=lerp(c.l,pinch(c.s)<KERB||pinch(c.s+d*8)<KERB?1.95:4.5,Math.min(1,dt*.6));if(TRACK){const k=pinch(c.s+d*3.5);if(k<KERB){const m=Math.max(INN+c.W/2,k-c.W/2-.04);if(c.l>m)c.l=Math.max(m,c.l-2.4*dt);if(pinch(c.s)<KERB)c.l=Math.min(c.l,m);c.v=Math.min(c.v,3.4)}}c.ph+=c.v*dt;
       if(Math.abs(c.s-ps)<(c.L+p.L)/2+2&&Math.abs(c.shove)<.05&&!c.yk){PB.s=p.s;PB.x=p.x;PB.y=p.psi||0;PB.L=p.L;PB.W=p.W;const k=overlap(body(c,A_),PB,.02);if(k&&k.m>.03){const ns=c.s,nl=c.l,np=c.psi;c.s=os;c.l=ol;c.psi=op;const b=overlap(body(c,A_),PB,.02);if(b&&b.m>=k.m){c.s=ns;c.l=nl;c.psi=np}else{c.ph-=c.v*dt;c.v=0;c.yw=0}}}}
     // a knocked or squeezed car does not end up inside its neighbour either
-    const nb=this.cars.filter(c=>Math.abs(c.s-ps)<65);for(let i=0;i<nb.length;i++)for(let j=i+1;j<nb.length;j++){const a=nb[i],b=nb[j];if(Math.abs(a.s-b.s)>(a.L+b.L)/2+.6||a.dead&&b.dead)continue;const k=overlap(body(a,A_),body(b,B_),.08);if(!k||k.m<((a.wait||0)>9||(b.wait||0)>9?.3:.04))continue;const m=Math.min(k.m,(k.m>.35||Math.abs(a.shove)+Math.abs(b.shove)>.1?2.4:.7)*dt),wa=a.dead?0:b.dead?1:SPEC[b.k][0]*b.W/(SPEC[a.k][0]*a.W+b.L*b.W);a.s-=k.n[0]*m*wa;b.s+=k.n[0]*m*(1-wa);a.l=clamp(a.l-k.n[1]*m*wa*a.dir,INN+a.W/2,KERB+Math.min(1.4,OUT()));b.l=clamp(b.l+k.n[1]*m*(1-wa)*b.dir,INN+b.W/2,KERB+Math.min(1.4,OUT()));
+    const nb=this.cars.filter(c=>Math.abs(c.s-ps)<65);for(let i=0;i<nb.length;i++)for(let j=i+1;j<nb.length;j++){const a=nb[i],b=nb[j];if(Math.abs(a.s-b.s)>(a.L+b.L)/2+.6||a.dead&&b.dead)continue;const k=overlap(body(a,A_),body(b,B_),.08);if(k&&(a.fly||b.fly)){const vel=c=>c.fly?[c.fly.vs,c.fly.vx,c.fly.w]:c.dead||c.wreck>0?[0,0]:[c.v*c.dir*(c.wrong?-1:1),0],ma=(MASS[a.k]||1.3)*(a.dead?2:1),mb=(MASS[b.k]||1.3)*(b.dead?2:1),h=blow(k,A_,B_,vel(a),vel(b),ma,mb);if(h&&h.vn>.5){if(h.vn>1.6&&!(a.bang>this.t)){a.bang=b.bang=this.t+.5;this.ev.bang?.(a,b,h.vn,k)}for(const[c,q]of[[a,h.a],[b,h.b]])if(!launch(c,q)&&!c.dead){c.v=clamp(c.v+q[0]*c.dir*(c.wrong?-1:1),0,c.v0*1.5);c.shove=clamp((c.shove||0)+q[1]*c.dir*.8,-4,4)}else c.wreck=0}}
+      if(!k||k.m<((a.wait||0)>9||(b.wait||0)>9?.3:.04))continue;const m=Math.min(k.m,(a.fly||b.fly||k.m>.35||Math.abs(a.shove)+Math.abs(b.shove)>.1?2.4:.7)*dt),wa=a.dead?0:b.dead?1:SPEC[b.k][0]*b.W/(SPEC[a.k][0]*a.W+b.L*b.W);a.s-=k.n[0]*m*wa;b.s+=k.n[0]*m*(1-wa);a.l=clamp(a.l-k.n[1]*m*wa*a.dir,INN+a.W/2,KERB+Math.min(1.4,OUT()));b.l=clamp(b.l+k.n[1]*m*(1-wa)*b.dir,INN+b.W/2,KERB+Math.min(1.4,OUT()));
       if(Math.abs(k.n[0])>.7){const bk=(a.s<b.s)==(a.dir*(a.wrong?-1:1)>0)?a:b,fr=bk===a?b:a;if(!bk.dead)bk.v=Math.min(bk.v,fr.dir==bk.dir?Math.max(0,fr.v):0)}}
     // who has to step aside: only the cars in the same ten metres and the next ones are asked
     const cell=new Map;for(const c of this.cars){if(c.dead||c.v<.2&&(c.wait||0)<.5)continue;const k=Math.floor(c.s/10);for(let i=k-1;i<=k+1;i++){const l=cell.get(i);l?l.push(c):cell.set(i,[c])}}
@@ -89,7 +94,7 @@ export class Sim{
     for(const c of this.scenes)if(!c.gone&&Math.abs(c.s-ps)<45&&(c.t=(c.t||0)+dt)>38){c.gone=1;for(const q of this.peds)if(q.sc===c){q.fixed=0;q.m='walk';q.v=R()<.5?1.3:-1.3;q.x=KERB+.8+R()*2}for(const k of this.cars)if(k.dead&&Math.abs(k.s-c.s)<12){k.dead=0;k.psi=clamp(k.yaw0||0,-.6,.6);k.yaw0=0;k.tilt0=0;k.v0=2.5}}
     this.people(dt,p);
     // keep the crowd around the player
-    let n=0;this.cars=this.cars.filter(c=>{if(c.dead)return true;if(c.s>ps+(CITY?210:275)||c.s<ps-92){this.count[c.k]--;return false}n++;return true});for(let i=0;i<6&&n<area.cars;i++)this.spawn(ps);
+    let n=0;this.cars=this.cars.filter(c=>{if(c.dead)return true;if(c.fly&&Math.abs(c.s-ps)<200)return true;if(c.s>ps+(CITY?210:275)||c.s<ps-92){this.count[c.k]--;return false}n++;return true});for(let i=0;i<6&&n<area.cars;i++)this.spawn(ps);
     if((this.gt=(this.gt||0)-dt)<0){this.gt=.7;const near=this.groups.filter(g=>g.taken<g.n&&g.s>ps+12&&g.s<ps+190).length;if(near<(CITY?6:4)&&ps<street.length-210)this.group(ps+100+R()*85)}
     let w=0,x=0;this.peds=this.peds.filter(q=>{if(q.gone)return false;if(q.fixed||q.m=='hail')return q.s>ps-90;if(q.s>ps+245||q.s<ps-92)return false;q.m=='cross'?x++:w++;return true});if(w<area.walk)this.walker(ps);if(x<area.cross&&R()<.12)this.crosser(ps);
   }
