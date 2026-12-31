@@ -20,8 +20,8 @@ export function blow(k,a,b,va,vb,ma,mb,e=.12,mu=.32){const[n0,n1]=k.n,ra=[k.ps-a
   return{vn,vt,a:[-f[0]/ma,-f[1]/ma,-(ra[0]*f[1]-ra[1]*f[0])/Ia],b:[f[0]/mb,f[1]/mb,(rb[0]*f[1]-rb[1]*f[0])/Ib]}}
 // ---- thrown: a vehicle that has been hit hard is nobody's to steer. It slides on locked wheels, turns, and goes over when the
 // push is more than its width can hold. Tonnes, and half the width of the track and height of the weight in metres.
-export const MASS={chander:2.4,covered:7,amb:2,mini:6,coach:12,thela:1.2,rickshaw:.35,van:.35,bike:.3,cng:.9,auto:.75,leguna:2,car:1.3,wagon:1.4,jeep:1.9,micro:2,pickup:1.9,truck:11,bus:9,double:12,cow:.5};
-const TIP={rickshaw:[.42,.72],van:[.48,.55],thela:[.55,.60],bike:[.20,.60],cng:[.58,.62],auto:[.52,.66],leguna:[.72,.85],chander:[.74,.80],car:[.74,.50],wagon:[.74,.52],jeep:[.78,.72],micro:[.78,.74],amb:[.78,.78],pickup:[.76,.66],mini:[.95,1.05],covered:[.95,1.30],truck:[1.0,1.35],bus:[1.05,1.25],coach:[1.05,1.30],double:[1.05,1.85]};
+export const MASS={chander:2.4,covered:7,amb:2,mini:6,coach:12,thela:1.2,tomtom:1.3,rickshaw:.35,van:.35,bike:.3,cng:.9,auto:.75,leguna:2,car:1.3,wagon:1.4,jeep:1.9,micro:2,pickup:1.9,truck:11,bus:9,double:12,cow:.5};
+const TIP={rickshaw:[.42,.72],van:[.48,.55],thela:[.55,.60],tomtom:[.72,.95],bike:[.20,.60],cng:[.58,.62],auto:[.52,.66],leguna:[.72,.85],chander:[.74,.80],car:[.74,.50],wagon:[.74,.52],jeep:[.78,.72],micro:[.78,.74],amb:[.78,.78],pickup:[.76,.66],mini:[.95,1.05],covered:[.95,1.30],truck:[1.0,1.35],bus:[1.05,1.25],coach:[1.05,1.30],double:[1.05,1.85]};
 export const tippy=k=>TIP[k]||TIP.car;
 // b = [change of speed along s, along x, turn rate]; true when it is thrown
 export function launch(c,b,r=Math.random){if(c.k=='cow')return false;const d=c.dir*(c.wrong?-1:1),y=heading(c),dv=Math.hypot(b[0],b[1]);if(!c.fly&&dv<1.7&&A(b[2])<1.1)return false;
