@@ -23,7 +23,7 @@ function figure(k,lv){const o=IDX[NAMES[k]],[off,n,ni]=o.lod[lv],D=new DataView(
   for(let i=0;i<ni;i++)I[i]=D.getUint16(off+n*24+i*2,true);const x=ex.attributes;for(let i=0;i<en;i++){const j=n+i;P.set([x.position.getX(i),x.position.getY(i),x.position.getZ(i)],j*3);Q.set([x.normal.getX(i),x.normal.getY(i),x.normal.getZ(i)],j*3);C.set([x.color.getX(i),x.color.getY(i),x.color.getZ(i)],j*3);U.set(FLAT,j*2);B.set([x.aL.getX(i),0,0,x.aT.getX(i)],j*4);W[j*2]=1}
   if(ex.index)for(let i=0;i<ex.index.count;i++)I[ni+i]=n+ex.index.getX(i);else for(let i=0;i<en;i++)I[ni+i]=n+i;
   const g=new THREE.BufferGeometry();for(const[a,v,z]of[['position',P,3],['normal',Q,3],['uv',U,2],['aB',B,4],['aW',W,2],['aC',C,3]])g.setAttribute(a,new THREE.BufferAttribute(v,z));g.setIndex(new THREE.BufferAttribute(I,1));return g}
-const PRE=`attribute vec4 aB,iA,iX;attribute vec2 aW;attribute vec3 aC,iTop,iBot;attribute float iL;uniform float uT,uSt,uK;uniform vec2 uHip,uKn,uSh,uEl,uNe,uEy;varying vec3 vO;varying vec2 vI;
+const PRE=`attribute vec4 aB,iA,iX;attribute vec2 aW;attribute vec3 aC,iTop,iBot;attribute float iL;uniform float uT,uSt,uK;uniform vec2 uHip,uKn,uSh,uEl,uNe,uEy;uniform vec3 uWr;varying vec3 vO;varying vec2 vI;
 float g1[11],g2[11],g3[2];float gL,gY,gA,gI,gP;bool gS;
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 vec3 bend0(float b,vec3 p,float w){vec3 h;float a=0.,a2=0.;int i=int(b+.5);a=g1[i];
@@ -33,24 +33,28 @@ vec3 bend0(float b,vec3 p,float w){vec3 h;float a=0.,a2=0.;int i=int(b+.5);a=g1[
  return p;}
 vec3 bend(float b,vec3 p,float w){p=bend0(b,p,w);if(gL>.01&&!(b>.5&&b<2.5||b>4.5&&b<6.5||b>8.5&&b<9.5)){vec3 h=vec3(0.,uHip)*w;p=rx(gL)*(p-h)+h;if(gY!=0.){float c=cos(gY),s=sin(gY);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}}return p;}
 vec3 skin(vec3 p,float w){return bend(aB.x,p,w)*aW.x+bend(aB.y,p,w)*aW.y+bend(aB.z,p,w)*max(0.,1.-aW.x-aW.y);}
+float gC[2];
+// the model comes with flat hands and spread fingers; a hand at rest closes: fingers together, bent towards the palm, thumb in
+vec3 hand(vec3 p,inout vec3 n){if(aB.x<6.5||aB.x>8.5||aW.x<.5)return p;float h=(uWr.y-p.y)/uWr.x*.2389;if(h<.03)return p;float sg=aB.x<7.5?1.:-1.,cu=gC[int(aB.x-6.5)],k=uWr.x/.2389,zc=uWr.z+.022;
+ float fan=.42*smoothstep(.035,.10,h);p.z=zc+(p.z-zc)*(1.-fan);float t=(h-.072);if(t>0.){float each=.80+.40*smoothstep(-.05,.05,zc-p.z),q=max(.001,cu*each*t/.10),l=t*k;p.y=uWr.y-.072*k-sin(q)*l/q-0.;p.x-=sg*(1.-cos(q))*l/q;float c=cos(q),s=sin(q)*-sg;n=vec3(c*n.x-s*n.y,s*n.x+c*n.y,n.z);}return p;}
 void limbs(){float an=iA.x,am=iA.y*uSt,pose=iA.w,hang=step(9.,iA.z),over=max(iA.z-10.,0.)*hang,arm=min(iA.z,1.)*(1.-hang);float sit=step(.5,pose)*step(pose,1.5)+step(3.5,pose),tel=step(1.5,pose)*step(pose,2.5),arms_=step(2.5,pose),ride=arms_*step(pose,3.5),umb=iX.w;gS=sit>.5||ride>.5;gL=ride*.24+over;gY=iL*hang;
  // how they stand about when nothing is happening: loose, hands together in front, one hand held at the waist, looking at the phone; weight on one leg
  float r=fract(iX.x*11.3),r2=fract(iX.x*23.9),lazy=gI=(1.-smoothstep(.0,.12,iA.y))*step(pose,.5)*(1.-hang),fold=step(.80,r),join=step(.56,r)*(1.-fold),side=r2<.5?0.:1.;gP=lazy*step(.44,r)*step(r,.56)*step(iA.z,.05)*(1.-umb);
  // a full double step is 1.21 m on the ground whatever the pace, so the hips open by what that needs
- gA=asin(min(.6,.285/uHip.x))*smoothstep(.0,.35,iA.y)*mix(.86,1.,step(.9,uSt));for(int i=0;i<11;i++){g1[i]=0.;g2[i]=0.;}
+ gA=asin(min(.6,.285/uHip.x))*smoothstep(.0,.35,iA.y)*mix(.86,1.,step(.9,uSt))*(abs(uK-3.)<.1||abs(uK-6.)<.1?.72:1.);for(int i=0;i<11;i++){g1[i]=0.;g2[i]=0.;}
  for(int s=0;s<2;s++){float w=an+(s==1?3.14159:0.),sg=s==0?1.:-1.;
-  float a=-sin(w)*gA,b=am*(.08+.90*max(0.,cos(w)))+.03,rest=lazy*(float(s)==side?1.:0.);a-=.17*rest;b=mix(b,.33,rest);a=mix(a,-1.47,sit);b=mix(b,1.42-.98*step(4.5,pose),sit);a=mix(a,-1.12-.32*sin(w)*step(.01,am),ride);b=mix(b,1.55+.38*sin(w)*step(.01,am),ride);g1[1+s]=g1[5+s]=a;g2[5+s]=b;
-  a=sin(w)*am*.40;b=-.10-am*.34;float yw=0.,f2=r2+float(s)*.5;a+=lazy*(.05*sin(uT*.8+iX.x*60.+float(s))-.10*fract(f2*3.));b-=lazy*.35*fract(f2*7.);
+  float a=-sin(w)*gA,b=am*(.08+.90*max(0.,cos(w))*(abs(uK-3.)<.1||abs(uK-6.)<.1?.35:1.))+.03,rest=lazy*(float(s)==side?1.:0.);a-=.17*rest;b=mix(b,.33,rest);a=mix(a,-1.47,sit);b=mix(b,1.42-.98*step(4.5,pose),sit);a=mix(a,-1.12-.32*sin(w)*step(.01,am),ride);b=mix(b,1.55+.38*sin(w)*step(.01,am),ride);g1[1+s]=g1[5+s]=a;g2[5+s]=b;
+  a=sin(w)*am*.40;b=-.16-am*(.26+.30*max(0.,-sin(w)));float yw=(.10+.16*fract(r2*7.+float(s)*.37))*step(pose,.5),f2=r2+float(s)*.5;a+=lazy*(.05*sin(uT*.8+iX.x*60.+float(s))-.10*fract(f2*3.));b-=lazy*.35*fract(f2*7.);
   a=mix(a,-.09-.03*sg-(abs(uK-7.)<.1?.14:0.),lazy*join);b=mix(b,-.70,lazy*join);yw+=.64*lazy*join;if(s==1){a=mix(a,.10,lazy*fold);b=mix(b,-1.45,lazy*fold);yw+=.95*lazy*fold;a=mix(a,-.24,gP);b=mix(b,-1.22,gP);yw+=.45*gP;}a=mix(a,-.14-.10*fract(f2*5.)-.05*sg*sin(iX.x*40.),sit);b=mix(b,-.70-.16*fract(f2*9.),sit);yw+=.22*sit*(1.-arms_)*(1.-hang);a=mix(a,-.98,arms_);b=mix(b,-.32,arms_);
-  if(s==1){a=mix(a,-.55,tel);b=mix(b,-2.1,tel);a=mix(a,-.35,umb);b=mix(b,-1.6,umb);float up=arm*step(.16,fract(iX.x*5.9)),lw=step(.45,fract(iX.x*17.3));a=mix(a,mix(-2.55,-1.38,lw)+sin(an*1.7+iX.x*9.)*.1,up);b=mix(b,mix(-.45,-.22,lw)+sin(an*3.1+uT*(4.5+3.*r)+iX.x*9.)*.30,up);yw*=1.-up;}else if(iA.z>1.5&&hang<.5){a=-2.5+sin(uT*6.+iX.x*9.)*.3;b=-.5;}
-  a=mix(a,-.30-over*.80,hang);b=mix(b,-.50,hang);g1[3+s]=g1[7+s]=a;g2[7+s]=b;g3[s]=-sg*yw*(1.-max(umb,tel));}
+  if(s==1){a=mix(a,-.55,tel);b=mix(b,-2.1,tel);a=mix(a,-.35,umb);b=mix(b,-1.6,umb);float up=arm*step(.16,fract(iX.x*5.9)),lw=step(.45,fract(iX.x*17.3));a=mix(a,mix(-2.30-.35*r2,-.80-.35*r2,lw)+sin(an*1.7+iX.x*9.)*.1,up);b=mix(b,mix(-.75,-.85,lw)+sin(an*3.1+uT*(4.5+3.*r)+iX.x*9.)*.30,up);yw=mix(yw,-.25+.5*r2,up);}else if(iA.z>1.5&&hang<.5){a=-2.5+sin(uT*6.+iX.x*9.)*.3;b=-.5;}
+  a=mix(a,-.30-over*.80,hang);b=mix(b,-.50,hang);gC[s]=mix(.75+.55*fract(f2*13.),.40,s==1?arm:0.)+.5*(s==1?max(tel,max(gP,umb)):0.);g1[3+s]=g1[7+s]=a;g2[7+s]=b;g3[s]=-sg*yw*(1.-max(umb,tel));}
  g1[10]=iL*(1.-hang)+lazy*(1.-gP)*.42*sin(uT*.27+iX.x*70.)*sin(uT*.11+iX.x*31.);g2[10]=.55*min(1.,over)+.05*sin(uT*.9+iX.x*50.)+(tel>.5?.12:0.)+.38*gP;}
 `,BEND=`vO=position;vI=vec2(iX.x,aB.w);limbs();vec3 P_=transformed;
 // the scalp keeps under the prayer cap
 if(abs(uK-4.)<.1&&abs(aB.w-3.)<.3&&position.y>uEy.x+.045)P_-=normal*.012;
 if(abs(aB.w-3.)<.3&&position.y>uHip.x-.05&&position.y<uSh.x+.03&&abs(position.x)<.21)P_-=normal*.011;else if(aB.w>.6&&aB.w<1.4)P_+=normal*(uK>7.5&&position.y>uSh.x-.34&&abs(position.x)<.23?-.030:.003);else if(aB.w>5.6&&aB.w<6.4||aB.w>1.6&&aB.w<2.4&&position.y>uHip.x+.12&&position.y<uNe.x)P_+=normal*.016;
 if(aB.x>8.5&&aB.x<9.5||aB.y>8.5&&aB.y<9.5){float w=aB.x>8.5?aW.x:aW.y,t=uHip.x+.05-P_.y;vec3 q=P_;if(gS){float f=min(max(t,0.),.46);q=vec3(P_.x*1.04,uHip.x+.05-max(t-.46,0.)+(t<.46?P_.z*.8:0.)-.02,(t<.46?0.:P_.z*.7+.02)+f);}else{float sd=clamp(P_.x*9.,-1.,1.);q.z+=sin(iA.x)*-sd*iA.y*uSt*-.40*smoothstep(0.,.85,t)*sign(-1.)*-1.;q.x*=1.+.06*sin(iA.x*2.)*iA.y*max(t,0.);q.x+=.012*sin(uT*2.3+iX.x*31.+P_.y*5.)*max(t,0.);}P_=mix(P_,q,w);}
-else P_=skin(P_,1.);
+else{vec3 nn=vec3(0.);P_=skin(hand(P_,nn),1.);}
 float code=aB.w-10.;if(code>.5){float ac=iX.y,um=iX.w,tl=step(1.5,iA.w)*step(iA.w,2.5);bool on=abs(code-ac)<.1||(abs(code-4.)<.1&&um>.5)||(abs(code-7.)<.1&&tl+gP>.5);if(!on)P_=vec3(0.,.9,0.);}
 if(gS)P_.y+=.9-uHip.x;else{P_.y-=uHip.x*.5*gA*gA*(1.-abs(cos(iA.x)));float u=smoothstep(uHip.x-.12,uSh.x,P_.y),t=u*(sin(iA.x)*gA*.34+gI*.10*sin(iX.x*90.)),c=cos(t),s=sin(t),sd=fract(iX.x*23.9)<.5?-1.:1.;P_=vec3(c*P_.x+s*P_.z,P_.y,-s*P_.x+c*P_.z);
  // the hip goes out over the leg that carries, the shoulders come back over it
@@ -58,9 +62,9 @@ if(gS)P_.y+=.9-uHip.x;else{P_.y-=uHip.x*.5*gA*gA*(1.-abs(cos(iA.x)));float u=smo
 export function makePeople(scene,max=170){
   const T={value:0},was=FINE,tex=IMG.map(im=>{const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=was?8:2;t.needsUpdate=true;return t});
   const mk=(k,dep)=>{const J=IDX[NAMES[k]].joints,mat=dep?new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:tex[k],roughness:.85,side:THREE.DoubleSide});if(dep){mat.map=tex[k];mat.alphaTest=.3}
-    const v=j=>({value:new THREE.Vector2(J[j][1],J[j][2])}),U={uT:T,uSt:{value:[1,.62,.85,.6,.8,1,.62,1,.8][k]},uHip:v('hip'),uKn:v('knee'),uSh:v('sho'),uEl:v('elb'),uNe:v('neck'),uEy:v('eye'),uK:{value:k},uWt:ENV.wet};
+    const v=j=>({value:new THREE.Vector2(J[j][1],J[j][2])}),U={uT:T,uSt:{value:[1,.62,.85,.6,.8,1,.62,1,.8][k]},uHip:v('hip'),uKn:v('knee'),uSh:v('sho'),uEl:v('elb'),uNe:v('neck'),uEy:v('eye'),uWr:{value:new THREE.Vector3(...J.wri)},uK:{value:k},uWt:ENV.wet};
     mat.customProgramCacheKey=()=>'folk'+dep;mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+PRE+'varying vec3 vCl,vTp,vBt;');
-      if(!dep)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nlimbs();if(aB.x<8.5||aB.x>9.5)objectNormal=normalize(skin(objectNormal,0.)+vec3(0.,1e-5,0.));else if(gS)objectNormal=normalize(mix(objectNormal,vec3(objectNormal.x,max(objectNormal.z,0.)+.2,-objectNormal.y*.3),step(position.y,uHip.x)));');
+      if(!dep)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nlimbs();hand(position,objectNormal);if(aB.x<8.5||aB.x>9.5)objectNormal=normalize(skin(objectNormal,0.)+vec3(0.,1e-5,0.));else if(gS)objectNormal=normalize(mix(objectNormal,vec3(objectNormal.x,max(objectNormal.z,0.)+.2,-objectNormal.y*.3),step(position.y,uHip.x)));');
       s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+BEND+'vCl=aC;vTp=iTop;vBt=iBot;');
       if(!dep)s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vO,vCl,vTp,vBt;varying vec2 vI;uniform float uK,uWt;uniform vec2 uEy;float gT;float h3(vec3 p){return fract(sin(dot(p,vec3(17.1,61.7,9.3)))*4375.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+1.),f.x),f.y),f.z);}
