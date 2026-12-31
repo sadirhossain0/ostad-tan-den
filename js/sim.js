@@ -11,7 +11,7 @@ const MIX=[['bike',22],['rickshaw',15],['van',4],['car',11],['wagon',5],['cng',1
 const HMIX=[['chander',24],['bike',17],['cng',9],['pickup',9],['truck',9],['jeep',7],['micro',5],['bus',4],['cow',5],['covered',2],['amb',1],['car',2]],HTOT=HMIX.reduce((a,m)=>a+m[1],0);
 const BMIX=[['chander',34],['bike',20],['pickup',15],['jeep',10],['cow',9],['cng',4],['truck',3]],BTOT=BMIX.reduce((a,m)=>a+m[1],0);
 // the old town: rickshaws, vans of cloth and paper, handcarts; a small bus or a truck squeezes through now and then
-const OMIX=[['rickshaw',36],['van',11],['thela',6],['bike',17],['cng',12],['leguna',3],['pickup',4],['car',4],['micro',2],['covered',2],['mini',2],['bus',2],['truck',1]],OTOT=OMIX.reduce((a,m)=>a+m[1],0),OUT=()=>area.OLD?.55:1.9;
+const OMIX=[['rickshaw',36],['van',11],['thela',4],['bike',17],['cng',12],['leguna',3],['pickup',4],['car',4],['micro',2],['covered',2],['mini',2],['bus',2],['truck',1]],OTOT=OMIX.reduce((a,m)=>a+m[1],0),OUT=()=>area.OLD?.55:1.9;
 const mix=()=>area.OLD?[OMIX,OTOT]:CITY?[MIX,TOT]:TRACK?[BMIX,BTOT]:HILLY?[HMIX,HTOT]:[RURAL,RTOT],RURAL=[['cng',10],['auto',12],['pickup',6],['van',16],['car',9],['wagon',4],['jeep',2],['bike',18],['bus',9],['coach',5],['mini',5],['thela',2],['truck',14],['covered',7],['amb',1],['leguna',7],['micro',8],['rickshaw',9],['cow',7]],RTOT=RURAL.reduce((a,m)=>a+m[1],0);
 const prf=k=>pref[k]*KERB/11.4;const pref={chander:5.4,covered:4.4,amb:3.2,auto:8,wagon:4.2,jeep:3.8,pickup:4.6,rickshaw:8.8,van:9.2,thela:9.6,mini:7.6,coach:4.0,cng:6,car:4,micro:4,bus:7.5,leguna:8,bike:5.5,truck:4.2,double:7,cow:9.4};
 const HUMPV=k=>k=='bike'?16:k=='truck'||k=='chander'||k=='jeep'?10:7;
@@ -23,11 +23,11 @@ export class Sim{
     for(let q=s+38;q<street.length-120;q+=area.gap[0]+R()*area.gap[1])this.group(q);
     for(let i=0;i<area.cars*3&&this.cars.length<area.cars;i++)this.spawn(s,true);for(let i=0;i<area.walk;i++)this.walker(s,true);for(let i=0;i<area.cross;i++)this.crosser(s,true)}
   look(k=pick([0,0,0,0,0,1,1,1,2,2,3,3,4,4,6,7,7,8])){return{k,sd:R(),tel:R()<.13?1:0,top:pick(TOPS),bot:k==1?pick(PLAID):pick(BOTS),h:.92+R()*.14}}
-  add(k,o){if((this.count[k]||0)>=SPEC[k][2])return null;this.count[k]=(this.count[k]||0)+1;const[L,W,,v]=SPEC[k],c={k,L,W,v:0,row:R()*8|0,v0:v*(.8+R()*.45)*(CITY||v<5?1:HILLY?1.05:1.45),psi:0,tilt:0,think:R()*.6,stop:0,tint:pick(TINT[k]),shove:0,ph:R()*9,sd:.02+R()*.96,...o};c.tl=c.l;this.cars.push(c);return c}
+  add(k,o){if((this.count[k]||0)>=SPEC[k][2])return null;this.count[k]=(this.count[k]||0)+1;const[L,W,,v]=SPEC[k],c={k,L,W,v:0,row:R()*8|0,v0:v*(.8+R()*.45)*(area.OLD&&v<5?1.35:CITY||v<5?1:HILLY?1.05:1.45),psi:0,tilt:0,think:R()*.6,stop:0,tint:pick(TINT[k]),shove:0,ph:R()*9,sd:.02+R()*.96,...o};c.tl=c.l;this.cars.push(c);return c}
   spawn(ps,first){const[mx,tot]=mix();let q=R()*tot,k;for(const[n,w]of mx){if((q-=w)<0){k=n;break}}const[L,W]=SPEC[k],dir=R()<.56?1:-1,ahead=first?R()*2-1:R()<.72?1:-1,s=first?ps-70+R()*(CITY?250:330):ahead>0?ps+(CITY?170:235)+R()*30:ps-66-R()*20;if(s>street.length+230||s<-200||first&&dir>0&&Math.abs(s-ps)<13)return;
     const l=clamp(prf(k)+(R()-.5)*KERB*.5,INN+W/2+.2,KERB-W/2-.3);for(const c of this.cars)if(c.dir==dir&&Math.abs(c.s-s)<(c.L+L)/2+1.2&&Math.abs(c.l-l)<(c.W+W)/2+.3)return;
     // rickshaws, vans and bikes go the wrong way when it suits them
-    const c=this.add(k,{dir,s,l,wrong:0});if(c){c.v=c.v0*.6;if(dir>0&&(k=='rickshaw'||k=='bike'||k=='van')&&!HILLY&&R()<.13){c.wrong=1;c.l=c.tl=KERB-W/2-.35}}}
+    const c=this.add(k,{dir,s,l,wrong:0});if(c){c.v=c.v0*.6;if(dir>0&&(k=='rickshaw'||k=='bike'||k=='van')&&!HILLY&&!area.OLD&&R()<.13){c.wrong=1;c.l=c.tl=KERB-W/2-.35}}}
   walker(ps,first){const sd=R()<.6?1:-1,onroad=R()<.36;this.peds.push({...this.look(),...(area.OLD&&R()<.22?{k:R()<.5?1:0,ac:15,tel:0}:{}),s:first?ps-80+R()*290:R()<.7?ps+205+R()*30:ps-80,x:sd*(onroad?KERB-.5-R()*1.6:KERB+.6+R()*(HILLY?.9:area.OLD?.8:3.4)),v:(R()<.5?1:-1)*(.8+R()*.8),m:'walk',ph:R()*9,yaw:0,arm:0})}
   crosser(ps,first){const sd=R()<.65?1:-1,s=first?ps+20+R()*200:ps+45+R()*160;this.peds.push({...this.look(),s,x:sd*(KERB+.8),to:-sd*(KERB+1),m:'cross',v:0,ph:R()*9,wait:R()*3,arm:0,yaw:0})}
   group(s){if(pinch(s-9)<KERB||pinch(s+9)<KERB)return;const mid=R()<.24,stop=CITY&&!mid&&R()<.38,n=stop?7+(R()*7|0):1+(R()*R()*7|0),x=mid?KERB*.58+R()*KERB*.2:KERB-.4-R()*.9,g={s,n,taken:0,thief:R()<.3?1:0};this.groups.push(g);for(let i=0;i<n;i++)this.peds.push({...this.look(),s:s+(R()-.5)*(stop?7.5:3.6),x:x+(stop?R()*1.9-.4:(R()-.5)*1.1),m:'hail',g,v:0,ph:R()*9,arm:0,yaw:0,dest:Math.min(street.length-25,s+260+R()*900)})}
@@ -45,7 +45,7 @@ export class Sim{
       if(c.dead){c.tilt=c.tilt0||0;continue}
       const d=c.dir*(c.wrong?-1:1);c.shove*=Math.exp(-3*dt);if(c.yk){c.yk=clamp(c.yk,-1.2,1.2)*Math.exp(-(c.v>1?1.6:.35)*dt);if(Math.abs(c.yk)<.004)c.yk=0}
       if(c.down>0){c.down-=dt;c.v=0;c.tilt=lerp(c.tilt,1.25,Math.min(1,dt*7));if(c.down<=0)c.down=0;continue}else c.tilt=lerp(c.tilt,0,Math.min(1,dt*2));
-      c.think-=dt;if(c.think<=0){c.think=.35+R()*.5;let best=-1e9;const lo=INN+c.W/2+.1,small=c.W<1.4,hi=KERB-c.W/2-.15+(small&&(c.wait||0)>(c.wrong?1.5:6)?OUT()+.5:0),z=c.k=='bike'?1:1.35;const cand=c.wrong?[hi,hi-1,hi-2.2]:[c.l,c.l-z,c.l+z,c.l-2*z,c.l+2*z];for(const q0 of cand){const q=clamp(q0,lo,hi),g=this.gap(c,q,ps);let sc=Math.min(g,24)-Math.abs(q-c.l)*1.4-Math.abs(q-prf(c.k))*.35;if(sc>best){best=sc;c.tl=q}}
+      c.think-=dt;if(c.think<=0){c.think=.35+R()*.5;let best=-1e9;const lo=INN+c.W/2+.1,small=c.W<1.4,hi=KERB-c.W/2-.15+(small&&(c.wait||0)>(c.wrong?1.5:6)?OUT()+.5:0),z=c.k=='bike'?1:1.35;const cand=c.wrong?[hi,hi-1,hi-2.2]:[c.l,c.l-z,c.l+z,c.l-2*z,c.l+2*z];for(const q0 of cand){const q=clamp(q0,lo,hi),g=this.gap(c,q,ps);let sc=Math.min(g,24)-Math.abs(q-c.l)*1.4-Math.abs(q-prf(c.k))*(area.OLD&&c.v0<5.5&&pref[c.k]>8?3:.35);if(sc>best){best=sc;c.tl=q}}
         // buses and lagunas stop wherever somebody raises a hand
         if((c.k=='bus'||c.k=='leguna')&&d>0&&!c.stop){const g=this.groups.find(g=>g.thief!==0&&g.taken<g.n&&Math.abs(g.s-ps)>28&&g.s-c.s>-1&&g.s-c.s<9);if(g&&R()<.5){c.stop=3+R()*4;c.g=g}}
         if(c.k=='cng'&&R()<.24*dt)c.stop=2+R()*4;
