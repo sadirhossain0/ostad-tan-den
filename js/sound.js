@@ -7,7 +7,7 @@ export function start(kind){try{if(!A){A=new(window.AudioContext||window.webkitA
   A.resume();eng.kind=kind;packs()}catch(e){}}
 // ---- packs: many short mp3 clips in one file, cut out by an index and decoded when first needed
 const PK={},BUF=new Map;let asked=0;
-function packs(){if(asked)return;asked=1;for(const n of['fx','say'])(async()=>{try{const u=x=>new URL('../voice/'+n+x,import.meta.url),[i,b]=await Promise.all([fetch(u('.json')).then(r=>r.json()),fetch(u('.mp3')).then(r=>r.arrayBuffer())]);PK[n]={i,b};if(n=='fx')for(const k in i)if(/^(e_|a_road|a_dhaka|a_crowd|horn|bell|retch|hole|hump|under|kerb|car|big|tin|rick|bike|wood|cow$|body|wall|pole|tree|stall|rail|scrape|glass|wet|thunder|town|row|hawk)/.test(k))clip(n,k)}catch(e){asked=0}})()}
+function packs(){if(asked)return;asked=1;for(const n of['fx','say'])(async()=>{try{const u=x=>new URL('../voice/'+n+x,import.meta.url),[i,b]=await Promise.all([fetch(u('.json')).then(r=>r.json()),fetch(u('.mp3')).then(r=>r.arrayBuffer())]);PK[n]={i,b};if(n=='fx')for(const k in i)if(/^(e_|a_road|a_surf|a_dhaka|a_crowd|horn|bell|retch|hole|hump|under|kerb|car|big|tin|rick|bike|wood|cow$|body|wall|pole|tree|stall|rail|scrape|glass|wet|thunder|town|row|hawk)/.test(k))clip(n,k)}catch(e){asked=0}})()}
 function clip(n,k){const p=PK[n],q=p?.i[k];if(!q)return null;const id=n+k,h=BUF.get(id);if(h)return h.b;const o={b:null,l:q[2]};BUF.set(id,o);A.decodeAudioData(p.b.slice(q[0],q[0]+q[1])).then(b=>{o.b=b},()=>{});if(BUF.size>150)for(const[x]of BUF)if(x.startsWith('say')){BUF.delete(x);break}return null}
 export const ready=()=>!!(PK.fx&&PK.say);
 function loop(k){const b=clip('fx',k);if(!b)return null;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),p=A.createStereoPanner?A.createStereoPanner():A.createGain();s.buffer=b;s.loop=true;s.loopStart=.12;s.loopEnd=.12+BUF.get('fx'+k).l;f.type='lowpass';f.frequency.value=9000;g.gain.value=0;s.connect(f).connect(g).connect(p).connect(out);s.start(0,.12+R()*1.5);return{s,f,g,p,k,end(){g.gain.setTargetAtTime(0,A.currentTime,.12);s.stop(A.currentTime+.8)}}}
@@ -23,6 +23,7 @@ export function voice(t,c='p',o={}){if(!A||hushed||mute||!PK.say?.i[t]||hush_()<
 const ENG={bus:['e_bus',.80,1.25,[0,3.2,6.6,10.6,15,21]],truck:['e_truck',.78,1.15,[0,2.8,5.6,9.2,13.5,19]],double:['e_bus',.72,1.1,[0,3,6,10,15,21]],leguna:['e_leguna',.85,1.7,[0,3.5,7.5,12,18]],chander:['e_chander',.72,1.35,[0,2.6,5.4,9,14]],car:['e_car',.92,2.2,[0,4.5,9,14,20,28]],micro:['e_micro',.85,1.6,[0,4.2,8.5,13.5,20]],pickup:['e_pickup',.85,1.7,[0,3.6,7.6,12.5,19]],cng:['e_cng',.95,2.1,[0,3.2,6.6,10.4,16]],bike:['e_bike',.80,2.6,[0,4.2,8.6,13.5,19,26]]};
 export const LIKE={coach:'bus',wagon:'car',jeep:'micro',amb:'micro',covered:'truck',mini:'truck',double:'double'};
 let own=null,gear=0,rev=0,tick_=0,shiftT=0;
+export const gearOf=(k,v)=>{const E=ENG[LIKE[k]||k];return E?rpm(E,v)[0]:0};
 const rpm=(E,v)=>{let g=0;while(g<E[3].length-2&&v>E[3][g+1])g++;const a=E[3][g],b=E[3][g+1];return[g,g?.38+.62*(v-a)/(b-a):(v-a)/(b-a)*.95]};
 export function engine(v,th,dt=.016){if(!A)return;const k=eng.kind,t=A.currentTime,E=ENG[k];v=Math.abs(v);
   if(E){if(own?.k!=E[0]){const n=loop(E[0]);if(n){own?.end();own=n}}let[g,q]=rpm(E,v);if(g!=gear){if(g>gear&&v>2){shiftT=.32;if(k=='bus'||k=='truck'){noise(.4,3600,.10,'highpass')}play('door',{g:.12,rate:1.7,lp:900})}gear=g}shiftT=Math.max(0,shiftT-dt);if(shiftT)q*=.55;q=Math.max(q,v<1?th*.55:0);rev+=(q-rev)*Math.min(1,dt*(shiftT?14:6));
@@ -32,9 +33,9 @@ export function engine(v,th,dt=.016){if(!A)return;const k=eng.kind,t=A.currentTi
   if(k=='auto'){eng.forEach((o,i)=>o.frequency.setTargetAtTime([210+v*58,420+v*116,96+v*20][i],t,.08));eng.lfo.frequency.setTargetAtTime(31,t,.1);engF.frequency.setTargetAtTime(900+v*90,t,.1);engG.gain.setTargetAtTime(v<.2?0:.010+th*.02+v*.0012,t,.1);return}
   engG.gain.setTargetAtTime(0,t,.1);tick_-=dt*v*(k=='van'?2.1:2.6);if(tick_<0&&v>.3){tick_=1;tone(1900+R()*500,.012,.035,'square',5200);if(th>.3&&R()<.22)tone(760+R()*160,.10,.018,'triangle',2400)}if(k=='van'&&v>1&&R()<dt*1.4)noise(.10,1300,.12,'bandpass')}
 // ---- the street around: other engines, the place itself, animals and sellers
-const near=[],bed={};let next={},BED={farmgate:{a_dhaka:.34,a_road:.10,a_crowd:.16},manikganj:{a_road:.10,a_bird:.20,a_crowd:.06,a_cicada:.04},sajek:{a_cicada:.20,a_bird:.12},boga:{a_cicada:.18,a_stream:.12,a_bird:.12}};
+const near=[],bed={};let next={},BED={cox:{a_surf:.30,a_bird:.05},farmgate:{a_dhaka:.34,a_road:.10,a_crowd:.16},manikganj:{a_road:.10,a_bird:.20,a_crowd:.06,a_cicada:.04},puran:{a_dhaka:.30,a_road:.05,a_crowd:.24},sajek:{a_cicada:.20,a_bird:.12},boga:{a_cicada:.18,a_stream:.12,a_bird:.12}};
 export function world(o){if(!A||!PK.fx)return;const t=A.currentTime,q=duck>t?.62:1,seal=o.closed?.42:1,N=o.night;
-  const w={...(BED[o.area]||BED.farmgate)};if(N>.5){w.a_night=.22;if(w.a_bird)w.a_bird=.02;if(o.area!='farmgate')w.a_frog=.10}if(o.rain){w.a_rain=o.closed?.36:o.under?.30:0;w.a_glass=o.closed?.22:0;w.a_wet=o.closed?.10:o.under?.16:.30}if(o.stream)w.a_stream=o.stream;w.a_fry=o.fry||0;w.a_pump=o.pump||0;w.a_hat=o.hat||0;
+  const w={...(BED[o.area]||BED.farmgate)};if(N>.5){w.a_night=.22;if(w.a_bird)w.a_bird=.02;if(o.area!='farmgate'&&o.area!='puran')w.a_frog=.10}if(o.rain){w.a_rain=o.closed?.36:o.under?.30:0;w.a_glass=o.closed?.22:0;w.a_wet=o.closed?.10:o.under?.16:.30}if(o.stream)w.a_stream=o.stream;w.a_fry=o.fry||0;w.a_pump=o.pump||0;w.a_hat=o.hat||0;
   for(const k in{...w,...bed}){const g=(w[k]||0)*q*(/^a_(rain|glass|wet)$/.test(k)?1:seal);if(!bed[k]){if(g<.004)continue;const n=loop(k);if(!n)continue;bed[k]=n}bed[k].g.gain.setTargetAtTime(g,t,.5)}
   crowd.gain.setTargetAtTime(.10*q,t,.4);
   // the four nearest engines that are not yours
