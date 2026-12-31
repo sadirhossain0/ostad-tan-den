@@ -24,6 +24,7 @@ export class Sim{
   constructor(ev){this.ev=ev;this.cars=[];this.peds=[];this.groups=[];this.scenes=[];this.count={};this.t=0;this.onroad=[];this.pl={s:0,x:0,L:0,W:0}}
   reset(s){this.cars=[];this.peds=[];this.groups=[];this.count={};this.scenes=[];this.posts=area.posts.map(q=>({s:q+R()*90,x:KERB-(CITY&&!area.OLD?1.8:.1),state:0}));
     for(const[s,x]of area.OLD?waiting:[]){const c=this.add('tomtom',{dir:x<0?-1:1,s,l:Math.abs(x),dead:1});if(c)c.wait_=1}
+    for(const[k,s,l,yaw0]of area.park||[])this.add(k,{dir:1,s,l,yaw0,dead:1});
     for(const q of area.crash)this.crash(q+R()*70);
     for(let q=s+38;q<street.length-120;q+=area.gap[0]+R()*area.gap[1])this.group(q);
     for(let i=0;i<area.cars*3&&this.cars.length<area.cars;i++)this.spawn(s,true);for(let i=0;i<area.walk;i++)this.walker(s,true);for(let i=0;i<area.cross;i++)this.crosser(s,true)}
@@ -52,7 +53,7 @@ export class Sim{
     this.t+=dt;this.pl=p;const ps=p.s;this.onroad=this.peds.filter(q=>Math.abs(q.x)<KERB-.2&&q.m!='aboard');
     this.go=[];this.come=[];for(const c of this.cars){(c.dir>0?this.go:this.come).push(c);}
     for(const c of this.cars){if(c.pk||c.pkv||c.rk||c.rkv){c.pkv=(c.pkv||0)+(-(c.pk||0)*150-(c.pkv||0)*7)*dt;c.pk=(c.pk||0)+c.pkv*dt;c.rkv=(c.rkv||0)+(-(c.rk||0)*110-(c.rkv||0)*5)*dt;c.rk=(c.rk||0)+c.rkv*dt;if(Math.abs(c.pk)+Math.abs(c.pkv)+Math.abs(c.rk)+Math.abs(c.rkv)<.004)c.pk=c.pkv=c.rk=c.rkv=0}
-      if(c.fly){const q=slide(c,dt,ENV_.wet);{const lo=INN+c.W*.3,hi=KERB+1.2-c.W*.2,out=c.l>hi?1:c.l<lo?-1:0;if(out&&c.fly){const vx=c.fly.vx*c.dir*out;c.l=clamp(c.l,lo,hi);if(vx>0){if(vx>1.2){this.ev.kerb?.(c,vx);if(Math.abs(c.tilt||0)<1.4){const[tr,hg]=tippy(c.k);c.fly.rv+=out*c.dir*vx*hg/(hg*hg+tr*tr)*.55}c.fly.w*=.6}c.fly.vx*=-.12}}}if(q.hit)this.ev.fell?.(c,q.hit);if(!q.on){const f=c.fly;c.fly=null;while(c.yk>Math.PI)c.yk-=6.2832;while(c.yk<-Math.PI)c.yk+=6.2832;c.lie=Math.abs(c.tilt)>1?c.tilt:0;c.wreck=c.lie?(c.L>5?1e9:14)+R()*6:Math.abs(c.yk)>1.1?9+R()*5:1.6+R()*2.5}continue}
+      if(c.fly){const q=slide(c,dt,ENV_.wet);{const lo=INN+c.W*.3,hi=KERB+1.2-c.W*.2,out=c.l>hi?1:c.l<lo?-1:0;if(out&&c.fly){const vx=c.fly.vx*c.dir*out;c.l=clamp(c.l,lo,hi);if(vx>0){if(vx>1.2){this.ev.kerb?.(c,vx);if(Math.abs(c.tilt||0)<1.4){const[tr,hg]=tippy(c.k);c.fly.rv+=out*c.dir*vx*hg/(hg*hg+tr*tr)*.55}c.fly.w*=.6}c.fly.vx*=-.12}}}if(q.hit)this.ev.fell?.(c,q.hit);if(!q.on){const f=c.fly;c.fly=null;while(c.yk>Math.PI)c.yk-=6.2832;while(c.yk<-Math.PI)c.yk+=6.2832;c.lie=Math.abs(c.tilt)>1?c.tilt:0;c.wreck=c.lie?(c.L>5&&c.k!='tomtom'?1e9:14)+R()*6:Math.abs(c.yk)>1.1?9+R()*5:1.6+R()*2.5}continue}
       if(c.wreck>0){c.wreck-=dt;c.v=0;c.wait=0;c.tilt=c.lie||0;const over=Math.abs((c.psi||0)*(c.wrong?-1:1)+(c.yk||0))-1.15;if(over>0&&c.wreck<4&&!c.dead){c.wreck=Math.max(c.wreck,.05);const st=Math.sign((c.psi||0)*(c.wrong?-1:1)+c.yk)*Math.min(over,.55*dt);c.yk-=st}else if(c.wreck<=0){c.wreck=0;
           // set back on its wheels by whoever stands around, and away
           const lay=c.lie;c.lie=0;c.over_=0;if(!c.dead){c.psi=clamp((c.psi||0)+c.yk*(c.wrong?-1:1),-1.25,1.25);c.yk=0;c.pull=null;c.back=0;c.tl=c.l;c.stop=lay?2.5:.4;c.tilt=lay}}continue}
