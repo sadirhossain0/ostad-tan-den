@@ -151,7 +151,7 @@ export function buildPuran(scene){
         // tin or canvas shades with rags of plastic on top
         if(q2()<.42){const z=.95+q2()*.55,y=2.98,tn=q2()<.45;for(const nn of A)bag.q(tn?'tin':'plain',s0,PT(a-.1,y,.05),PT(c+.1,y,.05),PT(c+.1,y-.42,z),PT(a-.1,y-.42,z),[N[0]*.3,nn,N[2]*.3],[0,0,(c-a)*.7,z*.6],nn>0?1:.45,nn>0?1:.45,tn?[.62,.52,.46]:pick([[.14,.32,.52],[.52,.16,.12],[.48,.45,.38],[.17,.34,.22],[.62,.45,.12]]))}
         // a board across the lane, both faces painted
-        if(q2()<.24){const y=3.5+q2()*2.4,h=.5+q2()*.5,z0=.1,z1=1.0+q2()*.55,sg=sgn(q2()*64|0),e=m+(q2()-.5);for(const d of A)bag.q('sign',s0,PT(e,y,z0),PT(e,y,z1),PT(e,y+h,z1),PT(e,y+h,z0),[t[0]*d,0,t[1]*d],(d>0)?sg:[sg[2],sg[1],sg[0],sg[3]],1)}}
+        if(q2()<.24){const y=3.5+q2()*2.4,h=.5+q2()*.5,z0=.1,z1=1.0+q2()*.55,sg=sgn(q2()*64|0),e=m+(q2()-.5);for(const d of A)bag.q('sign',s0,PT(e,y,z0),PT(e,y,z1),PT(e,y+h,z1),PT(e,y+h,z0),[t[0]*d,0,t[1]*d],((PT(e,y,z1)[0]-PT(e,y,z0)[0])*t[1]*d-(PT(e,y,z1)[2]-PT(e,y,z0)[2])*t[0]*d>0)?sg:[sg[2],sg[1],sg[0],sg[3]],1)}}
     for(let j=0;j<=u;j++){const c=Math.min(len-.13,Math.max(.13,j*w));if(conc)pb(c-.13,c+.13,0,3.4,.16,[.40,.39,.36],.8);else quad('old',c-.14,c+.14,0,3.4,.10,[c,0,c+.28,3.4],1,1,ti,aB)}
     if(q2()<.6)hang('meters',.5+q2()*(len-1),.55,.18,.7);
     // ---- upper floors
