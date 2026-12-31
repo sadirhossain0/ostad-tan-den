@@ -7,7 +7,7 @@ import {rng,canvasTex} from './util.js';
 import {street,at,KERB,FRONT,INN,CITY,HILLY,TRACK,COAST,GAPS,lift,area} from './street.js';
 import * as P from './paint.js';
 import {dog} from './dog.js';
-export let holes=[],bumps=[],digs=[];
+export let holes=[],bumps=[],digs=[];export const level=()=>{holes=[];bumps=[];digs=[]};
 export function decorate(scene,lane){
   const r=rng(404),L=street.length,lam=(map,o={})=>new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,...o}),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3();
   const inst=(geo,mat,list,sh=true)=>{const m=new THREE.InstancedMesh(geo,mat,list.length||1);m.count=list.length;list.forEach(([s,x,y,yaw,k=1,rx=0],i)=>{const o=at(s,x);E.set(rx,o.yaw+yaw,0);m.setMatrixAt(i,M.compose(V.set(o.x,y+lift(s,x),o.z),Q.setFromEuler(E),Array.isArray(k)?S.set(...k):S.setScalar(k)))});m.castShadow=sh;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m};

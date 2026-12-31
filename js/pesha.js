@@ -4,8 +4,8 @@ import {bnNum,bn} from './util.js';
 export const RANKS=[['হেল্পার',0,'মহাজনের গাড়িতে হেল্পারি'],['ওস্তাদ',60,'স্টিয়ারিং হাতে, লেগুনা আর সিএনজি'],['পাকা ওস্তাদ',180,'বাস, ট্রাক, পাহাড়ের রাস্তা'],['মহাজন',400,'আপনার গাড়ি অন্যরা চালায়, জমা পান আপনি']];
 // owner's deposit for a day, price of a sound used one
 export const CAR={rickshaw:[60,1500],auto:[60,3500],cng:[220,7000],leguna:[90,8000],pickup:[110,12000],micro:[230,15000],car:[300,13000],chander:[450,14000],truck:[190,22000],bus:[250,20000],coach:[1300,42000]};
-const ROAD={farmgate:['leguna','cng','bus','car','coach'],manikganj:['leguna','cng','auto','rickshaw','bus','truck','pickup','micro'],sajek:['chander','pickup','micro','coach'],boga:['chander','pickup'],cox:['auto','chander','cng','micro','bus','coach']};
-const MAY=[['leguna','bus'],['leguna','cng','auto','rickshaw'],['leguna','cng','bus','truck','pickup','micro','chander'],['cng','bus','truck','pickup','micro','chander','car','coach']],AREA=[['farmgate','manikganj'],['farmgate','manikganj','cox'],['farmgate','manikganj','sajek','boga','cox'],['farmgate','manikganj','sajek','boga','cox']];
+const ROAD={farmgate:['leguna','cng','bus','car','coach'],manikganj:['leguna','cng','auto','rickshaw','bus','truck','pickup','micro'],puran:['rickshaw','cng','leguna','bus','pickup','truck'],sajek:['chander','pickup','micro','coach'],boga:['chander','pickup'],cox:['auto','chander','cng','micro','bus','coach']};
+const MAY=[['leguna','bus'],['leguna','cng','auto','rickshaw'],['leguna','cng','bus','truck','pickup','micro','chander'],['cng','bus','truck','pickup','micro','chander','car','coach']],AREA=[['farmgate','manikganj','puran'],['farmgate','manikganj','cox','puran'],['farmgate','manikganj','puran','sajek','boga','cox'],['farmgate','manikganj','puran','sajek','boga','cox']];
 const WHO=['কালাম মহাজন','জরিনা খালা','সোবহান চাচা','বিউটি আপা','মতি মহাজন'],WX=['clear','clear','dusk','rain','fog','night','nightrain'];
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},r10=n=>Math.round(n/10)*10;
 export const fresh=(seed=Date.now()%1e6|0)=>({v:1,seed,day:1,cash:200,xp:0,own:[],hag:0});
@@ -35,7 +35,7 @@ export const fixCost=o=>r10(o.bad*CAR[o.k][1]/1000+o.bad*4);
 export function repair(c,i){const o=c.own[i],n=fixCost(o);if(!o.bad||c.cash<n)return false;c.cash-=n;o.bad=0;return true}
 // ------------------------------------------------------------------ the page
 const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e},tk=n=>(n<0?'−':'')+'৳'+bnNum(Math.abs(n));
-const WXN={clear:'রোদ',dusk:'গোধূলি',rain:'বৃষ্টি',fog:'কুয়াশা',night:'রাত',nightrain:'রাতের বৃষ্টি'},ARN={farmgate:'ফার্মগেট–শাহবাগ',manikganj:'মানিকগঞ্জ',sajek:'সাজেক',boga:'বগা লেক',cox:'মেরিন ড্রাইভ'};
+const WXN={clear:'রোদ',dusk:'গোধূলি',rain:'বৃষ্টি',fog:'কুয়াশা',night:'রাত',nightrain:'রাতের বৃষ্টি'},ARN={farmgate:'ফার্মগেট–শাহবাগ',manikganj:'মানিকগঞ্জ',puran:'পুরান ঢাকা',sajek:'সাজেক',boga:'বগা লেক',cox:'মেরিন ড্রাইভ'};
 export function makeCareer({store,host,names,pick}){let c=store.get('career',null);if(!c||c.v!=1)c=fresh();let sel=null,note='';const save=()=>store.set('career',c);
   const all=()=>{const d=day(c);return{...d,mine:c.own.map((o,i)=>{const a=roads(c,o.k),R=rng(c.seed+c.day*13+i);return a.length?ownJob(c,i,a[R()*a.length|0],WX[R()*WX.length|0]):null}).filter(Boolean)}};
   function draw(){const d=all(),list=[...d.jobs,...d.mine],r=rankOf(c.xp),nx=RANKS[r+1];if(!sel||!list.some(j=>j.kind==sel.kind&&j.area==sel.area&&j.own==sel.own))sel=list[0];else sel=list.find(j=>j.kind==sel.kind&&j.area==sel.area&&j.own==sel.own);
