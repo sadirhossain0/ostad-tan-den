@@ -38,7 +38,7 @@ export function engine(v,th,dt=.016){if(!A)return;const k=eng.kind,t=A.currentTi
 // ---- the street around: other engines, the place itself, animals and sellers
 const near=[],bed={};let next={},BED={cox:{a_surf:.30,a_bird:.05},farmgate:{a_dhaka:.34,a_road:.10,a_crowd:.16},manikganj:{a_road:.10,a_bird:.20,a_crowd:.06,a_cicada:.04},puran:{a_dhaka:.30,a_road:.05,a_crowd:.24},sajek:{a_cicada:.20,a_bird:.12},boga:{a_cicada:.18,a_stream:.12,a_bird:.12}};
 export function world(o){if(!A||!PK.fx)return;const t=A.currentTime,q=duck>t?.62:1,seal=o.closed?.42:1,N=o.night;
-  const w={...(BED[o.area]||BED.farmgate)};if(N>.5){w.a_night=.22;if(w.a_bird)w.a_bird=.02;if(o.area!='farmgate'&&o.area!='puran')w.a_frog=.10}if(o.rain){w.a_rain=o.closed?.36:o.under?.30:0;w.a_glass=o.closed?.22:0;w.a_wet=o.closed?.10:o.under?.16:.30}if(o.stream)w.a_stream=o.stream;w.a_fry=o.fry||0;w.a_pump=o.pump||0;w.a_hat=o.hat||0;
+  const w={...(BED[o.area]||BED.farmgate)};if(N>.5){w.a_night=.22;if(w.a_bird)w.a_bird=.02;if(o.area!='farmgate'&&o.area!='puran')w.a_frog=.10}if(o.rain){w.a_rain=o.closed?.36:o.under?.30:0;w.a_glass=o.closed?.22:0;w.a_wet=o.closed?.10:o.under?.16:.30}if(o.stream)w.a_stream=o.stream;if(o.brick)w.a_road=Math.max(w.a_road||0,.34*o.brick);w.a_fry=o.fry||0;w.a_pump=o.pump||0;w.a_hat=o.hat||0;
   for(const k in{...w,...bed}){const g=(w[k]||0)*q*(/^a_(rain|glass|wet)$/.test(k)?1:seal);if(!bed[k]){if(g<.004)continue;const n=loop(k);if(!n)continue;bed[k]=n}bed[k].g.gain.setTargetAtTime(g,t,.5)}
   crowd.gain.setTargetAtTime(.10*q,t,.4);
   // the four nearest engines that are not yours

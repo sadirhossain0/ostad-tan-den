@@ -1,7 +1,7 @@
 // The hill road to Sajek: real road and real terrain heights (eased by a fifth), red cuttings, bamboo, stilt houses, cloud in the valleys.
 import * as THREE from 'three';
 import {mtx,rng,clamp,lerp,smooth,noise,canvasTex} from './util.js';
-import {street,at,toRoad,KERB,setLift,TRACK,area} from './street.js';
+import {street,at,toRoad,KERB,setLift,TRACK,area,onBrick} from './street.js';
 import {Bag,T,worn,roadMesh} from './city.js';
 import {build,box,cyl,ball,bar,shell,SOFT,CHROME,FINE,GLASS,ENV} from './parts.js';
 import {dirt} from './dirt.js';
@@ -87,7 +87,7 @@ diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,
   if(TRACK){for(let s=-100;s<L+200;s+=FINE?1.7:3.4)for(const sd of A){const h=crag(s,sd);if(h<2)continue;const q=r();if(q<.62)put_.bush.push([s,sd*(8.5+r()*1.4),h-.25,r()*6.3,.55+r()*.7]);else if(q<.86)put_.reed.push([s,sd*(8.4+r()*1.2),h-.1,r()*6.3,.7+r()*.5])}
     for(let i=0;i<3400*lod;i++){const s=r()*L,x=(r()<.5?1:-1)*(3.9+r()*2.8);if(!blocked(s,x)&&!inTown(s,-10))put_[r()<.9?'grass':'fern'].push([s,x,-.05,r()*6.3,(.22+r()*.45)*(Math.abs(x)>5?1.35:1)])}}
   // the valley side opens in long windows, so the ridges beyond can be seen; nothing grows out of the middle of a fresh wall
-  for(const k in put_){const big=/broad|tall|far|bamboo|banana/i.test(k);put_[k]=put_[k].filter(q=>{const[s,x,y]=q,ax=Math.abs(x),sd=Math.sign(x);if(big&&ax<125&&tilt(s,sd)<-1.2&&noise(s/38,sd*7+1)<.66)return false;if(TRACK&&ax>6.7&&ax<10){const H=crag(s,sd);if(H>2&&y<H-1)return false}return true})}
+  for(const k in put_){const big=/broad|tall|far|bamboo|banana/i.test(k);put_[k]=put_[k].filter(q=>{const[s,x,y]=q,ax=Math.abs(x),sd=Math.sign(x);if(TRACK&&ax<3&&onBrick(s)>.2)return ax>2.5&&noise(s*3,5)>.62;if(big&&ax<125&&tilt(s,sd)<-1.2&&noise(s/38,sd*7+1)<.66)return false;if(TRACK&&ax>6.7&&ax<10){const H=crag(s,sd);if(H>2&&y<H-1)return false}return true})}
   // a fern standing in a steep face looks pinned on: there it is scrub and grass that hold
   // where the face of a cutting turns over into the hilltop
   const lip=(s,sd)=>{let x=8,y=rise(s,sd*8);for(;x<13;x+=.35){const y2=rise(s,sd*(x+.35));if(y2-y<.36)break;y=y2}return x};
