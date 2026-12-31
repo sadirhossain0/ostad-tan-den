@@ -26,7 +26,7 @@ Pick up passengers anywhere, drop them anywhere, squeeze past rickshaws, pay off
 ## Features
 
 - **13 vehicles to drive:** local bus, AC coach, leguna, CNG, rickshaw, easy bike, motorbike, car, truck, microbus, pickup, chander gari and cycle van, with cockpits you can look around in
-- **4 areas based on real map data:** Farmgate to Shahbag, the Manikganj highway, Sajek and Boga Lake
+- **6 areas based on real map data:** Farmgate to Shahbag, Old Dhaka, the Manikganj highway, the Cox's Bazar Marine Drive, Sajek and Boga Lake
 - **Weather and time of day:** sun, sunset, rain, fog, night and night rain
 - **Living streets:** jaywalkers, tea stalls, fuchka and jhalmuri sellers, push carts, cows, traffic police and rival buses
 - **Spoken Bangla:** 261 lines from the helper, passengers and street sellers
