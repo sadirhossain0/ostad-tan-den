@@ -84,7 +84,7 @@ outgoingLight=mix(outgoingLight,S,clamp(F*sky_,0.,1.));}
 #include <opaque_fragment>
 gl_FragColor.a=1.-.98*uMir*mr_;`).replace('#include <fog_fragment>',`if(fogFar<600.){
 #include <fog_fragment>
-}else{float fd=length(vViewPosition),ff=smoothstep(fogNear,fogFar*.86,fd);ff=max(ff,(1.-exp(-max(fd-40.,0.)/420.))*.30);vec3 fc=fogColor*1.2;
+gl_FragColor.rgb+=uNight*vec3(.020,.021,.025)*smoothstep(60.,420.,length(vViewPosition));if(fogFar<140.)gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(80.,240.,length(vViewPosition)));}else{float fd=length(vViewPosition),ff=smoothstep(fogNear,fogFar*.86,fd);ff=max(ff,(1.-exp(-max(fd-40.,0.)/420.))*.30);vec3 fc=fogColor*1.2;
 #if NUM_DIR_LIGHTS > 0
 {vec3 lw=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz,vw=(vec4(-vViewPosition,0.)*viewMatrix).xyz;fc+=smoothstep(.45,.15,lw.y)*(1.-uNight)*vec3(.55,.24,.05)*pow(max(dot(normalize(vw.xz+1e-4),normalize(lw.xz+1e-4)),0.),3.);}
 #endif
@@ -110,7 +110,7 @@ vec3 gs=mix(vec3(.050,.076,.020),vec3(.128,.140,.046),n1.g*.5+n4.b*.5);gs=mix(gs
 vec3 so=mix(vec3(.225,.170,.105),vec3(.345,.275,.180),n4.g*.6+n1.g*.4)*(.35+1.3*d.g)*(1.-.4*uWet_);
 float yel=smoothstep(.42,.60,n2.r);vec3 ct=cutEarth(vec4(vH.x,vW.y,max(vH.y,0.),9.),vViewPosition.z,H_);ct=mix(ct,ct*vec3(1.02,1.38,1.60),.55+.35*yel);
 float worn_=1.-smoothstep(6.4,9.2,vH.z+(n1.g-.5)*3.+(n4.r-.5)*2.);worn_=max(worn_,1.-smoothstep(${LOT[2]-3}.,${LOT[2]+3}.,vH.z+(n1.r-.5)*8.+abs(vH.x-${LOT[0]}.)*.0+smoothstep(${LOT[1]-4}.,${LOT[1]+4}.,abs(vH.x-${LOT[0]}.))*99.));
-vec3 c=mix(gs,so,max(worn_*.92,smoothstep(.62,.72,n2.b*.6+n1.r*.4)*.5));c=mix(c,can,smoothstep(26.,70.,vH.z)*.85);
+vec3 c=mix(gs,so,max(worn_*mix(.60,.92,step(9.5,vH.z)),smoothstep(.62,.72,n2.b*.6+n1.r*.4)*.5));c=mix(c,can,smoothstep(26.,70.,vH.z)*.85);
 float st=smoothstep(.20,.42,sl+(n1.g-.5)*.26+(n3.b-.5)*.34+(n2.g-.5)*.2)*(1.-.75*smoothstep(30.,75.,vH.z));diffuseColor.rgb=mix(c,ct,st)*(.74+.5*n1.r);`}`);if(!far&&FINE)s.fragmentShader=s.fragmentShader.replace('float H_=0.;','').replace('vec3 n1=texture2D(uN,vW.xz*.11).rgb,n2','float H_=0.;vec3 n1=texture2D(uN,vW.xz*.11).rgb,n2').replace('#include <normal_fragment_maps>',BUMP('H_*st',60))};return m},nm=mat(''),fm=mat('far');
   const run=(X,a,b,ds,m,low)=>{const pos=[],aH=[],idx=[],n=X.length;let row=0;for(let s=a;s<=b+.01;s+=ds,row++){X.forEach((x,i)=>{const h=hill(s,x);fr(s,x,O);pos.push(O.x,h-(i<low?(low-i)*1.2:x<6.7?.06:0),O.z);aH.push(s,h,x)});if(row)for(let i=0;i<n-1;i++){const p=(row-1)*n+i,q=p+n;idx.push(p,q,p+1,p+1,q,q+1)}}const o=new THREE.Mesh(geom({position:[pos,3],aH:[aH,3]},idx),m);o.receiveShadow=true;o.castShadow=m==nm;scene.add(o)};
   const N=FINE?[6.4,7,7.6,8.2,8.9,9.7,10.6,11.8,13.2,15,17,19.5,22.5,26,30,35]:[6.4,7.4,8.6,10,12,15,19,24,30,35],M=[29,34,40,47,55,64,75,88,103,120],F=[100,114,135,160,190,230,280,340,420,520,640,800,1000,1250];
@@ -118,7 +118,7 @@ float st=smoothstep(.20,.42,sl+(n1.g-.5)*.26+(n3.b-.5)*.34+(n2.g-.5)*.2)*(1.-.75
   for(const[a,b]of[[-900,-196],[L+190,L+900]])run([6.4,9,13,20,30,45,70,104],a,b,(b-a)/28,nm,0)}
 // ---- the road: Sajek's worn tar, with sand instead of red clay blown along its edges
 function tar(scene){narrow(scene);const o=scene.children.find(q=>q.geometry?.attributes.aR),m=o.material,was=m.onBeforeCompile;m.customProgramCacheKey=()=>'cox'+FINE;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);let f=s.fragmentShader;const sub=(a,b)=>{if(!f.includes(a))return console.error('cox road: '+a.slice(0,40));f=f.split(a).join(b)};
-    sub('mix(vec3(.205,.115,.058),vec3(.350,.212,.112)','mix(vec3(.250,.200,.138),vec3(.375,.315,.228)');sub('*.85,0.,.8)*(1.-of)','*.62,0.,.62)*(1.-of)');sub('gk*.9)','gk*.9*(p.x>0.?1.:.30))');
+    sub('mix(vec3(.205,.115,.058),vec3(.350,.212,.112)','mix(vec3(.250,.200,.138),vec3(.375,.315,.228)');sub('*.85,0.,.8)*(1.-of)','*.62,0.,.62)*(1.-of)');sub('gk*.9)',`gk*.9*(p.x>0.?mix(.12,.72,smoothstep(22.,34.,abs(p.y-${LOT[0]}.))):.30))`);
 s.fragmentShader=f};}
 // the sea on the little map
 export const seaMap=(g,X,s0)=>{for(const[k,c]of[[-34,'#e2d3ac'],[0,'#7fa9ad']]){g.fillStyle=c;g.beginPath();for(let s=s0-150;s<=s0+230;s+=20){at(s,-waterAt(s)-k,O);g.lineTo(...X(O.x,O.z))}for(const s of[s0+230,s0-150]){at(s,-420,O);g.lineTo(...X(O.x,O.z))}g.fill()}};
