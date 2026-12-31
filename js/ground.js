@@ -48,7 +48,7 @@ export const GREEN=0xd2caa8;
 // C: metres along the road, height above the sea, height above the road, depth below the lip. It is looked at from the side, so it cannot smear.
 export const CUT=()=>`float hc_(float k){return fract(sin(k*91.7)*4758.5);}
 vec3 cutEarth(vec4 C,float z,out float H){vec2 q=C.xy;float px=max(length(dFdx(q)),length(dFdy(q))),nr=1.-smoothstep(.004,.022,px);vec3 n1=texture2D(uN,q*.10).rgb,n2=texture2D(uN,q*.021+.3).rgb;float d=texture2D(uG,q*.45).g;
-float g=texture2D(uN,vec2(q.x*.026+(n1.b-.5)*.010,C.z*.0030+.13)).g,gl=smoothstep(.52,.34,g)*smoothstep(.1,.9,C.z);
+float g=texture2D(uN,vec2(q.x*.034+(n1.b-.5)*.030+C.z*.006,C.z*.0085+.13)).g,gl=smoothstep(.52,.34,g)*smoothstep(.1,.9,C.z);
 float L=q.y+(n2.b-.5)*.8+(n1.b-.5)*.10+q.x*.05,t=L/.27+.55*sin(L*1.7)+.4*sin(L*.63+2.),i=floor(t),f=t-i+(n1.g-.5)*.10,hb=hc_(i),hk=hc_(i+17.),dl=1.-smoothstep(.0,.13,min(f,1.-f));
 vec3 c=mix(vec3(.262,.114,.044),vec3(.430,.222,.092),clamp(n2.g*.7+n1.g*.6-.15,0.,1.));float bs=smoothstep(.30,.62,n2.r*.4+n1.b*.6);c*=mix(1.,mix(.88,1.11,hb),.35+.65*bs);c=mix(c,vec3(.47,.275,.135),step(.82,hk)*.26*bs);c=mix(c,vec3(.250,.092,.036),step(hk,.18)*.24*bs);c*=1.-.07*dl*bs;
 c*=.66+.68*d;${FINE?'float d2=texture2D(uG,q*1.55+.4).g;c*=.74+.52*d2;':''}c*=1.-.26*gl;c*=.86+.28*n1.r;
@@ -56,8 +56,7 @@ float ft=smoothstep(.85,.10,C.z+(n1.b-.5)*.9+(n1.g-.5)*.4);c=mix(c,vec3(.375,.19
 float tl=smoothstep(.60,.10,C.w+(n1.g-.5)*.6+(n1.b-.5)*.4);c=mix(c,vec3(.088,.056,.028)*(.4+1.2*d),tl*.80);
 float ms=smoothstep(.55,.67,n2.g*.42+n2.b*.30+n1.g*.28+gl*.05+.05*smoothstep(3.,0.,C.z));c=mix(c,vec3(.080,.098,.030)*(.35+1.3*d),ms*.62);
 H=d*.008*nr+n1.g*.05-gl*.10-dl*.004*nr;
-${FINE?`{float m=smoothstep(.46,.56,n1.b*.55+n2.r*.45)*(1.-ft)*(1.-ms)*(1.-smoothstep(16.,36.,z));vec2 u=q+(n1.rg-.5)*.07;u.x+=u.y*.28;float v=u.y/.36,rw=floor(v),fy=v-rw,cx=u.x/.20+hc_(rw)*7.,ix=floor(cx),fx=cx-ix-.5,h=hc_(ix+rw*13.);m*=step(.22,h);
-H+=m*nr*fx*fx*.035;c*=1.-m*(.09*smoothstep(.20,.5,abs(fx))+.05*(1.-smoothstep(.0,.30,fy)));H+=d2*.003*nr;}`:''}
+float kl=texture2D(uN,q*vec2(.31,.37)+n1.rg*.05).b,k2=texture2D(uN,q*vec2(.74,.86)+n1.gb*.08).g,lump=smoothstep(.40,.62,kl*.62+k2*.38);c*=.66+.60*lump;c=mix(c,vec3(.135,.062,.026),smoothstep(.60,.70,n2.b*.5+kl*.5)*.45);H+=(lump*.026+k2*.005)*nr;
 return c*(1.-.42*uWet_);}
 `;
 // lumps and grooves catch the light: H is a height in metres

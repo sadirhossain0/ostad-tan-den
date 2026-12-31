@@ -38,8 +38,8 @@ export function cliffs(scene,crag,L){const mat=new THREE.MeshLambertMaterial({si
   for(const sd of A)for(let a=-200;a<L+260;a+=81){const pos=[],aC=[],idx=[],hs=[];let any=0,row=0;for(let s=a;s<=a+81.001;s+=ds)any=Math.max(any,crag(s,sd));if(any<.7)continue;
     for(let s=a;s<=a+81.001;s+=ds,row++){const H=crag(s,sd),k=smooth(.3,2,H),ta=k*(.22+1.9*noise(s/4.6,sd*4+7)**2.4+.3*noise(s/1.3,sd)**2);hs.push(H);for(let j=0;j<=n+1;j++){let x,y;
         // crumbled soil lies against the foot, turf leans out over the top
-        if(j==0){x=6.60;y=-.06}else if(j==1){x=6.98-.12*ta;y=ta*.62}else if(j>n){x=11;y=H+.06}else{const t=(j-2)/(n-2);y=lerp(ta,H,t);x=wallX(s,sd,y,H)}
-        if(H<.3)y-=.4;const q=at(s,sd*x,O);pos.push(q.x,y,q.z);aC.push(s,y+HILL.h(q.x,q.z),y,Math.max(0,H-y))}
+        if(j==0){x=6.60;y=-.06}else if(j==1){x=6.98-.12*ta;y=ta*.62}else if(j>n){x=11;y=H+.06-.9*noise(s/2.1,sd*3)}else{const t=(j-2)/(n-2);y=lerp(ta,H,t);x=wallX(s,sd,y,H)}
+        if(H<.3)y-=.4;const q=at(s,sd*x,O);pos.push(q.x,y,q.z);aC.push(s+(x-7)*.93,y+HILL.h(q.x,q.z),y,Math.max(0,H-y))}
       if(row)for(let j=0;j<=n;j++){const p=(row-1)*(n+2)+j,q=p+n+2;if(hs[row]<.25&&hs[row-1]<.25)continue;if(sd>0)idx.push(p,p+1,q,q,p+1,q+1);else idx.push(p,q,p+1,q,q+1,p+1)}}
     const g=buf({position:[pos,3],aC:[aC,4],index:idx});g.computeVertexNormals();
     // both windings are drawn; make sure the light falls on the side that faces the road
