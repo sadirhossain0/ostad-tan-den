@@ -136,7 +136,7 @@ export function buildSagor(scene){const L=street.length,r=rng(2017),bag=new Bag(
   // casuarina belts on the sand, screw pine on the bank, coconut palms by the houses
   const J=[],K=[],N=[],belt=s=>clamp((coast(s)-26)/16,0,1)*(noise(s/70,6.2)>.40?1:.18);
   for(let s=-160;s<L+180;s+=FINE?1.7:2.6){const c=coast(s),k=belt(s)*(s>-160&&s<250?1.3:1);if(r()<.62*k){const x=-(11.5+r()*Math.max(3,c-19));if(free(s,x)&&Math.abs(s-BR[0])>12)J.push([s,x,rise(s,x)-.15,r()*6.3,[.8+r()*.45,.72+r()*.62,.8+r()*.45],(r()-.5)*.10])}if(r()<.05&&!inTown(s,-20)){const x=7.9+r()*1.6;if(free(s,x)&&hill(s,x)<1.6)J.push([s,x,rise(s,x)-.1,r()*6.3,.55+r()*.4])}
-    if(noise(s/22,3.1)>.56&&r()<.40){const x=-(8.7+r()*3.4);if(free(s,x)&&Math.abs(s-BR[0])>9)K.push([s,x,rise(s,x)-.1,r()*6.3,.75+r()*.6])}if(inTown(s,20)&&r()<.16){const x=r()<.6?9+r()*30:-(9.5+r()*5);if(free(s,x)&&(x<0||hill(s,x)<5))N.push([s,x,.8+r()*.4])}}
+    if(noise(s/22,3.1)>.56&&r()<(Math.abs(s-LOT[0])<130?.10:.26)){const x=-(8.7+r()*3.4);if(free(s,x)&&Math.abs(s-BR[0])>9)K.push([s,x,rise(s,x)-.1,r()*6.3,.75+r()*.6])}if(inTown(s,20)&&r()<.16){const x=r()<.6?9+r()*30:-(9.5+r()*5);if(free(s,x)&&(x<0||hill(s,x)<5))N.push([s,x,.8+r()*.4])}}
   jhau(scene,J);keya(scene,K);plantPalms(scene,N.map(q=>[...q,rise(q[0],q[1])]));
   // beach morning-glory creeping down the bank
   bag.build(mats,scene);roadMesh(scene);tar(scene);const blocked=(s,x)=>Math.abs(s-BR[0])<BR[1]+2||!free(s,x);
