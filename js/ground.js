@@ -58,8 +58,8 @@ float ms=smoothstep(.55,.67,n2.g*.42+n2.b*.30+n1.g*.28+gl*.05+.05*smoothstep(3.,
 H=d*.008*nr+n1.g*.05-gl*.10-dl*.004*nr;
 float kl=texture2D(uN,q*vec2(.31,.37)+n1.rg*.05).b,k2=texture2D(uN,q*vec2(.74,.86)+n1.gb*.08).g,lump=smoothstep(.40,.62,kl*.62+k2*.38);c*=.80+.36*lump;c=mix(c,vec3(.135,.062,.026),smoothstep(.60,.70,n2.b*.5+kl*.5)*.45);H+=(lump*.026+k2*.005)*nr;
 // rain cuts narrow rills down the face; crumbs and small stones; fine roots hang out under the turf
-float rl=texture2D(uN,vec2(q.x*.15+n1.g*.035+(n2.r-.5)*.05,q.y*.030+.6)).g,ri=smoothstep(.43,.35,rl)*smoothstep(.0,.9,C.z)*smoothstep(.42,.58,n2.g*.6+kl*.4);c*=1.-.24*ri;H-=ri*.022*nr;
-${FINE?`float d3=texture2D(uG,q*vec2(3.3,3.7)+n1.rg*.2).g;c*=mix(1.,.66+.68*d3,nr);H+=d3*.006*nr;
+${FINE?`float rl=texture2D(uN,vec2(q.x*.15+n1.g*.035+(n2.r-.5)*.05,q.y*.030+.6)).g,ri=smoothstep(.43,.35,rl)*smoothstep(.0,.9,C.z)*smoothstep(.42,.58,n2.g*.6+kl*.4);c*=1.-.24*ri;H-=ri*.022*nr;
+float d3=texture2D(uG,q*vec2(3.3,3.7)+n1.rg*.2).g;c*=mix(1.,.66+.68*d3,nr);H+=d3*.006*nr;
 if(C.w<2.6){float rx=q.x/.19+.55*sin(q.y*2.3+q.x*.9)*.3+n1.r*.9,ri_=floor(rx),h1=hc_(ri_+3.),ln=.25+2.1*h1*h1,rt=smoothstep(.10,.03,abs(fract(rx)-.5+.10*sin(q.y*9.+h1*6.)))*smoothstep(ln,ln*.6,C.w)*step(.35,h1)*nr;c=mix(c,vec3(.100,.062,.034)*(.7+.8*d3),rt*.85);H+=rt*.012;}`:''}
 return c*(1.-.42*uWet_);}
 `;
@@ -83,7 +83,7 @@ float fd=abs(p.y-${fs}.),fw=smoothstep(${fl}.+9.,${fl}.-1.,fd);gk*=1.-fw;
 e=mix(e,mix(vec3(.066,.080,.025),vec3(.205,.168,.078),b.b*.55+a.r*.45)*(.16+1.62*g.r)*(.72+.56*a.b)*(.80+.40*smoothstep(.25,.75,a.g)),gk);e=mix(e,du,tw_*smoothstep(1.9,3.4,ax)*(.35+.3*b.r));
 // brick stretches: bricks laid on edge in a zigzag, sand in the joints, a border of bricks on end (125 mm), as the rural road office lays them
 float bk_=0.,bh_=0.;${(area.brick||[]).map(([a,b])=>`bk_=max(bk_,smoothstep(-.6,.6,min(p.y-${a.toFixed(1)},${b.toFixed(1)}-p.y)+(a.g-.5)*2.2+(b.r-.5)*2.));`).join('')}
-if(bk_>.01){float px=max(length(dFdx(p)),length(dFdy(p))),nq=1.-smoothstep(.016,.075,px),nf=1.-smoothstep(.030,.120,px);vec2 q=p+(a.rg-.5)*.035;float ed=2.86-abs(q.x);vec2 id,lc,sz;float bord=step(ed,.128);
+float px=max(length(dFdx(p)),length(dFdy(p)));if(bk_>.01){float nq=1.-smoothstep(.016,.075,px),nf=1.-smoothstep(.030,.120,px);vec2 q=p+(a.rg-.5)*.035;float ed=2.86-abs(q.x);vec2 id,lc,sz;float bord=step(ed,.128);
 if(bord>.5){id=vec2(floor(q.y/.081),q.x>0.?71.:72.);lc=vec2(ed,fract(q.y/.081)*.081);sz=vec2(.125,.081);}
 else{vec2 g_=vec2(q.x+q.y,q.y-q.x)*.7071/.081,c_=floor(g_),f_=g_-c_;float k=mod(c_.x-c_.y,6.);if(k<2.5){id=vec2(c_.x-k,c_.y);lc=vec2(k+f_.x,f_.y)*.081;}else{k=5.-k;id=vec2(c_.x,c_.y-k)+.37;lc=vec2(k+f_.y,f_.x)*.081;}sz=vec2(.243,.081);}
 float h1=hh(id+5.),h2=hh(id*1.7+23.),h3=hh(id*.6+41.);vec2 w_=min(lc,sz-lc);float jw=.0045+.004*h2+(b.b-.5)*.006,jo=smoothstep(jw+.005,jw-.001,min(w_.x,w_.y));
