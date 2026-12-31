@@ -1,5 +1,6 @@
 // What makes a hill track a hill track: rock faces, a plank bridge over white water, a ford, a lake, and the gates of the stages.
 import * as THREE from 'three';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {rng,lerp,clamp,smooth,noise,canvasTex} from './util.js';
 import {at,area,street} from './street.js';
 import {T} from './city.js';
@@ -50,14 +51,18 @@ export function hang(scene,list){if(!list.length)return;const r=rng(29),V=[],C=[
     for(let j=0;j<3;j++){const a=p(j/3),b=p((j+1)/3),wa=w*(1-j/3.2),wb=w*(1-(j+1)/3.2);V.push(a[0],a[1],a[2]-wa,b[0],b[1],b[2]-wb,a[0],a[1],a[2]+wa,a[0],a[1],a[2]+wa,b[0],b[1],b[2]-wb,b[0],b[1],b[2]+wb);for(let q=0;q<6;q++){const u=.6+.4*j/2;C.push(c[0]*u,c[1]*u,c[2]*u);N.push(-.75,.66,0)}}}
   fixed(scene,buf({position:[V,3],color:[C,3],normal:[N,3]}),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),list,null,FINE?85:45,false)}
 // clods and crumbs of the same clay, thick at the foot of a cutting
-export function clods(scene,list){if(!list.length)return;const g=new THREE.IcosahedronGeometry(.10,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.7+.6*noise(x*31+5,z*31+y*17);p.setXYZ(i,x*k*1.2,y*k*.8,z*k)}g.computeVertexNormals();fixed(scene,g,new THREE.MeshLambertMaterial({color:0xa06a3a}),list,null,FINE?70:32,false)}
+const lumps=(R0=.062,tint=0x8a6340,crumbs=1)=>{
+  // a broken lump of earth with its crumbs, not one cut stone: rounded, pitted, dark below and dusty on top
+  const P=[],N=[],C=[],r=rng(77),D=FINE?(crumbs?3:2):1,cl=new THREE.Color;for(let q=0;q<(crumbs?FINE?6:3:1);q++){const s=q?.014+r()*.022:R0,a=r()*6.3,d=q?.07+r()*.13:0,g=mergeVertices(new THREE.IcosahedronGeometry(1,q?Math.min(1,D):D).deleteAttribute('normal').deleteAttribute('uv')),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.66+.55*noise(x*1.9+q*7,z*1.9+y*1.4)+.22*noise(x*6+y*3,z*6-y*4+q);p.setXYZ(i,x*k*1.3*s+Math.cos(a)*d,Math.max(-.01,(y*.62+.30)*k*s),z*k*s+Math.sin(a)*d)}g.computeVertexNormals();const h=g.toNonIndexed(),hp=h.attributes.position,hn=h.attributes.normal;for(let i=0;i<hp.count;i++){P.push(hp.getX(i),hp.getY(i),hp.getZ(i));N.push(hn.getX(i),hn.getY(i),hn.getZ(i));cl.set(tint).multiplyScalar(.52+.5*Math.min(1,hp.getY(i)/s*.8+.12*r()));C.push(cl.r,cl.g,cl.b)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g};
+export function clods(scene,list){if(list.length)fixed(scene,lumps(),new THREE.MeshLambertMaterial({vertexColors:true}),list,null,FINE?60:28,false)}
 // fallen blocks at the foot of the walls, stones in the streams, gravel thrown to the edge of the track
 export function rocks(scene,crag,r,L,rise){const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.72+.5*noise(x*1.7+9,z*1.7+y*2.1+4),b=Math.round(y*3)/3;p.setXYZ(i,x*k*1.15,lerp(y,b,.5)*k*.72,z*k);uv.setXY(i,(x+z)*.32,y*.32+x*.1)}g.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({map:T('laterite_d',1),roughness:.95,color:new THREE.Color(3.1,3.0,2.5)}),l=[],w=[];for(let s=-60;s<L+100;s+=2.6)for(const sd of A){const h=crag(s,sd);if(h>2&&r()<.34)l.push([s+r()*2,sd*(6.35+r()*.8),.02,r()*6.3,.16+r()*r()*.75]);else if(r()<.12&&h<=0){const x=sd*(6.6+r()*5);l.push([s,x,rise(s,x)-.12,r()*6.3,.2+r()*.55])}}
   const[bs]=area.bridge,[fs]=area.ford;for(let i=0;i<120;i++){const x=(r()-.5)*130;w.push([bs+(r()-.5)*15,x,Math.min(-6.15,Math.abs(x)>7?rise(bs,x):-6)-r()*.3,r()*6.3,.3+r()*1.1])}for(let i=0;i<70;i++){const x=(r()<.5?1:-1)*(7.4+r()*40);w.push([fs+(r()-.5)*13,x,Math.min(-.3,rise(fs,x)-.05),r()*6.3,.25+r()*.8])}
   fixed(scene,g,m,l.filter(q=>Math.abs(q[0]-bs)>18&&Math.abs(q[0]-fs)>9),null,240);fixed(scene,g,m,w,null,240);
   {const r=rng(57),cl=[];for(let s=-60;s<L+100;s+=FINE?.42:1.6)for(const sd of A)if(crag(s,sd)>1.6&&noise(s/3.1,sd*8)>.32){const u=r();cl.push([s+r()*.4,sd*(7.05-u*u*1.25),(1-u)*.16,r()*6.3,.35+r()*r()*1.7])}clods(scene,cl)}
-  const peb=new THREE.IcosahedronGeometry(.075,0).scale(1.2,.6,1),k=[];for(let s=0;s<L;s+=FINE?.36:1.3){if(Math.abs(s-bs)<17||Math.abs(s-fs)<8)continue;const e=r();k.push([s,(r()<.5?1:-1)*(e<.6?2.9+r()*2.6:r()*2.8),.01,r()*6.3,.4+r()*r()*1.7])}fixed(scene,peb,new THREE.MeshLambertMaterial({color:0xa88462,flatShading:true}),k,null,46,false)}
+  const peb=lumps(.050,0xa08262,0),k=[];for(let s=0;s<L;s+=FINE?.36:1.3){if(Math.abs(s-bs)<17||Math.abs(s-fs)<8)continue;const e=r();k.push([s,(r()<.5?1:-1)*(e<.6?2.9+r()*2.6:r()*2.8),.01,r()*6.3,.4+r()*r()*1.7])}fixed(scene,peb,new THREE.MeshLambertMaterial({vertexColors:true}),k,null,46,false)}
 // ---- the plank bridge: hand-cut timber, two running boards for the wheels, a rail that would stop nobody
 export function crossing(scene,[bs,bl],ground,bed){const pos=[],uv=[],col=[],idx=[],r=rng(11);
   // a timber from a to b (road frame: x left, y up, z along), w wide and h thick, wearing one strip of the plank photograph
