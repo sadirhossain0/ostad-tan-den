@@ -17,7 +17,7 @@ import {tufts} from './ground.js';
 import {maal} from './deyal.js';import {plotLand,crops,avenue,plant} from './green.js';import {para,trunks} from './para.js';import {maath} from './maath.js';
 export function buildCountry(scene){
   const r=rng(71),pick=a=>a[r()*a.length|0],bag=new Bag(),L=street.length,lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
-  clearProps();const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),wall:lam(T('plastered_wall_04_d',1)),brick:lam(T('brick_wall_006_d',1)),wire:new THREE.MeshBasicMaterial({color:0x14120f})};
+  clearProps();const mats={plain:worn(lam(null)),shop:P.roomy(lam(P.shops())),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),wall:lam(T('plastered_wall_04_d',1)),brick:lam(T('brick_wall_006_d',1)),wire:new THREE.MeshBasicMaterial({color:0x14120f})};
   // land: plots of paddy, mustard and stubble with raised mud paths between them
   const pos=[],aR=[],col=[],idx=[],X=[-900,-300,-90,-24,-13,-8.2,-5,5,8.2,13,24,90,300,900];let row=0;
   for(let s=-700;s<=L+700;s+=20,row++){for(const x of X){const o=at(s,x),a=Math.abs(x);pos.push(o.x,a<=8.3?-.03:a<14?-.9:a<25?-1.15:-1.2,o.z);aR.push(s,x);col.push(...(a<14?[.55,.62,.42]:[1,1,1]))}if(row)for(let i=0;i<X.length-1;i++){const a=(row-1)*X.length+i,b=a+X.length;idx.push(a,b,a+1,a+1,b,b+1)}}

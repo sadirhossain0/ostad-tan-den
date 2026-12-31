@@ -47,7 +47,7 @@ const face=(idx,g)=>{g.setIndex(idx);g.computeVertexNormals();const n=g.attribut
 export function buildHills(scene){
   const L=street.length,r=rng(1971),bag=new Bag(),pick=a=>a[r()*a.length|0],lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});D=street.dem;side.clear();RM.clear();BRIDGE=area.bridge;TOWNS=area.towns;LAKE=null;clearProps();setLift((s,x)=>rise(s,x));for(const p of places()){const l=q=>lean(Math.round(p.s/12)*12,q);p.sd=p.id=='helipad'?(l(1)<l(-1)?1:-1):(Math.abs(l(1))<Math.abs(l(-1))?1:-1)}
   if(area.lake){const[c,d,q]=area.lake,sd=lean(c,1)<lean(c,-1)?1:-1,o=at(c,sd*d,{});LAKE={s:c,sd,x:o.x,z:o.z,r:q,y:HILL.h(o.x,o.z)-1.6}}
-  const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),cane:lam(cane())};
+  const mats={plain:worn(lam(null)),shop:P.roomy(lam(P.shops())),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),cane:lam(cane())};
   // ---- ground
   const nt={value:P.noiseTex()},ground=far=>{const m=new THREE.MeshLambertMaterial();m.customProgramCacheKey=()=>'hill'+far+FINE;m.onBeforeCompile=s=>{s.uniforms.uN=nt;s.uniforms.uG={value:GT.value};s.uniforms.uWet_=ENV.wet;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aD;attribute vec4 aC;varying vec4 vC;varying float vD;varying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;vD=aD;vC=aC;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;uniform float uWet_;varying vec4 vC;varying float vD;varying vec3 vW,vN_;\n'+(far?'':CUT())+'').replace('#include <color_fragment>',`
