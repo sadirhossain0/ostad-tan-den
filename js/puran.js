@@ -21,7 +21,7 @@ const NAMES=['চকবাজার প্লাস্টিক ঘর','নব�
   'পাইকারি কসমেটিকস','সুতা ও বোতাম','বোরকা বাজার','বাংলা বাঁধাই ঘর','তামা কাঁসা ভাণ্ডার','শাঁখা সিঁদুর ঘর','ঘুড়ি নাটাই ঘর','রঙের দোকান','ছাতা মেরামত','তালাচাবি ঘর','ওজন যন্ত্র মেলা','দড়ি বস্তা ঘর','বস্তাপট্টি ট্রেডিং','কিসমত ব্যাগ হাউজ','আলমাস লেইস ফিতা','পুরাতন আমলের লাচ্ছি','ঠান্ডা শরবত','কাবাব মহল','নেহারি ঘর','হালিম ও পায়া','টিন ও ট্রাংক','মোমবাতি আগরবাতি','ডেকোরেটর ও ডেগ ভাড়া','কাঠের খেলনা','টর্চ ব্যাটারি ঘর','শাপলা প্রেস','ভাই ভাই বাইন্ডিং','চশমা মহল','চাবি কাটা ঘর','সোনামুখী সুচ ঘর','বেনারসি কুটির','ভাগ্যকুল দই ঘর'];
 // four trades of the old town painted over four tiles of the common shop sheet: spices, books, a biryani kitchen, folding plank doors
 const HUES=[[4,62,32],[42,78,44],[28,50,30],[90,24,32],[16,56,24],[48,30,62]];
-function shopSheet(){const t=P.shops(),c=t.image,K=c.width/8,g=c.getContext('2d'),r=rng(1610),rr=(a,b)=>a+(b-a)*r(),hs=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+function shopSheet(){const t=P.shops(),c=t.image;let g=c.getContext('2d');const K=c.width/8,r=rng(1610),rr=(a,b)=>a+(b-a)*r(),hs=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
   const tile=(i,f)=>{g.save();g.translate((i%8)*K,(i>>3)*K);g.scale(K/256,K/256);g.beginPath();g.rect(0,0,256,256);g.clip();f();g.restore()},R=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};
   // a deep room: the same shelves on the back wall and, squeezed, on both side walls
   const room=(draw,floor='#3a3026')=>{const o=document.createElement('canvas');o.width=o.height=K;const G=o.getContext('2d'),g0=g;G.scale(K/256,K/256);g=G;draw();g=g0;R(0,0,256,256,'#17120d');g.fillStyle=floor;g.beginPath();g.moveTo(0,256);g.lineTo(256,256);g.lineTo(200,172);g.lineTo(56,172);g.fill();g.drawImage(o,56,46,144,126);
@@ -195,7 +195,7 @@ export function buildPuran(scene){
   const fat=(s,a,b,sag,w)=>{let p=a;for(let i=1;i<=7;i++){const u=i/7,q=[lerp(a[0],b[0],u),lerp(a[1],b[1],u)-sag*4*u*(1-u),lerp(a[2],b[2],u)];bag.q('wire',s,p,q,[q[0],q[1]+w*2,q[2]],[p[0],p[1]+w*2,p[2]],[p[2]-q[2]||1,0,q[0]-p[0]],[0,0,1,1]);bag.q('wire',s,[p[0]-w,p[1],p[2]-w],[p[0]+w,p[1],p[2]+w],[q[0]+w,q[1],q[2]+w],[q[0]-w,q[1],q[2]-w],[0,-1,0],[0,0,1,1]);p=q}};
   poles.length=0;for(const sd of A){let prev=null;for(let s=-50+(sd>0?0:11);s<L+80;s+=19+r()*6){if(lane(s,sd,3))s+=4;const wide=open(s,sd),x=sd*(KERB+.42);if(sd<0&&s>1010&&s<1960){prev=null;continue}cells.s=s;solids.push({s,x,r:.2});poles.push([s,x]);
       const Pt=(y,z)=>{const e=at(s+z,x);return[e.x,y,e.z]},cur=[...[-.6,-.2,.2,.6].map(z=>Pt(8.75,z)),...[-.6,-.2,.2,.6].map(z=>Pt(8.15,z)),...[0,1,2,3,4,5,6,7].map(i=>Pt(6.9-i*.24,(i%3-1)*.14))];
-      if(prev){cur.forEach((c,i)=>line(prev[i],c,i<8?.25+r()*.2:.4+r()*.9));for(let k=0;k<7;k++)line(prev[8+(k*3)%8],cur[8+(k*5+2)%8],.4+r()*1.2);fat(s,prev[9],cur[9],.5+r()*.5,.05);fat(s,prev[12],cur[12],.7+r()*.5,.07);fat(s,prev[14],cur[14],.5+r()*.8,.04)}
+      if(prev){cur.forEach((c,i)=>line(prev[i],c,i<8?.25+r()*.2:.4+r()*.9));for(let k=0;k<7;k++)line(prev[8+(k*3)%8],cur[8+(k*5+2)%8],.4+r()*1.2);fat(s,prev[9],cur[9],.5+r()*.5,.02);fat(s,prev[12],cur[12],.7+r()*.5,.028);fat(s,prev[14],cur[14],.5+r()*.8,.016)}
       if(!wide)for(let k=0;k<7;k++){const e=at(s+(r()-.5)*20,sd*(FRONT+.05));line(cur[k<2?4+k:8+k%8],[e.x,4+r()*7,e.z],.3+r()*.5,5)}
       if(!open(s,-sd))for(let k=0;k<4;k++){const e=at(s+(r()-.5)*16,-sd*(k<2?KERB+.42:FRONT+.05));line(cur[4+k*2],[e.x,5.2+r()*3.4,e.z],.4+r()*.6,8)}prev=cur}}
   mods.pole=poles.map(([s,x])=>[[s,x,.2,x>0?Math.PI:0]]);mods.jot=poles.map(([s,x],i)=>[[s,x,.2,i*1.3]]);

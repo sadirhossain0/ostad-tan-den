@@ -55,7 +55,7 @@ function ahsan(){const p=[],PK=0xc7656c,WH=0xe9d9cb,DK=0xa84f58,SH=0x3c5a4a,K=0x
   p.push(cyl(.35,.5,.35,0,y4+7.15,-5.8,WH,{n:8,...O}),ball(.34,0,y4+7.55,-5.8,0xc9a24a,1,1,1,{k:2,ao:0}),cyl(.10,.02,.9,0,y4+8.2,-5.8,0xc9a24a,{n:6,k:2,ao:0}));
   return p.flat(9)}
 // ---- Lalbagh Fort: the south gate, three storeys to the street, slim towers at its corners, between walls 6 m high
-const BR=0xa2674c,BR2=0x8c5640,BU=0xc09a78;
+const BR=0x8a4734,BR2=0x743a2b,BU=0xa87e60;
 function kella(){const p=[],B=(...a)=>p.push(box(...a,O)),z=0;
   const tower=(x,Z,h,r)=>{for(let k=0;k<4;k++)p.push(cyl(r*(1-k*.05),r*(.97-k*.05),h/4,x,h*(k+.5)/4,Z,k%2?BR2:BR,{n:8,ry:.39,...O}),cyl(r*1.16,r*1.16,.22,x,h*(k+1)/4-.1,Z,BU,{n:8,ry:.39,...O}));const y=h;for(let i=0;i<8;i++){const a=i*TAU/8+.39;p.push(cyl(.09,.09,1.5,x+Math.cos(a)*r*.72,y+.75,Z+Math.sin(a)*r*.72,BU,{n:6,...O}))}p.push(cyl(r*1.12,r*1.12,.16,x,y+1.55,Z,BU,{n:8,ry:.39,...O}),{g:new THREE.SphereGeometry(r*.82,12,7,0,TAU,0,1.571),c:0xc9ad8c,...O,m:mtx(x,y+1.6,Z,0,0,0,1,1.15,1)},cyl(.06,.02,.8,x,y+1.6+r*.95+.35,Z,0xb08a3a,{n:5,k:2,ao:0}))};
   // body with the deep pointed arch, and three tiers of blind niches either side of it
