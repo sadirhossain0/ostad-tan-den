@@ -69,6 +69,8 @@ export function crops(scene,L,ok){sh=sheet();const q=rng(77),l={},step=FINE?1:1.
   if(bee.length)fixed(scene,build([box(.46,.30,.52,0,.32,0,0xb98f56),box(.50,.05,.58,0,.50,0,0x9fa5a4),box(.40,.05,.05,0,.20,.27,0x5d4326),box(.05,.18,.05,.18,.08,.2,0x6b4d2c),box(.05,.18,.05,-.18,.08,.2,0x6b4d2c),box(.05,.18,.05,.18,.08,-.2,0x6b4d2c),box(.05,.18,.05,-.18,.08,-.2,0x6b4d2c)]),new THREE.MeshLambertMaterial({vertexColors:true}),bee,0,120)}
 // whole plants by name: {koroi:[[s,x,y,yaw,k],...],...}
 export function plant(scene,by){const a=leafAtlas(),sp=species(),dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:a,alphaTest:.42,side:THREE.DoubleSide}),m=wind(new THREE.MeshLambertMaterial({map:a,color:new THREE.Color(.98,.94,.72),vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:true}),'.008',2);
+  // two that grew differently of each kind along the roads, so a row is not one tree over and over
+  for(const k of['koroi','gum','mahogany','mango'])if(by[k]?.length>1){const l=by[k],h=e=>Math.abs(Math.floor(e[0]*3.7+e[1]*11))%2;by={...by,[k]:l.filter(h),[k+'2']:l.filter(e=>!h(e))}}
   for(const k in by){const low=/bush|fern/.test(k),l=FINE?by[k]:low?by[k].filter((_,i)=>i%2):by[k];if(l.length)fixed(scene,sp[k],m,l,low?null:dep,low?170:480,!low)}}
 // the trees of an old highway: long runs of one kind, planted together, then another
 export function avenue(scene,L,free,bz,pond){const q=rng(58),by={koroi:[],gum:[],mahogany:[],tal:[],mango:[],bamboo:[],bambooB:[],banana:[],bush:[],bushB:[]},put=(k,s,x,z,solid=1)=>{const o=at(s,x);if(pond(o.x,o.z))return;by[k].push([s,x,depthAt(Math.abs(x))-.08,q()*6.3,z]);if(solid&&Math.abs(x)<11)solids.push({s,x,r:.3*z,tree:1})};
