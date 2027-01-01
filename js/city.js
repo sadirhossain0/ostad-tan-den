@@ -161,7 +161,7 @@ export function buildCity(scene){
   const BH=makeBhaban();
   const r=rng(2024),bag=new Bag(),pick=a=>a[r()*a.length|0],L=street.length;
   const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
-  clearProps();const mats={plain:ledge(lam(null)),conc:worn(lam(null),1),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters())};mats.shop.emissiveMap=mats.shop.map;mats.shop.emissive=new THREE.Color(.5,.46,.36);mats.sign.emissiveMap=mats.sign.map;mats.sign.emissive=new THREE.Color(0,0,0);mats.rail=lam(railTex(),{alphaTest:.06,side:THREE.DoubleSide,transparent:true,depthWrite:false});
+  clearProps();const mats={plain:ledge(lam(null)),conc:worn(lam(null),1),shop:P.roomy(lam(P.shops())),sign:lam(P.signs()),post:lam(P.posters())};mats.shop.emissiveMap=mats.shop.map;mats.shop.emissive=new THREE.Color(.5,.46,.36);mats.sign.emissiveMap=mats.sign.map;mats.sign.emissive=new THREE.Color(0,0,0);mats.rail=lam(railTex(),{alphaTest:.06,side:THREE.DoubleSide,transparent:true,depthWrite:false});
   mats.fac=deyalMat();
   
   // ---- buildings

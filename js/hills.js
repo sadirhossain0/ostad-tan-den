@@ -1,7 +1,7 @@
 // The hill road to Sajek: real road and real terrain heights (eased by a fifth), red cuttings, bamboo, stilt houses, cloud in the valleys.
 import * as THREE from 'three';
 import {mtx,rng,clamp,lerp,smooth,noise,canvasTex} from './util.js';
-import {street,at,toRoad,KERB,setLift,TRACK,area} from './street.js';
+import {street,at,toRoad,KERB,setLift,TRACK,area,onBrick} from './street.js';
 import {Bag,T,worn,roadMesh} from './city.js';
 import {build,box,cyl,ball,bar,shell,SOFT,CHROME,FINE,GLASS,ENV} from './parts.js';
 import {dirt} from './dirt.js';
@@ -47,7 +47,7 @@ const face=(idx,g)=>{g.setIndex(idx);g.computeVertexNormals();const n=g.attribut
 export function buildHills(scene){
   const L=street.length,r=rng(1971),bag=new Bag(),pick=a=>a[r()*a.length|0],lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});D=street.dem;side.clear();RM.clear();BRIDGE=area.bridge;TOWNS=area.towns;LAKE=null;clearProps();setLift((s,x)=>rise(s,x));for(const p of places()){const l=q=>lean(Math.round(p.s/12)*12,q);p.sd=p.id=='helipad'?(l(1)<l(-1)?1:-1):(Math.abs(l(1))<Math.abs(l(-1))?1:-1)}
   if(area.lake){const[c,d,q]=area.lake,sd=lean(c,1)<lean(c,-1)?1:-1,o=at(c,sd*d,{});LAKE={s:c,sd,x:o.x,z:o.z,r:q,y:HILL.h(o.x,o.z)-1.6}}
-  const mats={plain:worn(lam(null)),shop:lam(P.shops()),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),cane:lam(cane())};
+  const mats={plain:worn(lam(null)),shop:P.roomy(lam(P.shops())),sign:lam(P.signs()),post:lam(P.posters()),tin:lam(T('corrugated_iron_02_d',1)),cane:lam(cane())};
   // ---- ground
   const nt={value:P.noiseTex()},ground=far=>{const m=new THREE.MeshLambertMaterial();m.customProgramCacheKey=()=>'hill'+far+FINE;m.onBeforeCompile=s=>{s.uniforms.uN=nt;s.uniforms.uG={value:GT.value};s.uniforms.uWet_=ENV.wet;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aD;attribute vec4 aC;varying vec4 vC;varying float vD;varying vec3 vW,vN_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN_=normal;vD=aD;vC=aC;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uN,uG;uniform float uWet_;varying vec4 vC;varying float vD;varying vec3 vW,vN_;\n'+(far?'':CUT())+'').replace('#include <color_fragment>',`
@@ -57,8 +57,9 @@ ${far?`vec3 n3=texture2D(uN,vW.xz*.0021).rgb;vec3 can=mix(vec3(.026,.046,.017),v
 vec3 n4=texture2D(uN,vW.xz*.47).rgb,n5=texture2D(uN,vW.xz*.041+.37).rgb;vec3 gr=mix(vec3(.052,.068,.021),vec3(.112,.112,.042),n1.g*.55+n4.b*.45);gr=mix(gr,mix(vec3(.150,.118,.055),vec3(.235,.188,.100),n4.r),smoothstep(.40,.60,n5.b*.45+n1.b*.35+n4.g*.2)*.74);gr=mix(gr,vec3(.030,.044,.016),smoothstep(.49,.60,n4.g*.35+n1.r*.35+n5.r*.3)*.80);gr=mix(gr,mix(vec3(.125,.078,.042),vec3(.215,.140,.080),n4.b),smoothstep(.55,.62,n4.r*.35+n1.b*.25+n5.g*.4)*.70);gr*=.70+.60*smoothstep(.30,.70,texture2D(uN,vW.zx*vec2(1.9,1.1)).g);
 // where the hill is cut or worn, the clay shows: from the side on steep ground, from above on flat
 vec3 dt=texture2D(uG,vW.xz*.45).rgb;float cl_=1.-smoothstep(45.,170.,vViewPosition.z);gr*=mix(1.,.16+1.68*dt.r,cl_);
-vec4 C=vC;if(C.w<0.)C=vec4(abs(vN_.x)>abs(vN_.z)?vW.z:vW.x,vC.y,4.,9.);else C.x+=vD*.9;vec3 so=cutEarth(C,vViewPosition.z,cH);so=mix(mix(vec3(.215,.112,.052),vec3(.375,.215,.110),n4.g*.6+n1.g*.4)*(.35+1.3*dt.g)*(1.-.4*uWet_),so,smoothstep(.10,.32,sl));
 float k=smoothstep(.27,.44,sl+(n1.g-.5)*.22+(n2.b-.5)*.16);k=max(k,(1.-smoothstep(6.5,7.7,vD+(n1.g-.5)*3.4+(n4.r-.5)*2.2))*.88);k=max(k,smoothstep(.64,.74,n2.b)*.5);k*=1.-.85*smoothstep(24.,60.,vD);
+vec3 so=vec3(.2,.11,.055);if(k>.003){vec4 C=vC;if(C.w<0.)C=vec4(abs(vN_.x)>abs(vN_.z)?vW.z:vW.x,vC.y,4.,9.);else{ // the face may turn either way: walk along it so that the clay is never pulled into streaks
+ ${FINE?`vec3 wx=dFdx(vW),wy=dFdy(vW),wn=cross(wx,wy),h_=normalize(vec3(wn.z,0.,-wn.x)+1e-5),e1=cross(wy,wn),e2=cross(wn,wx);float a_=dot(dFdx(vC.x)*e1+dFdy(vC.x)*e2,h_),b_=dot(dFdx(vD)*e1+dFdy(vD)*e2,h_),ab=a_*b_/(a_*a_+b_*b_+1e-12);C.x+=vD*(ab<(n1.g-.5)*.9+(n4.r-.5)*.3?-.9:.9);`:'C.x+=vD*.9;'}}so=cutEarth(C,vViewPosition.z,cH);so=mix(mix(vec3(.215,.112,.052),vec3(.375,.215,.110),n4.g*.6+n1.g*.4)*(.35+1.3*dt.g)*(1.-.4*uWet_),so,smoothstep(.10,.32,sl));}
 diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,k)*(.72+.55*n1.r);cH*=k;`}`);if(!far)s.fragmentShader=s.fragmentShader.replace('vec3 n1=texture2D(uN,vW.xz*.11)','float cH=0.;vec3 n1=texture2D(uN,vW.xz*.11)').replace('#include <normal_fragment_maps>',FINE?BUMP('cH',60):'')};return m},gm=ground(''),fm=ground('far');
   const mesh=(pos,aD,idx,m,cast,aC)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aD',new THREE.Float32BufferAttribute(aD,1));if(!aC){aC=[];for(let i=0;i<pos.length;i+=3)aC.push(0,pos[i+1],0,-1)}g.setAttribute('aC',new THREE.Float32BufferAttribute(aC,4));lit(face(idx,g),pos);const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!cast;scene.add(o);return o};
   // the strips beside the road; where they are cut into the hill, rain has left ribs and gullies (only the picture has them, rise() does not)
@@ -86,7 +87,7 @@ diffuseColor.rgb=mix(mix(gr,vec3(.036,.052,.018),smoothstep(18.,60.,vD)*.62),so,
   if(TRACK){for(let s=-100;s<L+200;s+=FINE?1.7:3.4)for(const sd of A){const h=crag(s,sd);if(h<2)continue;const q=r();if(q<.62)put_.bush.push([s,sd*(8.5+r()*1.4),h-.25,r()*6.3,.55+r()*.7]);else if(q<.86)put_.reed.push([s,sd*(8.4+r()*1.2),h-.1,r()*6.3,.7+r()*.5])}
     for(let i=0;i<3400*lod;i++){const s=r()*L,x=(r()<.5?1:-1)*(3.9+r()*2.8);if(!blocked(s,x)&&!inTown(s,-10))put_[r()<.9?'grass':'fern'].push([s,x,-.05,r()*6.3,(.22+r()*.45)*(Math.abs(x)>5?1.35:1)])}}
   // the valley side opens in long windows, so the ridges beyond can be seen; nothing grows out of the middle of a fresh wall
-  for(const k in put_){const big=/broad|tall|far|bamboo|banana/i.test(k);put_[k]=put_[k].filter(q=>{const[s,x,y]=q,ax=Math.abs(x),sd=Math.sign(x);if(big&&ax<125&&tilt(s,sd)<-1.2&&noise(s/38,sd*7+1)<.66)return false;if(TRACK&&ax>6.7&&ax<10){const H=crag(s,sd);if(H>2&&y<H-1)return false}return true})}
+  for(const k in put_){const big=/broad|tall|far|bamboo|banana/i.test(k);put_[k]=put_[k].filter(q=>{const[s,x,y]=q,ax=Math.abs(x),sd=Math.sign(x);if(TRACK&&ax<3&&onBrick(s)>.2)return ax>2.5&&noise(s*3,5)>.62;if(big&&ax<125&&tilt(s,sd)<-1.2&&noise(s/38,sd*7+1)<.66)return false;if(TRACK&&ax>6.7&&ax<10){const H=crag(s,sd);if(H>2&&y<H-1)return false}return true})}
   // a fern standing in a steep face looks pinned on: there it is scrub and grass that hold
   // where the face of a cutting turns over into the hilltop
   const lip=(s,sd)=>{let x=8,y=rise(s,sd*8);for(;x<13;x+=.35){const y2=rise(s,sd*(x+.35));if(y2-y<.36)break;y=y2}return x};

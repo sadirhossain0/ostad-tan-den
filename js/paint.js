@@ -1,4 +1,5 @@
 // Every surface is painted here on canvas: plaster, brick, shutters, signboards, posters.
+import * as THREE from 'three';
 import {rng,canvasTex} from './util.js';
 const F='"Hind Siliguri",sans-serif',D='"Galada","Hind Siliguri",cursive',H='"Baloo Da 2","Hind Siliguri",sans-serif';
 export const img={};
@@ -30,7 +31,9 @@ export function facade(style){return canvasTex(1024,1024,(g,W)=>{
 },{repeat:true})}
 // 8 x 2 shopfronts (3.6 m x 3.5 m), seen into: the shelves run back along both side walls to a dim back wall, the counter
 // stands in front. Drawn as a one-point perspective with the eye at 1.6 m, four metres off
-export function shops(big=matchMedia('(pointer:fine)').matches){const K=big?512:256;return canvasTex(K*8,K*2,(G)=>{let g=G;const r=rng(77),rr=(a,b)=>a+(b-a)*r(),hs=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
+// On a computer the side and back wall of every room are kept flat on a second sheet, and the first is half see-through where it shows the room;
+// roomy() then works out where each line of sight meets the walls, so the shelves slide past behind the counter as you drive by
+export function shops(big=matchMedia('(pointer:fine)').matches){const K=big?512:256,rc=big&&document.createElement('canvas'),RG=rc&&(rc.width=K*8,rc.height=K*2,rc.getContext('2d'));const tex=canvasTex(K*8,K*2,(G)=>{let g=G;const r=rng(77),rr=(a,b)=>a+(b-a)*r(),hs=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
   const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},shade=(x,y,w,h,a=.35)=>{const k=g.createLinearGradient(x,0,x+w,0);k.addColorStop(0,`rgba(255,255,255,${a*.4})`);k.addColorStop(.35,'rgba(255,255,255,0)');k.addColorStop(1,`rgba(0,0,0,${a})`);g.fillStyle=k;g.fillRect(x,y,w,h)};
   const jar=(x,y,w,h)=>{box(x,y-h,w,h,hs(rr(18,50),rr(25,55),rr(28,54)));box(x,y-h,w,h*.16,hs(pick(r,[2,8,210,45,130]),35,36));shade(x,y-h,w,h,.4)};
   const bottle=(x,y,h)=>{const c=pick(r,['#3a1a10','#a06a24','#1f4a2c','#6c2320','#b9bdb6']);box(x,y-h*.66,h*.26,h*.66,c);box(x+h*.08,y-h,h*.10,h*.36,c);box(x+h*.07,y-h,h*.12,h*.08,'#a03a2c');box(x,y-h*.45,h*.26,h*.2,'rgba(232,224,202,.7)');shade(x,y-h*.66,h*.26,h*.66)};
@@ -75,7 +78,7 @@ export function shops(big=matchMedia('(pointer:fine)').matches){const K=big?512:
     for(let i=0;i<60;i++){const x=r()*256,y=256-r()*r()*90,z=2+r()*9,k=g.createRadialGradient(x,y,0,x,y,z);k.addColorStop(0,'rgba(92,48,26,.6)');k.addColorStop(1,'rgba(92,48,26,0)');g.fillStyle=k;g.fillRect(x-z,y-z,z*2,z*2)}
     g.fillStyle='#201c18';g.fillRect(116,226,24,7);g.fillStyle='#8f7a3a';g.fillRect(122,231,12,13);grime(g,r,256,256,3);streak(g,r,0,0,256,150);const k=g.createLinearGradient(0,190,0,256);k.addColorStop(0,'rgba(70,58,44,0)');k.addColorStop(1,'rgba(70,58,44,.7)');g.fillStyle=k;g.fillRect(0,190,256,66)}
   else{ // the room, painted wall by wall on a sheet of its own
-    const wc=pick(r,[[44,20],[150,12],[196,12],[34,16]]),sheet=()=>{const o=document.createElement('canvas');o.width=o.height=K;g=o.getContext('2d');g.scale(K/256,K/256);const k=g.createLinearGradient(0,0,0,256);k.addColorStop(0,hs(...wc,40));k.addColorStop(1,hs(...wc,26));g.fillStyle=k;g.fillRect(0,0,256,256);WALL[t]();grime(g,r,256,256,1);g=G;return o},side=sheet(),back=sheet();
+    const wc=pick(r,[[44,20],[150,12],[196,12],[34,16]]),sheet=()=>{const o=document.createElement('canvas');o.width=o.height=K;g=o.getContext('2d');g.scale(K/256,K/256);const k=g.createLinearGradient(0,0,0,256);k.addColorStop(0,hs(...wc,40));k.addColorStop(1,hs(...wc,26));g.fillStyle=k;g.fillRect(0,0,256,256);WALL[t]();grime(g,r,256,256,1);g=G;return o},side=sheet(),back=sheet();let fr=null;if(RG){const m=G.getTransform();RG.drawImage(side,m.e,m.f,K/2,K);RG.drawImage(back,m.e+K/2,m.f,K/2,K);fr=document.createElement('canvas');fr.width=fr.height=K}const lay=()=>{if(fr){g=fr.getContext('2d');g.setTransform(K/256,0,0,K/256,0,0)}};
     const X0=66,X1=190,Y0=71,Y1=195,hy=138;box(0,0,256,256,'#1a1510');
     // ceiling: dark boards and a fan; floor: worn cement going back
     let k=g.createLinearGradient(0,0,0,Y0);k.addColorStop(0,hs(...wc,20));k.addColorStop(1,hs(...wc,12));g.fillStyle=k;g.beginPath();g.moveTo(0,0);g.lineTo(256,0);g.lineTo(X1,Y0);g.lineTo(X0,Y0);g.fill();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.4;for(let i=1;i<6;i++){g.beginPath();g.moveTo(i*42.6,0);g.lineTo(X0+i*(X1-X0)/6,Y0);g.stroke()}
@@ -84,11 +87,26 @@ export function shops(big=matchMedia('(pointer:fine)').matches){const K=big?512:
     const px=256/K,t1=1/((128-X0)/128)-1;for(let x=0;x<X0;x+=px){const q=(128-x)/128,d=(1/q-1)/t1,y0=hy-hy*q,y1=hy+(256-hy)*q,u=Math.min(K-1.2,d*(K-1)),sw=Math.max(1,K/X0*px*.8);g.drawImage(side,u,0,Math.min(sw,K-u),K,x,y0,px+.35,y1-y0);g.drawImage(side,Math.max(0,K-1-u-sw),0,sw,K,256-x-px,y0,px+.35,y1-y0);g.fillStyle=`rgba(10,7,4,${.12+d*.34})`;g.fillRect(x,y0,px+.2,y1-y0);g.fillRect(256-x-px,y0,px+.2,y1-y0)}
     g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.6;g.strokeRect(X0,Y0,X1-X0,Y1-Y0);
     box(96,Y0+7,48,2.6,'#fdf9e6');k=g.createRadialGradient(120,Y0+8,2,120,Y0+8,84);k.addColorStop(0,'rgba(255,248,220,.42)');k.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=k;g.fillRect(X0-60,Y0-80,250,180);
-    if(r()<.7){g.strokeStyle='#2a2622';g.lineWidth=1.6;g.beginPath();g.moveTo(140,20);g.lineTo(140,36);g.stroke();g.fillStyle='rgba(60,56,50,.85)';for(const[a,b]of[[-26,3],[24,5],[4,-7]]){g.beginPath();g.moveTo(140,36);g.lineTo(140+a,36+b-2);g.lineTo(140+a,36+b+2);g.fill()}}
-    FRONT[t]();if(r()<.5)bulb(100+r()*70,26+r()*12);
+    lay();if(r()<.7){g.strokeStyle='#2a2622';g.lineWidth=1.6;g.beginPath();g.moveTo(140,20);g.lineTo(140,36);g.stroke();g.fillStyle='rgba(60,56,50,.85)';for(const[a,b]of[[-26,3],[24,5],[4,-7]]){g.beginPath();g.moveTo(140,36);g.lineTo(140+a,36+b-2);g.lineTo(140+a,36+b+2);g.fill()}}
+    FRONT[t]();if(r()<.5)bulb(100+r()*70,26+r()*12);if(fr){g=G;g.drawImage(fr,0,0,256,256)}
     // the eave and the jambs keep the light out
-    k=g.createLinearGradient(0,0,0,70);k.addColorStop(0,'rgba(8,5,3,.62)');k.addColorStop(1,'rgba(8,5,3,0)');g.fillStyle=k;g.fillRect(0,0,256,70);for(const[a,b]of[[4,26],[252,230]]){k=g.createLinearGradient(a,0,b,0);k.addColorStop(0,'rgba(8,5,3,.55)');k.addColorStop(1,'rgba(8,5,3,0)');g.fillStyle=k;g.fillRect(Math.min(a,b),0,22,256)}box(0,0,256,256,'rgba(96,82,62,.10)')}
-  g.fillStyle='#5f5a4e';g.fillRect(0,0,6,256);g.fillRect(250,0,6,256);streak(g,r,0,0,6,220);streak(g,r,250,0,6,220);g.restore()}})}
+    k=g.createLinearGradient(0,0,0,70);k.addColorStop(0,'rgba(8,5,3,.62)');k.addColorStop(1,'rgba(8,5,3,0)');g.fillStyle=k;g.fillRect(0,0,256,70);for(const[a,b]of[[4,26],[252,230]]){k=g.createLinearGradient(a,0,b,0);k.addColorStop(0,'rgba(8,5,3,.55)');k.addColorStop(1,'rgba(8,5,3,0)');g.fillStyle=k;g.fillRect(Math.min(a,b),0,22,256)}box(0,0,256,256,'rgba(96,82,62,.10)');
+    if(fr){const m=document.createElement('canvas');m.width=m.height=K;const c=m.getContext('2d');c.fillRect(0,0,K,K);c.globalCompositeOperation='destination-out';c.drawImage(fr,0,0);g.globalCompositeOperation='destination-out';g.globalAlpha=.5;g.drawImage(m,0,0,256,256);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+  g.fillStyle='#5f5a4e';g.fillRect(0,0,6,256);g.fillRect(250,0,6,256);streak(g,r,0,0,6,220);streak(g,r,250,0,6,220);g.restore()}});if(rc){const q=new THREE.CanvasTexture(rc);q.colorSpace=THREE.SRGBColorSpace;q.anisotropy=8;tex.userData.room=q}return tex}
+export function roomy(m){const q=m.map?.userData.room;if(!q)return m;m.customProgramCacheKey=()=>'roomy';m.onBeforeCompile=s=>{s.uniforms.uRoom={value:q};s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D uRoom;
+// a: place on the shop front in tiles, down from the top; D: depth of the room, in shop widths
+vec4 room_(vec2 uv,vec3 N,vec3 vp){vec2 q=uv*vec2(8.,2.),c=floor(q),a=vec2(q.x-c.x,1.-(q.y-c.y));vec3 sx=dFdx(-vp),sy=dFdy(-vp),r1=cross(sy,N),r2=cross(N,sx);float dt=dot(sx,r1);if(abs(dt)<1e-12)return vec4(0.);
+ vec2 ux=dFdx(uv),uy=dFdy(uv);vec3 gu=(ux.x*r1+uy.x*r2)/dt*8.,gv=-(ux.y*r1+uy.y*r2)/dt*2.,V=normalize(-vp);const float D=1.15;vec3 d=vec3(dot(gu,V),dot(gv,V),max(.02,-dot(N,V))*length(gu));
+ vec2 o=vec2(.5,.539),w=mix(-o,1.-o,step(0.,d.xy)),h=max((w-(a-o))/(d.xy+sign(d.xy)*1e-6),0.);float tz=D/d.z,t=min(tz,min(h.x,h.y));vec3 p=vec3(a,0.)+d*t;float z=clamp(p.z/D,0.,1.),bk=step(tz,min(h.x,h.y)),sd=step(h.x,min(tz,h.y));
+ // left half of a tile is the side wall, right half the back one
+ vec2 b=bk>.5?vec2(.5+.5*clamp(p.x,.01,.99),p.y):vec2(.5*clamp(z,.01,.99),p.y);b.y=clamp(b.y,.004,.996);b=vec2(c.x+b.x,c.y+1.-b.y)/vec2(8.,2.);vec2 bx=dFdx(b),by=dFdy(b);float lim=4.*(length(ux)+length(uy));bx*=min(1.,lim/max(length(bx),1e-7));by*=min(1.,lim/max(length(by),1e-7));
+ vec4 k=textureGrad(uRoom,b,bx,by);float has=step(.5,k.a);k.rgb*=bk>.5?.50:1.-(.27+.42*z);
+ if(bk+sd<.5)k.rgb=p.y<.5?vec3(.030,.026,.020)*(1.-.45*z)*(.55+.45*smoothstep(.0,.06,abs(fract(p.x*6.)-.5))):mix(vec3(.13,.105,.075),vec3(.030,.022,.015),z);
+ vec2 l=vec2(p.x-.5,p.y-.10);float gl=exp(-dot(l,l)*7.)*z*z;k.rgb*=1.+1.1*gl;k.rgb+=vec3(.030,.027,.020)*gl+bk*vec3(1.,.95,.80)*step(abs(l.x),.19)*smoothstep(.016,.008,abs(l.y));
+ k.rgb*=mix(.42,1.,smoothstep(0.,.27,a.y))*mix(.5,1.,smoothstep(.015,.10,min(a.x,1.-a.x)));k.a=has;return k;}`)
+  .replace('#include <map_fragment>',`vec4 tx_=texture2D(map,vMapUv);{float k_=smoothstep(.9,.6,tx_.a);if(k_>.0){vec4 z_=room_(vMapUv,normalize(vNormal)*(gl_FrontFacing?1.:-1.),vViewPosition);tx_.rgb=mix(tx_.rgb,z_.rgb,k_*step(.5,z_.a));}}diffuseColor.rgb*=tx_.rgb;`)
+  .replace('#include <emissivemap_fragment>','\n#ifdef USE_EMISSIVEMAP\ntotalEmissiveRadiance*=tx_.rgb;\n#endif')};return m}
 const NM=['মায়ের দোয়া টেলিকম','ভাই ভাই হোটেল অ্যান্ড রেস্তোরাঁ','নিউ বিরিয়ানি হাউজ','জনতা ফার্মেসি','রূপালী টেইলার্স','শাপলা ফটোস্ট্যাট','মেসার্স হাওলাদার ট্রেডার্স','ফাহিম মোবাইল জোন','ঢাকা চশমা ঘর','বন্ধু ট্রাভেলস','সোনালি জুয়েলার্স','পুরান ঢাকার কাচ্চি','সাফল্য কোচিং সেন্টার','৩০ দিনে ইংরেজি','আদর্শ লাইব্রেরি','হক ইলেকট্রিক','মিতালি কনফেকশনারি','মদিনা হার্ডওয়্যার','দোলন বিউটি পার্লার','সততা স্টোর','চাঁদপুর ইলিশ ঘর','ঝুমুর ব্যান্ড পার্টি','আধুনিক সেলুন','নবাবি চটপটি','কম্পিউটার মেলা','বিসমিল্লাহ টি স্টল','কাকা হালিম ঘর','গরিবের বন্ধু ক্লিনিক','রাজধানী ব্যাটারি','ইউনিক বুটিক','বগুড়ার দই','আল-আমিন ডেন্টাল',
   'তিন ভাই জেনারেল স্টোর','নিরিবিলি হোটেল','কাশেম সাইকেল মার্ট','মনের মতো পাঞ্জাবি','পদ্মা স্যানিটারি','খোকন ভ্যারাইটি স্টোর','সুরভি মিষ্টান্ন ভাণ্ডার','নূরজাহান বস্ত্রালয়','জমজম ফলের আড়ত','আপন জুতা বিতান','রহমত রাইস এজেন্সি','ছোট মামার বিরিয়ানি','সেবা মেডিকেল হল','আলোছায়া স্টুডিও','বর্ণমালা প্রিন্টার্স','কুলসুম ক্রোকারিজ','লাকি লন্ড্রি','মা-বাবার দোয়া ওয়ার্কশপ','বাতাস ফ্যান সার্ভিসিং','ঘড়ি মেরামত কেন্দ্র','একতা বীজ ভাণ্ডার','সুমাইয়া কসমেটিকস','টুকটুক রিকশা মেকার','চাচা ভাতিজা স্টোর','পাখি ডাকা টি হাউজ','সবুজ নার্সারি','শেষ চেষ্টা কোচিং','দিগন্ত ট্রেডিং','ময়না মুদি ঘর','হাবিব টায়ার হাউজ','পুষ্প কর্নার','ঝটপট কুরিয়ার'];
 // 4 x 16 signboards, 512 x 128 each: printed flex on a frame, enamel on tin, light boxes, panels with raised letters, cloth

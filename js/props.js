@@ -45,6 +45,9 @@ const UMB=[[0x2b4f8c,0xa82a2a,0xc9a02c,0x3a7a40],[0x3c8a72,0xb9525a,0xc8c2b2],[0
 const vendor=()=>[];
 // people who belong to a place: sellers, shopkeepers, men on benches. Drawn with the same bodies as the crowd
 export let staff=[];const TP=[[.62,.55,.42],[.20,.30,.38],[.45,.12,.10],[.30,.36,.22],[.55,.45,.20],[.12,.16,.26],[.60,.62,.62],[.36,.20,.34]],LG=[[.10,.22,.32],[.34,.10,.12],[.12,.26,.16],[.36,.28,.12],[.16,.14,.30]];
+// somebody who walks to and fro: len metres along the road at v m/s, a pause at either end, off seconds ahead of the others.
+// gives [metres from the start, turn, how much of a step, phase of the step]
+export const stroll=(t,{len,v,rest=5,off=0})=>{const leg=len/v,T=2*(leg+rest),q=((t+off)%T+T)%T,back=q>=leg+rest,u=back?q-leg-rest:q,go=Math.min(1,u*2,Math.max(0,(leg-u)*2)),d=Math.min(u,leg)*v,k=Math.min(1,Math.max(0,(u-leg-rest+1.6)/1.6)),e=k*k*(3-2*k);return[back?len-d:d,(back?Math.PI:0)+e*Math.PI,Math.max(0,go),d*5.19]};
 export const post=(s,x,o={})=>{const n=staff.length,q=(n*.618+.37)%1;staff.push({s,x,y:0,yaw:0,pose:0,k:[1,7,0,4,1,0,8,2][n%8],top:TP[n*5%8],bot:LG[n*3%5],sd:q,h:.94+q*.1,...o})};
 // fruit at true size, stacked the way sellers do: ring on ring over a core, on a tray with torn paper round the edge
 const FR={malta:[.041,0xc97a1c,1],orange:[.036,0xc45a12,.86],apple:[.041,0x9c2424,.95],green:[.040,0x7f9a3a,.95],guava:[.040,0x93a556,1.05],anar:[.047,0x98283a,1],dragon:[.050,0xa8285c,1.3],melon:[.082,0xcfa628,1.2],mango:[.044,0xb99a34,1.3],tomato:[.030,0xa82a1a,.86],potato:[.029,0xa0845a,.8],onion:[.027,0x8c3a4c,.92],fuchka:[.027,0xb98a48,.82],egg:[.022,0xd9c2a0,1.25],daab:[.098,0x5c7f34,1.12]};

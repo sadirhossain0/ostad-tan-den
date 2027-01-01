@@ -37,8 +37,12 @@ export function engine(v,th,dt=.016){if(!A)return;const k=eng.kind,t=A.currentTi
   engG.gain.setTargetAtTime(0,t,.1);tick_-=dt*v*(k=='van'?2.1:2.6);if(tick_<0&&v>.3){tick_=1;tone(1900+R()*500,.012,.035,'square',5200);if(th>.3&&R()<.22)tone(760+R()*160,.10,.018,'triangle',2400)}if(k=='van'&&v>1&&R()<dt*1.4)noise(.10,1300,.12,'bandpass')}
 // ---- the street around: other engines, the place itself, animals and sellers
 const near=[],bed={};let next={},BED={cox:{a_surf:.30,a_bird:.05},farmgate:{a_dhaka:.34,a_road:.10,a_crowd:.16},manikganj:{a_road:.10,a_bird:.20,a_crowd:.06,a_cicada:.04},puran:{a_dhaka:.30,a_road:.05,a_crowd:.24},sajek:{a_cicada:.20,a_bird:.12},boga:{a_cicada:.18,a_stream:.12,a_bird:.12}};
+// tyres over bricks: one small knock for every row (11.5 cm apart), so the hum rises with speed. k: 1 is 9 m/s
+let brk;function bricks(k,q){if(!brk){if(!k)return;const n=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=n.getChannelData(0),S=A.sampleRate,c=S/78;let e=0,b=0,next=0;for(let i=0;i<d.length;i++){if(i>=next){e=.45+R()*.55;next+=c*(.88+R()*.24)}e*=1-1/(S*.0035);b+=((R()*2-1)*e-b)*.22;d[i]=b*2.2}
+  const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=n;s.loop=true;f.type='lowpass';g.gain.value=0;s.connect(f).connect(g).connect(out);s.start();brk={s,f,g}}
+  const t=A.currentTime;brk.g.gain.setTargetAtTime(k>.03?.20*q*(.35+.65*k):0,t,.12);if(k>.03){brk.s.playbackRate.setTargetAtTime(Math.max(.3,k),t,.1);brk.f.frequency.setTargetAtTime(350+900*k,t,.1)}}
 export function world(o){if(!A||!PK.fx)return;const t=A.currentTime,q=duck>t?.62:1,seal=o.closed?.42:1,N=o.night;
-  const w={...(BED[o.area]||BED.farmgate)};if(N>.5){w.a_night=.22;if(w.a_bird)w.a_bird=.02;if(o.area!='farmgate'&&o.area!='puran')w.a_frog=.10}if(o.rain){w.a_rain=o.closed?.36:o.under?.30:0;w.a_glass=o.closed?.22:0;w.a_wet=o.closed?.10:o.under?.16:.30}if(o.stream)w.a_stream=o.stream;w.a_fry=o.fry||0;w.a_pump=o.pump||0;w.a_hat=o.hat||0;
+  const w={...(BED[o.area]||BED.farmgate)};if(N>.5){w.a_night=.22;if(w.a_bird)w.a_bird=.02;if(o.area!='farmgate'&&o.area!='puran')w.a_frog=.10}if(o.rain){w.a_rain=o.closed?.36:o.under?.30:0;w.a_glass=o.closed?.22:0;w.a_wet=o.closed?.10:o.under?.16:.30}if(o.stream)w.a_stream=o.stream;bricks(o.brick||0,q*(o.closed?.7:1));w.a_fry=o.fry||0;w.a_pump=o.pump||0;w.a_hat=o.hat||0;
   for(const k in{...w,...bed}){const g=(w[k]||0)*q*(/^a_(rain|glass|wet)$/.test(k)?1:seal);if(!bed[k]){if(g<.004)continue;const n=loop(k);if(!n)continue;bed[k]=n}bed[k].g.gain.setTargetAtTime(g,t,.5)}
   crowd.gain.setTargetAtTime(.10*q,t,.4);
   // the four nearest engines that are not yours

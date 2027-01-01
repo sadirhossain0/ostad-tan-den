@@ -56,7 +56,11 @@ float ft=smoothstep(.85,.10,C.z+(n1.b-.5)*.9+(n1.g-.5)*.4);c=mix(c,vec3(.375,.19
 float tl=smoothstep(.60,.10,C.w+(n1.g-.5)*.6+(n1.b-.5)*.4);c=mix(c,vec3(.088,.056,.028)*(.4+1.2*d),tl*.80);
 float ms=smoothstep(.55,.67,n2.g*.42+n2.b*.30+n1.g*.28+gl*.05+.05*smoothstep(3.,0.,C.z));c=mix(c,vec3(.080,.098,.030)*(.35+1.3*d),ms*.62);
 H=d*.008*nr+n1.g*.05-gl*.10-dl*.004*nr;
-float kl=texture2D(uN,q*vec2(.31,.37)+n1.rg*.05).b,k2=texture2D(uN,q*vec2(.74,.86)+n1.gb*.08).g,lump=smoothstep(.40,.62,kl*.62+k2*.38);c*=.66+.60*lump;c=mix(c,vec3(.135,.062,.026),smoothstep(.60,.70,n2.b*.5+kl*.5)*.45);H+=(lump*.026+k2*.005)*nr;
+float kl=texture2D(uN,q*vec2(.31,.37)+n1.rg*.05).b,k2=texture2D(uN,q*vec2(.74,.86)+n1.gb*.08).g,lump=smoothstep(.40,.62,kl*.62+k2*.38);c*=.80+.36*lump;c=mix(c,vec3(.135,.062,.026),smoothstep(.60,.70,n2.b*.5+kl*.5)*.45);H+=(lump*.026+k2*.005)*nr;
+// rain cuts narrow rills down the face; crumbs and small stones; fine roots hang out under the turf
+${FINE?`float rl=texture2D(uN,vec2(q.x*.15+n1.g*.035+(n2.r-.5)*.05,q.y*.030+.6)).g,ri=smoothstep(.43,.35,rl)*smoothstep(.0,.9,C.z)*smoothstep(.42,.58,n2.g*.6+kl*.4);c*=1.-.24*ri;H-=ri*.022*nr;
+float d3=texture2D(uG,q*vec2(3.3,3.7)+n1.rg*.2).g;c*=mix(1.,.66+.68*d3,nr);H+=d3*.006*nr;
+if(C.w<2.6){float rx=q.x/.19+.55*sin(q.y*2.3+q.x*.9)*.3+n1.r*.9,ri_=floor(rx),h1=hc_(ri_+3.),ln=.25+2.1*h1*h1,rt=smoothstep(.10,.03,abs(fract(rx)-.5+.10*sin(q.y*9.+h1*6.)))*smoothstep(ln,ln*.6,C.w)*step(.35,h1)*nr;c=mix(c,vec3(.100,.062,.034)*(.7+.8*d3),rt*.85);H+=rt*.012;}`:''}
 return c*(1.-.42*uWet_);}
 `;
 // lumps and grooves catch the light: H is a height in metres
@@ -77,7 +81,19 @@ float tw_=0.;${area.towns.map(t=>`tw_=max(tw_,1.-smoothstep(${(t[1]*.75).toFixed
 float mid=(1.-smoothstep(.20,.56,aq+(a.r-.5)*.45))*smoothstep(.36,.50,b.g*.45+a.g*.55),out_=max(smoothstep(2.95,3.45,ax+(b.g-.5)*.7+(a.g-.5)*.5+(a.r-.5)*.3),.55*exp(-pow((ax-1.86+jt)/.20,2.))*smoothstep(.50,.62,a.g*.5+b.r*.5)),gk=max(mid*.86,out_*(.72+.28*smoothstep(.35,.6,c.g)))*(1.-.9*tw_);
 float fd=abs(p.y-${fs}.),fw=smoothstep(${fl}.+9.,${fl}.-1.,fd);gk*=1.-fw;
 e=mix(e,mix(vec3(.066,.080,.025),vec3(.205,.168,.078),b.b*.55+a.r*.45)*(.16+1.62*g.r)*(.72+.56*a.b)*(.80+.40*smoothstep(.25,.75,a.g)),gk);e=mix(e,du,tw_*smoothstep(1.9,3.4,ax)*(.35+.3*b.r));
-float rt=max(r1,r2);wet=max(uRain*(.30+.65*rt)*(1.-.55*gk),fw*(.35+.6*smoothstep(.3,.7,a.r*.5+b.g*.6)));wet=max(wet,rt*smoothstep(.68,.74,c.g*.55+b.b*.5)*.9);e=mix(e,e*vec3(.36,.33,.31),wet);wet*=.8;float nr=1.-smoothstep(.005,.024,max(length(dFdx(p)),length(dFdy(p))));rH=-.075*rt+(b.g*.05+(gk*g.r*.018+g.g*.012+stn*.008)*nr);tar=e;}`)}
+// brick stretches: bricks laid on edge in a zigzag, sand in the joints, a border of bricks on end (125 mm), as the rural road office lays them
+float bk_=0.,bh_=0.;${(area.brick||[]).map(([a,b])=>`bk_=max(bk_,smoothstep(-.6,.6,min(p.y-${a.toFixed(1)},${b.toFixed(1)}-p.y)+(a.g-.5)*2.2+(b.r-.5)*2.));`).join('')}
+float px=max(length(dFdx(p)),length(dFdy(p)));if(bk_>.01){float nq=1.-smoothstep(.016,.075,px),nf=1.-smoothstep(.030,.120,px);vec2 q=p+(a.rg-.5)*.035;float ed=2.86-abs(q.x);vec2 id,lc,sz;float bord=step(ed,.128);
+if(bord>.5){id=vec2(floor(q.y/.081),q.x>0.?71.:72.);lc=vec2(ed,fract(q.y/.081)*.081);sz=vec2(.125,.081);}
+else{vec2 g_=vec2(q.x+q.y,q.y-q.x)*.7071/.081,c_=floor(g_),f_=g_-c_;float k=mod(c_.x-c_.y,6.);if(k<2.5){id=vec2(c_.x-k,c_.y);lc=vec2(k+f_.x,f_.y)*.081;}else{k=5.-k;id=vec2(c_.x,c_.y-k)+.37;lc=vec2(k+f_.y,f_.x)*.081;}sz=vec2(.243,.081);}
+float h1=hh(id+5.),h2=hh(id*1.7+23.),h3=hh(id*.6+41.);vec2 w_=min(lc,sz-lc);float jw=.0045+.004*h2+(b.b-.5)*.006,jo=smoothstep(jw+.005,jw-.001,min(w_.x,w_.y));
+vec3 bc=mix(vec3(.245,.068,.034),vec3(.350,.122,.060),h1);bc=mix(bc,vec3(.130,.050,.042),step(.80,h2));bc=mix(bc,vec3(.375,.190,.095),step(.93,h3));bc*=(.80+.40*h3)*(.50+1.0*g.g)*(.74+.52*g2.g);
+float gone=step(.955,h1*.6+h3*.4+(c.g-.5)*.35)+smoothstep(.70,.78,c.r*.55+b.g*.45)*step(.30,h2);gone=clamp(gone,0.,1.)*(1.-bord*.4);jo=max(jo,gone);
+vec3 sd=mix(vec3(.265,.180,.108),vec3(.375,.262,.160),a.b)*(.45+1.1*g.g),avg=mix(mix(vec3(.225,.060,.032),vec3(.310,.100,.052),a.b),vec3(.135,.052,.040),smoothstep(.55,.70,b.r*.6+c.g*.4)*.7)*(.62+.62*a.g)*(.78+.44*g2.g);
+vec3 bb=mix(bc,sd*.80,jo);bb=mix(mix(avg,bc,nf),bb,nq);bb=mix(bb,sd,clamp(smoothstep(.56,.74,b.g*.5+c.b*.5)*.45+smoothstep(.85,.0,ed)*.34*smoothstep(.40,.62,b.r),0.,.6));bb=mix(bb,sd*1.05,.16*rt_(ax+jt));
+bb=mix(bb,vec3(.085,.098,.036)*(.5+g.r),smoothstep(.9,.1,ed)*smoothstep(.48,.62,a.g*.5+b.b*.5)*(.35+.5*jo));
+float on_=bk_*smoothstep(-.012,.012,ed+(b.g-.5)*.05-step(.90,h2)*bord*.13);e=mix(e,bb,on_);gk*=1.-on_*(1.-.8*jo*smoothstep(.7,.1,ed)*nq);bk_=on_;bh_=((1.-jo)*(.0045+.003*h2)-gone*.006+g.g*.0012)*nq*nq+b.g*.03;}
+float rt=max(r1,r2);wet=max(uRain*(.30+.65*rt)*(1.-.55*gk),fw*(.35+.6*smoothstep(.3,.7,a.r*.5+b.g*.6)));wet=max(wet,rt*smoothstep(.68,.74,c.g*.55+b.b*.5)*.9);wet*=1.-.45*bk_;e=mix(e,e*mix(vec3(.36,.33,.31),vec3(.50,.44,.42),bk_),wet);wet*=.8-.3*bk_;float nr=1.-smoothstep(.005,.024,max(length(dFdx(p)),length(dFdy(p))));rH=-.075*rt+(b.g*.05+(gk*g.r*.018+g.g*.012+stn*.008)*nr);rH=mix(rH,bh_-.022*rt,bk_);tar=e;}`);cut('void main() {','','float rt_(float x){return exp(-pow((x-1.12)/.40,2.))+exp(-pow((x-2.4)/.36,2.));}\nvoid main() {')}
     else{cut('ln*(HILLY?.8:.62)','','0.');cut('diffuseColor.rgb=tar;','',`{float d=ax-clamp(4.24+(b.g-.5)*1.1+(b.b-.5)*.5+(a.g-.5)*.45+(a.r-.5)*.14,3.9,4.6),of=smoothstep(-.025,.03,d);
 float pl=step(ax,.055)*step(fract(p.y/9.),.33)*smoothstep(.50,.60,c.g*.35+b.r*.30+a.g*.35);tar=mix(tar,vec3(.42,.40,.35),pl*.55*(1.-uRain*.4));
 vec2 pq=p/vec2(2.15,6.7)+vec2(.5,(b.r-.5)*.03),pi_=floor(pq),pf_=fract(pq)+(a.rg-.5)*.05;float ph_=hh(pi_+9.),in_=step(.72,ph_)*step(.10,pf_.x)*step(pf_.x,.84)*step(.2,pf_.y)*step(pf_.y,.42+.5*fract(ph_*17.));tar=mix(tar,ph_>.86?vec3(.040,.039,.038)*(.55+.9*gd.b):vec3(.105,.098,.088)*(.35+1.3*gd.b),in_*(.35+.6*smoothstep(.35,.6,a.g)));
