@@ -159,7 +159,7 @@ vec3 H=normalize(directionalLights[0].direction+geometryViewDir);reflectedLight.
 #endif`)
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=mk==2?.85*(1.-dirt_):0.;')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-if(mk==4&&!(k_>.72&&vO.x*(fract(vR_*5.1)<.5?1.:-1.)>.05))totalEmissiveRadiance+=vec3(1.,.93,.78)*(uNight*5.+uWet*.8+uFg*16.);if(mk==5)totalEmissiveRadiance+=vec3(1.,.012,.008)*(vV.z*1.1+uNight*.5);if(mk==7)totalEmissiveRadiance+=vec3(1.,.42,.04)*vV.w*3.;`)};return m};
+if(mk==4&&!(k_>.72&&vO.x*(fract(vR_*5.1)<.5?1.:-1.)>.05))totalEmissiveRadiance+=vec3(1.,.93,.78)*(uNight*5.+uWet*mix(3.2,.8,uNight)+uFg*16.);if(mk==5)totalEmissiveRadiance+=vec3(1.,.012,.008)*(vV.z*1.1+uNight*.5+max(uWet,uFg)*(1.-uNight)*(1.-.4*uFg)*(vV.z*1.2+1.5));if(mk==7)totalEmissiveRadiance+=vec3(1.,.42,.04)*vV.w*3.;`)};return m};
 const sticker=(w,h,x,y,z,ry)=>{const g=new THREE.PlaneGeometry(w,h);g.rotateY(ry);g.translate(x,y,z);return g};
 // who is on what: [x, height of the seat, z, facing, pose, which figures, chance, carries]. Real people from the crowd sit here.
 const M_=[0,0,1,7,4],ANY=[0,0,1,2,3,4,6,7,8];
